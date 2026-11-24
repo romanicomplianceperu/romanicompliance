@@ -62,6 +62,10 @@ Route::prefix('aprendizaje')->name('aprendizaje.')->group(function () {
 });
 Route::get('/equipo', [TeamController::class, 'index'])->name('equipo');
 
+// Propuesta comercial privada para Vivo. No se enlaza en el menú, no está en el sitemap y no se indexa.
+Route::get('/propuestavivo', [\App\Http\Controllers\PropuestaVivoController::class, 'show'])->name('propuestavivo');
+Route::get('/propuestavivo/cotizacion.pdf', [\App\Http\Controllers\PropuestaVivoController::class, 'pdf'])->name('propuestavivo.pdf');
+
 // Herramientas y recursos gratuitos (buscador OFAC, normas LA/FT, diagnósticos).
 Route::get('/herramientas', [\App\Http\Controllers\ToolsController::class, 'index'])->name('herramientas');
 Route::get('/herramientas/normas-laft', [\App\Http\Controllers\ToolsController::class, 'normas'])->name('herramientas.normas');
