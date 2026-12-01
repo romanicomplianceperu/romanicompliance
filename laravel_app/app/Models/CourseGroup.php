@@ -23,7 +23,7 @@ class CourseGroup extends Model
                     $t->unsignedBigInteger('course_id')->index();
                     $t->string('code', 10);
                     $t->string('leader_name');
-                    $t->json('members')->nullable();
+                    $t->text('members')->nullable();
                     $t->timestamps();
                     $t->unique(['course_id', 'code']);
                 });

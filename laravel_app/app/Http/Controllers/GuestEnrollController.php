@@ -123,11 +123,19 @@ class GuestEnrollController extends Controller
                 $group->update(['members' => $list->values()->all()]);
             }
             session(['course_group_'.$course->id => ['code' => $group->code, 'leader' => $group->leader_name, 'members' => $group->members, 'joined' => true]]);
-        } elseif (($data['mode'] ?? 'individual') === 'grupal' && $members && CourseGroup::ensureTable()) {
+        } elseif (($data['mode'] ?? 'individual') === 'grupal' && $members) {
             $leader = ['name' => Str::title(Str::lower($fullName)), 'role' => $positionLabel ?: 'Representante'];
             $all = array_merge([$leader], $members);
-            $created = CourseGroup::create(['course_id' => $course->id, 'code' => CourseGroup::newCode($course->id), 'leader_name' => $leader['name'], 'members' => $all]);
-            session(['course_group_'.$course->id => ['code' => $created->code, 'leader' => $created->leader_name, 'members' => $all, 'created' => true]]);
+            $code = null;
+            try {
+                if (CourseGroup::ensureTable()) {
+                    $code = CourseGroup::create(['course_id' => $course->id, 'code' => CourseGroup::newCode($course->id), 'leader_name' => $leader['name'], 'members' => $all])->code;
+                }
+            } catch (\Throwable $e) {
+                // Que un problema con la tabla de grupos nunca impida inscribirse.
+                report($e);
+            }
+            session(['course_group_'.$course->id => ['code' => $code ?: 'GRUPO', 'leader' => $leader['name'], 'members' => $all, 'created' => (bool) $code]]);
         } else {
             session()->forget('course_group_'.$course->id);
         }
