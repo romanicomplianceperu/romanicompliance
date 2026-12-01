@@ -38,6 +38,11 @@ class CourseController extends Controller
     {
         abort_unless($course->is_published || $request->user()->isAdmin(), 404);
 
+        // Con código de acceso, la inscripción pasa por el formulario del curso (que lo pide).
+        if ($course->requiresAccessCode() && ! $request->user()->isAdmin()) {
+            return redirect()->route('courses.show', $course)->withErrors(['access_code' => 'Para inscribirse necesita el código de acceso.']);
+        }
+
         if (! $request->user()->hasCompletedPhoneProfile()) {
             return redirect()->route('profile.complete', ['next' => route('courses.show', $course)])
                 ->with('info', 'Antes de inscribirte, completa tu perfil con tu número de teléfono.');

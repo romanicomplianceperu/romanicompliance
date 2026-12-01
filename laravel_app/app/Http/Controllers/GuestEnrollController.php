@@ -24,6 +24,7 @@ class GuestEnrollController extends Controller
         $data = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
+            'access_code' => ['nullable', 'string', 'max:60'],
             'position' => ['nullable', 'string', 'max:100'],
             'position_other' => ['nullable', 'string', 'max:100'],
             'mode' => ['nullable', 'in:individual,grupal'],
@@ -35,6 +36,11 @@ class GuestEnrollController extends Controller
             'email.required' => 'Escriba su correo electrónico.',
             'email.email' => 'Escriba un correo electrónico válido.',
         ]);
+
+        // Código de acceso del curso (los administradores pueden entrar sin él para probar).
+        if ($course->requiresAccessCode() && ! ($request->user()?->isAdmin()) && ! ActivityPrograms::codeMatches($course, $data['access_code'] ?? null)) {
+            throw ValidationException::withMessages(['access_code' => 'El código de acceso no es correcto.']);
+        }
 
         $fullName = Str::of($data['full_name'])->squish()->toString();
         if (! str_contains($fullName, ' ') || mb_strlen($fullName) < 5) {

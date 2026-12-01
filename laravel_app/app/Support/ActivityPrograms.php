@@ -34,6 +34,8 @@ class ActivityPrograms
                 'edition' => 'arequipa',
                 'label' => 'Arequipa',
                 'course' => 'cuestiones-problematicas-lavado-activos-arequipa',
+                // Código que se pide al inscribirse, para que no entre cualquiera.
+                'access_code' => 'AREQUIPA2026',
                 'title' => 'Cuestiones problemáticas del delito de lavado de activos',
                 'sessions' => [
                     ['n' => 1, 'short' => '1 dic', 'date' => '1 de diciembre de 2026', 'mode' => 'Virtual', 'title' => 'Marco sustantivo, sistema de prevención y activos virtuales'],
@@ -54,6 +56,18 @@ class ActivityPrograms
     public static function find(string $edition): ?array
     {
         return static::all()[$edition] ?? null;
+    }
+
+    /** Compara un código escrito por la persona con el del curso (sin importar mayúsculas ni espacios). */
+    public static function codeMatches(Course $course, ?string $typed): bool
+    {
+        $code = static::forCourse($course)['access_code'] ?? null;
+        if ($code === null) {
+            return true;
+        }
+        $norm = fn ($v) => strtoupper(preg_replace('/\s+/', '', (string) $v));
+
+        return $norm($typed) !== '' && hash_equals($norm($code), $norm($typed));
     }
 
     public static function forCourse(Course $course): ?array

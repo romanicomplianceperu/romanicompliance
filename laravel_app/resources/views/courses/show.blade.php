@@ -769,6 +769,12 @@
           <div id="rdMemberRows"></div>
           <button type="button" class="btn btn-outline" id="rdAddMember">Agregar integrante</button>
         </div>
+        @if($course->requiresAccessCode())
+          <div class="rd-form-group">
+            <label>Código de acceso</label>
+            <input type="text" name="access_code" required autocomplete="off" autocapitalize="characters" spellcheck="false" value="{{ old('access_code') }}">
+          </div>
+        @endif
         @if($course->isActivityProgram())<div class="rd-two">@endif
         <div class="rd-form-group">
           <label id="rdRepresentativeLabel">Nombre del participante</label>
@@ -935,6 +941,7 @@ document.querySelectorAll('[data-pos-for] .pos-btn').forEach(button => button.ad
   const box = document.createElement('div'); box.className = 'rd-form-error'; box.style.display = 'none'; box.setAttribute('role', 'alert'); form.prepend(box);
   const fail = (msg, field) => { box.textContent = msg; box.style.display = 'block'; field?.focus(); box.scrollIntoView({ block: 'nearest' }); return false; };
   form.addEventListener('submit', event => {
+    if (form.elements.access_code && !form.elements.access_code.value.trim()) { event.preventDefault(); return fail('Escriba el código de acceso.', form.elements.access_code); }
     const name = form.elements.full_name.value.trim().replace(/\s+/g, ' ');
     const email = form.elements.email.value.trim();
     if (name.split(' ').length < 2 || name.length < 5) { event.preventDefault(); return fail('Escriba su nombre y apellido.', form.elements.full_name); }

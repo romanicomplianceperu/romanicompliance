@@ -79,6 +79,7 @@
           @csrf
           <input type="hidden" name="next" value="examen">
           <input type="hidden" name="mode" value="individual">
+          @if($course->requiresAccessCode())<div class="qx-f"><label class="l" for="qxCode">Código de acceso</label><input type="text" id="qxCode" name="access_code" required autocomplete="off" autocapitalize="characters" spellcheck="false" value="{{ old('access_code') }}"></div>@endif
           <div class="qx-f"><label class="l" for="qxName">Nombres y apellidos</label><input type="text" id="qxName" name="full_name" required autocomplete="name" spellcheck="false" value="{{ old('full_name') }}"></div>
           <div class="qx-f"><label class="l" for="qxMail">Correo electrónico</label><input type="email" id="qxMail" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}"></div>
           <div class="qx-f">
@@ -108,6 +109,7 @@
   }));
   @if(old('position')) form.querySelector('.pos-btn[data-position="{{ old('position') }}"]')?.click(); @endif
   form.addEventListener('submit', (e) => {
+    if (form.elements.access_code && !form.elements.access_code.value.trim()) { e.preventDefault(); return fail('Escriba el código de acceso.', form.elements.access_code); }
     const name = form.elements.full_name.value.trim().replace(/\s+/g, ' '), mail = form.elements.email.value.trim();
     if (name.split(' ').length < 2 || name.length < 5) { e.preventDefault(); return fail('Escriba su nombre y apellido.', form.elements.full_name); }
     if (!/^\S+@\S+\.\S+$/.test(mail)) { e.preventDefault(); return fail('Escriba un correo electrónico válido.', form.elements.email); }

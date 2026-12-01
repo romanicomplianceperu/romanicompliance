@@ -141,6 +141,12 @@ class Course extends Model
         return in_array($this->slug, self::MODERN_THEME_SLUGS, true);
     }
 
+    /** ¿Para inscribirse se pide un código de acceso? */
+    public function requiresAccessCode(): bool
+    {
+        return (\App\Support\ActivityPrograms::forCourse($this)['access_code'] ?? null) !== null;
+    }
+
     public function isActivityProgram(): bool
     {
         return in_array($this->slug, self::ACTIVITY_PROGRAM_SLUGS, true);
