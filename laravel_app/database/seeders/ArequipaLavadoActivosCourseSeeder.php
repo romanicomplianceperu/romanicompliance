@@ -29,6 +29,7 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
     public function run(): void
     {
         $this->copyFiles();
+        $this->copyCover();
 
         $admin = User::where('role', 'admin')->first() ?? User::first();
         $instructor = User::where('email', 'denis@romanicompliance.com')->first();
@@ -41,14 +42,16 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
             'category_id' => $category->id,
             'created_by' => $admin?->id,
             'title' => 'Cuestiones Problemáticas del Delito de Lavado de Activos · Edición Arequipa',
-            'description' => 'Taller en tres sesiones (1, 3 y 4 de diciembre de 2026) sobre el delito de lavado de activos: marco sustantivo y sistema de prevención, prueba e inteligencia financiera, y recuperación de activos. Incluye dos actividades interactivas —la Casación N.° 1726-2019/Ayacucho y el caso ficticio «Red Arequipa»—, el material de las sesiones y una evaluación final.',
-            'cover_image' => 'courses/covers/lavado-activos-embajada.svg',
+            'description' => 'Taller en tres sesiones (1, 3 y 4 de diciembre de 2026) sobre el delito de lavado de activos: marco sustantivo y sistema de prevención, prueba e inteligencia financiera, y recuperación de activos. Incluye dos actividades interactivas —la Casación N.° 1726-2019 (caso Quispe Marmolejo) y el caso ficticio «Red Arequipa»—, el material de las sesiones y una evaluación final.',
+            'cover_image' => 'courses/covers/lavado-activos-arequipa.svg',
             'instructor_name' => 'Denis Gabriel Romani Seminario',
             'instructor_id' => $instructor?->id,
             'duration_minutes' => 95,
             'is_published' => true,
             'certificate_type' => 'gratuita',
         ]);
+
+        $this->applyFixes($course);
 
         foreach ($this->structure() as $moduleOrder => $moduleData) {
             $module = $course->modules()->firstOrCreate(['title' => $moduleData['title']], ['order' => $moduleOrder + 1]);
@@ -70,8 +73,8 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
         $dir = self::TARGET;
 
         return [
-            ['title' => 'Actividad 1: Ficha Casación N.° 1726-2019/Ayacucho', 'lessons' => [
-                ['title' => 'Casación N.° 1726-2019/Ayacucho (PDF)', 'type' => 'pdf', 'duration_minutes' => 25, 'file_path' => 'lessons/files/casacion-1726-2019-ayacucho.pdf'],
+            ['title' => 'Actividad 1: Ficha de la Casación N.° 1726-2019 (caso Quispe Marmolejo)', 'lessons' => [
+                ['title' => 'Casación N.° 1726-2019 (PDF)', 'type' => 'pdf', 'duration_minutes' => 25, 'file_path' => 'lessons/files/casacion-1726-2019-ayacucho.pdf'],
                 ['title' => 'Actividad interactiva: prueba por indicios', 'type' => 'text', 'duration_minutes' => 15, 'content' => "Caso Quispe Marmolejo y Velarde Laura (Casación N.° 1726-2019/Ayacucho, Sala Penal Permanente, 23.11.2021). Entre 2008 y 2012 se compraron inmuebles y vehículos sin origen lícito acreditado, con giros desde Bolivia y vínculo familiar con procesados por tráfico ilícito de drogas. No hubo prueba directa y el juzgado y la Sala Superior absolvieron.\n\nLa Corte Suprema precisó que la prueba por indicios es una pauta jurídica de valoración. El razonamiento se construye con un hecho base o indicio, una máxima de experiencia explicitada y un hecho presunto; los indicios deben apreciarse en conjunto e interrelacionados, y debe examinarse la contraprueba. El tribunal había analizado siete indicios uno por uno para descartarlos. La Corte casó la sentencia de vista, anuló la de primera instancia y ordenó un nuevo juicio ante otros jueces."],
             ]],
             ['title' => 'Actividad 2: Caso «Red Arequipa», análisis de riesgo de una billetera con criptoactivos', 'lessons' => [
@@ -85,6 +88,45 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
                 ['title' => 'Guía de apoyo: criptoactivos y plataformas P2P (PowerPoint)', 'type' => 'file', 'duration_minutes' => 5, 'file_path' => $dir.'/guia-apoyo-criptoactivos-p2p.pptx'],
             ]],
         ];
+    }
+
+    /**
+     * Correcciones sobre lo ya publicado, que solo tocan los valores originales para no pisar
+     * lo que se edite luego desde el panel: portada propia de Arequipa y títulos sin «Ayacucho».
+     */
+    private function applyFixes(Course $course): void
+    {
+        if ($course->cover_image === 'courses/covers/lavado-activos-embajada.svg') {
+            $course->update(['cover_image' => 'courses/covers/lavado-activos-arequipa.svg']);
+        }
+        if (str_contains((string) $course->description, '1726-2019/Ayacucho')) {
+            $course->update(['description' => str_replace('Casación N.° 1726-2019/Ayacucho', 'Casación N.° 1726-2019 (caso Quispe Marmolejo)', $course->description)]);
+        }
+        $course->modules()->where('title', 'Actividad 1: Ficha Casación N.° 1726-2019/Ayacucho')
+            ->update(['title' => 'Actividad 1: Ficha de la Casación N.° 1726-2019 (caso Quispe Marmolejo)']);
+        \App\Models\Lesson::whereIn('module_id', $course->modules()->pluck('id'))
+            ->where('title', 'Casación N.° 1726-2019/Ayacucho (PDF)')
+            ->update(['title' => 'Casación N.° 1726-2019 (PDF)']);
+    }
+
+    /** La portada se copia a las dos raíces posibles del disco público (storage y public_html/storage). */
+    private function copyCover(): void
+    {
+        $src = database_path(self::SOURCE.'/portada-arequipa.svg');
+        if (! is_file($src)) {
+            return;
+        }
+        $roots = array_unique(array_filter([storage_path('app/public'), config('filesystems.disks.public.root')]));
+        foreach ($roots as $root) {
+            $dir = $root.'/courses/covers';
+            if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
+                continue;
+            }
+            $dest = $dir.'/lavado-activos-arequipa.svg';
+            if (! is_file($dest) || filesize($dest) !== filesize($src)) {
+                @copy($src, $dest);
+            }
+        }
     }
 
     private function createExam(Course $course): void
@@ -102,7 +144,7 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
             ['Según el Acuerdo Plenario 3-2010/CJ-116, la expresión «debía presumir» se entiende como:', ['Dolo eventual', 'Imprudencia punible', 'Responsabilidad objetiva'], 0],
             ['Para investigar el lavado de activos, la actividad criminal previa:', ['Debe haber sido sancionada con una sentencia condenatoria', 'Debe estar sometida a un proceso penal en curso', 'No necesita haber sido descubierta ni sentenciada'], 2],
             ['Una infracción administrativa, como tal, es:', ['Delito fuente del lavado de activos', 'Delito fuente solo si hay multa firme', 'No es delito fuente'], 2],
-            ['En la Casación 1726-2019/Ayacucho, la Corte Suprema anuló las absoluciones porque los indicios:', ['Se analizaron uno por uno para descartarlos, en lugar de valorarlos en conjunto', 'No podían probarse con documentos', 'Exigían una confesión del imputado'], 0],
+            ['En la Casación 1726-2019, la Corte Suprema anuló las absoluciones porque los indicios:', ['Se analizaron uno por uno para descartarlos, en lugar de valorarlos en conjunto', 'No podían probarse con documentos', 'Exigían una confesión del imputado'], 0],
             ['El silogismo indiciario se integra por:', ['Denuncia, pericia y sentencia', 'Delito, pena y reparación civil', 'Hecho base o indicio, máxima de experiencia y hecho presunto'], 2],
             ['La prueba indiciaria (CPP, art. 158.3) exige:', ['Un solo indicio de gran fuerza', 'Indicio probado, inferencia lógica y pluralidad y convergencia', 'La confesión del investigado'], 1],
             ['Para formalizar la investigación preparatoria se exige un grado de sospecha:', ['Reveladora', 'Inicial simple', 'Más allá de toda duda razonable'], 0],

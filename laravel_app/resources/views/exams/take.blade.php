@@ -18,6 +18,9 @@
 @endsection
 
 @section('content')
+@if(isset($course) && $course->usesModernTheme())
+  @include('courses._modern-theme')
+@endif
 <section class="take-hero">
   <div class="wrap take-hero-inner">
     <h1>{{ $exam->title }}</h1>

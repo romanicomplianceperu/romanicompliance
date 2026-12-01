@@ -60,6 +60,9 @@
 @endsection
 
 @section('content')
+@if(isset($course) && $course->usesModernTheme())
+  @include('courses._modern-theme')
+@endif
 @php
   $pct = min(100, max(0, (float) $attempt->score));
   $circumference = 408;

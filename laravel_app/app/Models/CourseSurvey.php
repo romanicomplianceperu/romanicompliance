@@ -19,6 +19,12 @@ class CourseSurvey extends Model
         'organizacion' => 'Organización y tiempos',
     ];
 
+    /** Emoji de cada criterio, en el orden de RATINGS. */
+    public const RATING_EMOJI = [
+        'contenidos' => '📚', 'metodologia' => '🧩', 'aplicabilidad' => '🛠️',
+        'docente' => '🎓', 'materiales' => '📄', 'organizacion' => '🗓️',
+    ];
+
     protected $fillable = ['course_id', 'role', 'ratings', 'recommend', 'most_useful', 'to_improve', 'future_topics'];
 
     protected $casts = ['ratings' => 'array', 'recommend' => 'boolean'];

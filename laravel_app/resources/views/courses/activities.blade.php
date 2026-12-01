@@ -31,6 +31,9 @@
 @endsection
 
 @section('content')
+@if(isset($course) && $course->usesModernTheme())
+  @include('courses._modern-theme')
+@endif
 <div class="activities-page">
   <section class="activities-hero"><div class="activities-hero-inner"><span class="activity-kicker">Espacio de aprendizaje</span><h1>{{ $course->title }}</h1><p>Selecciona una actividad para revisar sus recursos y resolver los ejercicios dentro de la plataforma.</p></div></section>
 <main class="activity-panel">

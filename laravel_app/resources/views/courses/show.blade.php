@@ -302,9 +302,20 @@
 .rd-position-choice svg { width: 24px; height: 24px; color: var(--gold); }
 .rd-position-choice:hover, .rd-position-choice.selected { border-color: var(--gold); background: var(--gold-pale); box-shadow: 0 0 0 3px rgba(184,154,86,.14); }
 @media (max-width: 560px) { .rd-welcome-modal { padding: 1.2rem; } .rd-mode-grid{grid-template-columns:1fr} }
+.pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: .4rem; }
+.pos-btn { min-height: 82px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 600; font-size: .8rem; line-height: 1.2; text-align: center; transition: border-color .15s, background .15s, box-shadow .15s; }
+.pos-btn .pi { width: 34px; height: 34px; border-radius: 11px; background: var(--gold-pale); color: var(--gold); display: grid; place-items: center; }
+.pos-btn .pi svg { width: 19px; height: 19px; }
+.pos-btn:hover, .pos-btn.selected { border-color: var(--gold); background: var(--gold-pale); box-shadow: 0 0 0 3px rgba(31,79,216,.1); }
+.pos-btn.selected .pi { background: var(--gold); color: #fff; }
+@media (max-width: 420px) { .pos-grid { grid-template-columns: repeat(2, 1fr); } }
+.rd-form-error { background: rgba(179,65,59,.08); color: #B3413B; border-radius: 10px; padding: 11px 14px; font-size: .86rem; font-weight: 600; margin-bottom: 1rem; }
 @endsection
 
 @section('content')
+@if($course->usesModernTheme())
+  @include('courses._modern-theme')
+@endif
 @if($enrollment && in_array($certificateStage ?? 'none', ['awaiting_payment', 'processing'], true))
   <div class="wrap" style="padding-top:2rem;">
     @include('courses._certificate-payment-banner', ['course' => $course, 'stage' => $certificateStage, 'enrollment' => $enrollment])
@@ -353,6 +364,14 @@
     </div>
 
     <div class="rd-illustration rd-fade-up rd-delay-2">
+      @if($course->usesModernTheme())
+        @php $rdProg = \App\Support\ActivityPrograms::forCourse($course); @endphp
+        <div class="rd-mini">
+          @foreach(($rdProg['sessions'] ?? []) as $sess)
+            <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">@if($sess['n'] === 1)<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>@elseif($sess['n'] === 2)<path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M7 10v5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-5"/>@else<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M9 12l2.2 2.2L15.5 10"/>@endif</svg></span><div><b>Sesión {{ $sess['n'] }} · {{ $sess['date'] }}</b><span>{{ $sess['title'] }} · {{ $sess['mode'] }}</span></div></div>
+          @endforeach
+        </div>
+      @endif
       <svg viewBox="0 0 480 460" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <radialGradient id="rdGlow" cx="50%" cy="35%" r="65%">
@@ -697,7 +716,10 @@
     <div class="rd-step" id="rdStep2">
       <h3>Identifica tu participación</h3>
       <p class="modal-sub">Registra tu nombre como participante o representante del grupo para ingresar directamente a las actividades.</p>
-      <form action="{{ route('courses.guest-start', $course) }}" method="POST">
+      @if($errors->any())
+        <div class="rd-form-error" role="alert">{{ $errors->first() }}</div>
+      @endif
+      <form action="{{ route('courses.guest-start', $course) }}" method="POST" id="rdRegForm" novalidate>
         @csrf
         <div class="rd-form-group">
           <div class="rd-mode-grid">
@@ -713,31 +735,26 @@
         </div>
         <div class="rd-form-group">
           <label id="rdRepresentativeLabel">Nombre del participante</label>
-          <input type="text" name="full_name" required autofocus autocomplete="off" spellcheck="false">
+          <input type="text" name="full_name" required autofocus autocomplete="name" spellcheck="false" value="{{ old('full_name') }}" placeholder="Nombres y apellidos">
         </div>
         @if($course->isActivityProgram())
           <div class="rd-form-group">
             <label>Cargo</label>
-            <input type="hidden" name="position" id="rdPositionSelect" required>
-            <div class="rd-position-grid">
-              <button type="button" class="rd-position-choice" data-position="Juez"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20h14M7 20V9l5-4 5 4v11M9 12h6M9 16h6"/></svg><span>Juez</span></button>
-              <button type="button" class="rd-position-choice" data-position="Fiscal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/></svg><span>Fiscal</span></button>
-              <button type="button" class="rd-position-choice" data-position="Otro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><span>Otro</span></button>
-            </div>
+            @include('programs._positions', ['inputId' => 'rdPositionSelect'])
           </div>
           <div class="rd-form-group" id="rdPositionOtherGroup" style="display:none;">
             <label>Especifique su cargo</label>
-            <input type="text" name="position_other" autocomplete="off">
+            <input type="text" name="position_other" autocomplete="off" value="{{ old('position_other') }}">
           </div>
           <div class="rd-form-group">
-            <label>Correo electrónico (opcional)</label>
-            <input type="email" name="email" autocomplete="off">
-            <div class="rd-form-hint">Si lo deja en blanco, igual podrá rendir la evaluación y obtener su nota.</div>
+            <label>Correo electrónico</label>
+            <input type="email" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}">
+            <div class="rd-form-hint">Lo usamos para registrar su participación y su nota.</div>
           </div>
         @else
           <div class="rd-form-group">
             <label>Correo electrónico</label>
-            <input type="email" name="email" required autocomplete="off">
+            <input type="email" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}">
             <div class="rd-form-hint">Lo usamos para tu certificado y para que no pierdas tu avance.</div>
           </div>
         @endif
@@ -847,28 +864,55 @@ function rdGoStep2() {
 }
 const rdGroupMembers = document.getElementById('rdGroupMembers');
 const rdMemberRows = document.getElementById('rdMemberRows');
+const rdIsProgram = @json($course->isActivityProgram());
+const rdPositions = @json(\App\Support\ActivityPrograms::POSITIONS);
 let rdMemberIndex = 0;
 function rdAddMemberRow() {
   const row = document.createElement('div');
   row.className = 'rd-member-row';
-  row.innerHTML = `<input name="members[${rdMemberIndex}][name]" placeholder="Nombre completo" required><select name="members[${rdMemberIndex}][role]" required><option value="">Cargo...</option><option value="Juez">Juez</option><option value="Fiscal">Fiscal</option><option value="Otro">Otro</option></select><button type="button" aria-label="Quitar integrante">×</button>`;
+  const roles = rdIsProgram ? rdPositions : ['Juez', 'Fiscal', 'Otro'];
+  row.innerHTML = `<input name="members[${rdMemberIndex}][name]" placeholder="Nombres y apellidos" autocomplete="off"><select name="members[${rdMemberIndex}][role]"><option value="">Cargo...</option>${roles.map(r => `<option value="${r}">${r}</option>`).join('')}</select><button type="button" aria-label="Quitar integrante">×</button>`;
   row.querySelector('button').onclick = () => row.remove();
   rdMemberRows.appendChild(row); rdMemberIndex++;
 }
-document.querySelectorAll('input[name="mode"]').forEach(input => input.addEventListener('change', event => {
-  const group = event.target.value === 'grupal' && event.target.checked;
+function rdSetMode(group) {
+  if (!rdGroupMembers) return;
   document.getElementById('rdRepresentativeLabel').textContent = group ? 'Nombre del representante del grupo' : 'Nombre del participante';
   rdGroupMembers.hidden = !group;
   if (group && !rdMemberRows.children.length) { rdAddMemberRow(); rdAddMemberRow(); }
-  document.querySelectorAll('#rdGroupMembers input').forEach(field => field.required = group);
-}));
+  // Los campos del grupo se desactivan al ocultarse: así nunca bloquean ni se envían con el modo individual.
+  rdGroupMembers.querySelectorAll('input, select').forEach(field => field.disabled = !group);
+}
+document.querySelectorAll('input[name="mode"]').forEach(input => input.addEventListener('change', event => rdSetMode(event.target.value === 'grupal' && event.target.checked)));
 document.getElementById('rdAddMember')?.addEventListener('click', rdAddMemberRow);
-document.querySelectorAll('.rd-position-choice').forEach(button => button.addEventListener('click', () => {
-  document.querySelectorAll('.rd-position-choice').forEach(item => item.classList.remove('selected'));
-  button.classList.add('selected');
-  document.getElementById('rdPositionSelect').value = button.dataset.position;
-  document.getElementById('rdPositionOtherGroup').style.display = button.dataset.position === 'Otro' ? 'block' : 'none';
+rdSetMode(false);
+document.querySelectorAll('[data-pos-for] .pos-btn').forEach(button => button.addEventListener('click', () => {
+  const wrap = button.closest('[data-pos-for]');
+  wrap.querySelectorAll('.pos-btn').forEach(item => { item.classList.remove('selected'); item.setAttribute('aria-pressed', 'false'); });
+  button.classList.add('selected'); button.setAttribute('aria-pressed', 'true');
+  document.getElementById(wrap.dataset.posFor).value = button.dataset.position;
+  const other = document.getElementById('rdPositionOtherGroup'); if (other) other.style.display = button.dataset.position === 'Otro' ? 'block' : 'none';
 }));
+(function () {
+  const form = document.getElementById('rdRegForm'); if (!form) return;
+  const box = document.createElement('div'); box.className = 'rd-form-error'; box.style.display = 'none'; box.setAttribute('role', 'alert'); form.prepend(box);
+  const fail = (msg, field) => { box.textContent = msg; box.style.display = 'block'; field?.focus(); box.scrollIntoView({ block: 'nearest' }); return false; };
+  form.addEventListener('submit', event => {
+    const name = form.elements.full_name.value.trim().replace(/\s+/g, ' ');
+    const email = form.elements.email.value.trim();
+    if (name.split(' ').length < 2 || name.length < 5) { event.preventDefault(); return fail('Escriba su nombre y apellido.', form.elements.full_name); }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { event.preventDefault(); return fail('Escriba un correo electrónico válido.', form.elements.email); }
+    if (rdIsProgram && !form.elements.position.value) { event.preventDefault(); return fail('Seleccione su cargo.'); }
+    if (rdIsProgram && form.elements.position.value === 'Otro' && !form.elements.position_other.value.trim()) { event.preventDefault(); return fail('Indique cuál es su cargo.', form.elements.position_other); }
+    box.style.display = 'none';
+    const btn = form.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.textContent = 'Entrando…'; }
+  });
+  @if($errors->any())
+    rdOpenWelcome();
+    @if(old('mode') === 'grupal') const g = form.querySelector('input[name=mode][value=grupal]'); if (g) { g.checked = true; rdSetMode(true); } @endif
+    @if(old('position')) form.querySelector('.pos-btn[data-position="{{ old('position') }}"]')?.click(); @endif
+  @endif
+})();
 (function () {
   const cta = document.getElementById('floatingQuizCta');
   if (!cta) return;

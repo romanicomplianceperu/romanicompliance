@@ -379,6 +379,9 @@
 @endsection
 
 @section('content')
+@if(isset($course) && $course->usesModernTheme())
+  @include('courses._modern-theme')
+@endif
 <div class="lesson-progress-line"><div class="lesson-progress-fill" id="lessonProgressFill" style="width:0%" data-pct="{{ $progressPercent }}"></div></div>
 <div class="lesson-drawer-backdrop" id="lessonDrawerBackdrop" onclick="lessonToggleDrawer()"></div>
 <div class="wrap lesson-layout">

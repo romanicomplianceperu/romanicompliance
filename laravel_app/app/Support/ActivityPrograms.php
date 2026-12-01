@@ -12,6 +12,21 @@ use App\Models\Course;
  */
 class ActivityPrograms
 {
+    /** Cargos que se ofrecen al registrarse y en la encuesta, en este orden. */
+    public const POSITIONS = ['Juez', 'Fiscal', 'Asistente en función fiscal', 'Defensa', 'Otro'];
+
+    /** Trazos de los íconos (línea fina, 24×24) de cada cargo. */
+    public static function positionIcon(string $label): string
+    {
+        return match ($label) {
+            'Juez' => '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6a3 3 0 005 0L5 7zM19 7l-2.5 6a3 3 0 005 0L19 7z"/>',
+            'Fiscal' => '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><circle cx="11" cy="14" r="2.5"/><path d="M13 16l2 2"/>',
+            'Asistente en función fiscal' => '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9.5 14l2 2 3.5-4"/>',
+            'Defensa' => '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+            default => '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+        };
+    }
+
     public static function all(): array
     {
         return [

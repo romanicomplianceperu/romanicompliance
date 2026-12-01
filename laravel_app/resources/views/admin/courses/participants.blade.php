@@ -28,7 +28,7 @@
             @endphp
             <tr>
               <td><strong>{{ $enrollment->user->name }}</strong></td>
-              <td><span class="form-hint">{{ $enrollment->user->email }}</span></td>
+              <td><span class="form-hint">{{ $enrollment->user->displayEmail() }}</span></td>
               <td>{{ $enrollment->user->title ?? '—' }}</td>
               <td>{{ $enrollment->progress_percent }}%</td>
               <td>

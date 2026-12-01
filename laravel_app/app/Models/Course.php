@@ -133,6 +133,14 @@ class Course extends Model
         'cuestiones-problematicas-lavado-activos-arequipa',
     ];
 
+    /** Cursos con el aspecto moderno del sitio (azul, Manrope) en lugar del dorado clásico. */
+    public const MODERN_THEME_SLUGS = ['cuestiones-problematicas-lavado-activos-arequipa'];
+
+    public function usesModernTheme(): bool
+    {
+        return in_array($this->slug, self::MODERN_THEME_SLUGS, true);
+    }
+
     public function isActivityProgram(): bool
     {
         return in_array($this->slug, self::ACTIVITY_PROGRAM_SLUGS, true);

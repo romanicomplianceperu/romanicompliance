@@ -138,4 +138,10 @@ class User extends Authenticatable
 
         return 'Bienvenido';
     }
+
+    /** Correo para mostrar: el de contacto si el usuario es un invitado con correo ajeno. */
+    public function displayEmail(): string
+    {
+        return $this->attributes['contact_email'] ?? $this->email;
+    }
 }

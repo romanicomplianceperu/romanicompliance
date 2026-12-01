@@ -51,7 +51,7 @@ class ProgramController extends Controller
     {
         [$program, $course] = $this->load($edition);
 
-        $rules = ['role' => ['nullable', 'in:Juez,Fiscal,Otro'], 'recommend' => ['required', 'in:1,0'],
+        $rules = ['role' => ['nullable', 'in:'.implode(',', \App\Support\ActivityPrograms::POSITIONS)], 'recommend' => ['required', 'in:1,0'],
             'most_useful' => ['nullable', 'string', 'max:1500'], 'to_improve' => ['nullable', 'string', 'max:1500'],
             'future_topics' => ['nullable', 'string', 'max:1000']];
         foreach (array_keys(CourseSurvey::RATINGS) as $key) {

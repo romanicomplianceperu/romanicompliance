@@ -1,0 +1,81 @@
+{{-- Aspecto moderno del sitio (azul y Manrope) para los cursos del programa de actividades que lo pidan. --}}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --ink: #0A1730; --ink-90: #0F2347; --ink-light: #16305F;
+  --ivory: #F7F9FD; --ivory-dim: #EEF2F9;
+  --gold: #1F4FD8; --gold-light: #7FA3FF; --gold-pale: #EEF3FF;
+  --slate: #55647C; --slate-light: #8B97AA; --line: #E2E7F0;
+  --serif: 'Manrope', system-ui, sans-serif; --sans: 'Manrope', system-ui, sans-serif;
+  --radius: 12px;
+}
+body { font-family: 'Manrope', system-ui, sans-serif; background: #fff; }
+h1, h2, h3, h4 { font-family: 'Manrope', system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+.nav-cta-academico { color: #1F4FD8 !important; background: #EEF3FF; border-color: #DCE6FF !important; }
+.nav-cta-academico:hover { background: #1F4FD8; color: #fff !important; }
+.nav-avatar-initials { background: #1F4FD8; }
+/* Portada y botones */
+.rd-hero { background: radial-gradient(110% 120% at 90% -10%, #1B3C86 0%, #0A1730 60%); }
+.rd-hero::after { background-image: linear-gradient(rgba(127,163,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(127,163,255,.07) 1px, transparent 1px); }
+.rd-badge-company { background: rgba(127,163,255,.14); border-color: rgba(127,163,255,.3); color: #BFD0FF; }
+.rd-badge-company .dot { background: #3DDC97; }
+.rd-btn-primary, .qx-go, .sv-go, .btn-gold { background: #1F4FD8; color: #fff; box-shadow: 0 10px 26px -10px rgba(31,79,216,.7); border-radius: 12px; }
+.rd-btn-primary:hover, .btn-gold:hover { background: #173DAE; box-shadow: 0 14px 30px -10px rgba(31,79,216,.8); }
+.rd-btn-secondary:hover { border-color: #7FA3FF; background: rgba(127,163,255,.14); }
+.floating-quiz-cta { background: #1F4FD8; color: #fff; box-shadow: 0 16px 36px rgba(31,79,216,.45); animation: none; }
+.floating-quiz-cta .fqc-icon { background: rgba(255,255,255,.18); }
+.floating-quiz-close { background: #0A1730; }
+.stat-pill .num { font-family: 'Manrope', sans-serif; font-weight: 800; }
+.learn-item svg { color: #1F4FD8; }
+.rd-module-card { border-radius: 18px; }
+.rd-module-card:hover { border-color: #1F4FD8; box-shadow: 0 18px 40px -26px rgba(31,79,216,.5); }
+.rd-module-num { background: #EEF3FF; color: #1F4FD8; border-radius: 12px; }
+/* Ilustración de portada moderna */
+.rd-illustration svg { display: none; }
+.rd-mini { display: grid; gap: 12px; }
+.rd-mini .row { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(6px); }
+.rd-mini .ic { width: 44px; height: 44px; border-radius: 14px; background: rgba(127,163,255,.18); color: #BFD0FF; display: grid; place-items: center; flex-shrink: 0; }
+.rd-mini .ic svg { display: block; width: 22px; height: 22px; filter: none; }
+.rd-mini b { display: block; color: #fff; font-size: .95rem; line-height: 1.3; }
+.rd-mini span { color: rgba(255,255,255,.6); font-size: .8rem; }
+/* Onboarding y modal de registro */
+#rdOnboard::before { background: radial-gradient(60% 50% at 50% 0%, rgba(127,163,255,.2), transparent 70%); }
+#rdOnboard::after { background-image: linear-gradient(rgba(127,163,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(127,163,255,.06) 1px, transparent 1px); }
+.rd-ob-spinner, .rd-ob-mini-spinner { border-color: rgba(127,163,255,.25); border-top-color: #7FA3FF; }
+.rd-ob-cert-badge { border-color: #DCE6FF; }
+.rd-mode-choice { background: #fff; border-radius: 16px; }
+.rd-mode-choice:hover { border-color: #1F4FD8; box-shadow: 0 12px 26px -16px rgba(31,79,216,.45); }
+.rd-mode-choice:has(input:checked) { border-color: #1F4FD8; background: #EEF3FF; box-shadow: 0 0 0 3px rgba(31,79,216,.14); }
+.rd-mode-icon { background: #EEF3FF; color: #1F4FD8; border-radius: 12px; }
+.rd-position-choice { border-radius: 14px; }
+.rd-position-choice svg { color: #1F4FD8; }
+.rd-position-choice:hover, .rd-position-choice.selected { border-color: #1F4FD8; background: #EEF3FF; box-shadow: 0 0 0 3px rgba(31,79,216,.12); }
+.rd-form-group input { border-radius: 12px; }
+.rd-form-group input:focus { outline: none; border-color: #1F4FD8; box-shadow: 0 0 0 3px rgba(31,79,216,.12); }
+/* Pantalla de actividades */
+.activities-page { background: #F7F9FD; }
+.activities-hero { background: radial-gradient(110% 120% at 90% -10%, #1B3C86 0%, #0A1730 60%); }
+.activities-hero:after { border-color: rgba(127,163,255,.3); box-shadow: 0 0 0 35px rgba(127,163,255,.05), 0 0 0 70px rgba(127,163,255,.04); }
+.activity-kicker { color: #BFD0FF; } .activity-kicker:before { background: #7FA3FF; }
+.activity-card { border-color: #E2E7F0; border-radius: 22px; box-shadow: 0 18px 40px -28px rgba(10,23,48,.4); }
+.activity-card:hover { border-color: #1F4FD8; box-shadow: 0 22px 44px -26px rgba(31,79,216,.45); }
+.activity-index, .activity-link { color: #1F4FD8; }
+.activity-icon { background: #EEF3FF; color: #1F4FD8; border-radius: 16px; }
+.activity-status { color: #0E8A5F; background: #E1F3EC; }
+.activity-card h2 { font-family: 'Manrope', sans-serif; font-weight: 800; color: #0A1730; }
+.activity-link { border-top-color: #EEF2F9; }
+.group-summary { background: #EEF3FF; border-color: #DCE6FF; color: #0A1730; border-radius: 16px; }
+.group-summary a { color: #1F4FD8 !important; }
+/* Material */
+.mat-item { border-radius: 16px; }
+.mat-item:hover { border-color: #1F4FD8; box-shadow: 0 14px 30px -22px rgba(31,79,216,.5); }
+.mat-ico { background: #EEF3FF; color: #1F4FD8; border-radius: 12px; }
+.mat-box h3 { font-family: 'Manrope', sans-serif; font-weight: 800; }
+/* Sesiones y accesos de la portada */
+.rd-sess > div, .rd-fin a { border-radius: 18px; }
+.rd-sess .n { color: #1F4FD8; } .rd-sess .m { background: #EEF3FF; color: #1F4FD8; }
+.rd-fin a:hover { border-color: #1F4FD8; }
+/* Actividad interactiva y examen */
+.memory-card { background: #0A1730; color: #BFD0FF; border-color: #DCE6FF; }
+.option-row:hover { border-color: #1F4FD8; }
+</style>

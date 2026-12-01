@@ -257,7 +257,9 @@ footer { background: var(--ink-90); padding: 2.5rem 0; border-top: 1px solid rgb
   document.addEventListener('submit', function (e) {
     const form = e.target;
     if (form.tagName === 'FORM' && !form.hasAttribute('data-no-loader') && !form.hasAttribute('target')) {
-      show();
+      // Solo si el envío sigue adelante: si otra validación lo cancela (preventDefault) la pantalla de carga
+      // no debe quedarse puesta, porque bloquea toda la página y parece que «no registra».
+      setTimeout(function () { if (!e.defaultPrevented) show(); }, 0);
     }
   }, true);
   document.addEventListener('click', function (e) {
