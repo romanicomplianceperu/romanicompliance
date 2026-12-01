@@ -35,13 +35,14 @@
 </section>
 
 @php
-  $featured = \App\Models\Course::where('slug', 'cuestiones-problematicas-lavado-activos')->where('is_published', true)->first();
+  $programs = \App\Models\Course::whereIn('slug', \App\Models\Course::ACTIVITY_PROGRAM_SLUGS)->where('is_published', true)->orderBy('id')->get();
 @endphp
 
 <section class="sec" style="padding-top:0">
   <div class="wrap">
-    @if($featured)
-      <a href="{{ route('courses.show', $featured) }}" class="ap-course rv">
+    @if($programs->isNotEmpty())
+    @foreach($programs as $featured)
+      <a href="{{ route('courses.show', $featured) }}" class="ap-course rv" style="margin-bottom:18px">
         <div class="cv">@if($featured->cover_image)<img src="{{ asset('storage/'.$featured->cover_image) }}" alt="{{ $featured->title }}">@endif</div>
         <div class="bd">
           <span class="badge-x">Programa INL · Embajada de EE. UU. en el Perú</span>
@@ -56,6 +57,7 @@
           <span class="lnk">Ver curso @include('site.partials.icon', ['name' => 'arrow'])</span>
         </div>
       </a>
+    @endforeach
     @else
       <p class="lead">Estamos preparando esta sección. Muy pronto encontrará aquí más programas de formación.</p>
     @endif

@@ -329,12 +329,12 @@
         @if($course->duration_minutes)
           <div class="rd-meta-item"><div class="k">Duración</div><div class="v">{{ $course->lectiveHours() }} {{ $course->lectiveHours() === 1 ? 'hora' : 'horas' }}</div></div>
         @endif
-        <div class="rd-meta-item"><div class="k">Actividades</div><div class="v">2</div></div>
+        <div class="rd-meta-item"><div class="k">Actividades</div><div class="v">{{ $course->activityModules()->count() }}</div></div>
       </div>
       <div class="rd-cta-row">
         @if($enrollment)
           @php $next = $course->nextLessonFor(auth()->user()); @endphp
-          @php $startUrl = $course->slug === 'cuestiones-problematicas-lavado-activos' ? route('courses.activities', $course) : ($course->slug === 'listas-internacionales-ft-fpadm' ? route('courses.subject-select', $course) : ($next ? route('lessons.show', $next) : route('courses.show', $course))); @endphp
+          @php $startUrl = $course->isActivityProgram() ? route('courses.activities', $course) : ($course->slug === 'listas-internacionales-ft-fpadm' ? route('courses.subject-select', $course) : ($next ? route('lessons.show', $next) : route('courses.show', $course))); @endphp
           <a href="{{ $startUrl }}" class="rd-btn-primary">
             {{ $enrollment->progress_percent > 0 ? 'Continuar curso' : 'Comenzar curso' }}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -464,9 +464,9 @@
     <div id="activitiesPanel" class="rd-eyebrow">Actividades</div>
     <h2>Actividades del curso</h2>
     <p class="rd-section-lead">Selecciona una actividad para comenzar a resolverla.</p>
-    @if($course->slug === 'cuestiones-problematicas-lavado-activos')
+    @if($course->isActivityProgram())
       <div class="rd-modules">
-        @foreach($course->modules as $module)
+        @foreach($course->activityModules() as $module)
           @php $activityLesson = $module->lessons->first(); @endphp
           <a class="rd-module-card rd-fade-up rd-delay-{{ min($loop->iteration, 4) }}" href="{{ $enrollment && $activityLesson ? route('lessons.show', $activityLesson) : '#rdWelcomeModal' }}" @if(!$enrollment) onclick="rdOpenWelcome(); return false;" @endif>
             <div class="rd-module-num">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>
@@ -474,6 +474,7 @@
           </a>
         @endforeach
       </div>
+      @include('courses._materials', ['course' => $course, 'enrollment' => $enrollment])
     @else
     <div class="rd-modules">
       @foreach($course->modules as $module)
@@ -491,6 +492,41 @@
       @endforeach
     </div>
     @endif
+  </div>
+</section>
+@endif
+
+@php $rdProgram = $course->isActivityProgram() ? \App\Support\ActivityPrograms::forCourse($course) : null; @endphp
+@if($rdProgram)
+<section class="rd-section rd-section-alt">
+  <style>
+    .rd-sess { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: .5rem; }
+    .rd-sess > div { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 1.3rem 1.4rem; }
+    .rd-sess .n { font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+    .rd-sess h3 { font-size: 1rem; margin: .5rem 0 .6rem; line-height: 1.35; }
+    .rd-sess .d { font-size: .8rem; color: var(--slate); }
+    .rd-sess .m { display: inline-block; margin-top: .6rem; font-size: .68rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: var(--gold-pale); color: var(--gold); }
+    .rd-fin { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.4rem; }
+    .rd-fin a { flex: 1 1 260px; display: block; padding: 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); transition: border-color .2s, transform .2s; }
+    .rd-fin a:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .rd-fin b { display: block; font-size: .95rem; margin-bottom: 3px; }
+    .rd-fin span { font-size: .8rem; color: var(--slate); }
+    @media (max-width: 800px) { .rd-sess { grid-template-columns: 1fr; } }
+  </style>
+  <div class="wrap">
+    @if(! empty($rdProgram['sessions']))
+      <div class="rd-eyebrow">Programa de la edición</div>
+      <h2>Edición {{ $rdProgram['label'] }}: tres sesiones</h2>
+      <div class="rd-sess">
+        @foreach($rdProgram['sessions'] as $sess)
+          <div><span class="n">Sesión {{ $sess['n'] }}</span><h3>{{ $sess['title'] }}</h3><span class="d">{{ $sess['date'] }}</span><br><span class="m">{{ $sess['mode'] }}</span></div>
+        @endforeach
+      </div>
+    @endif
+    <div class="rd-fin">
+      <a href="{{ route('examen-rapido.show', $rdProgram['edition']) }}"><b>Evaluación final</b><span>Acceso directo: regístrese y rinda la evaluación en minutos.</span></a>
+      <a href="{{ route('encuesta.show', $rdProgram['edition']) }}"><b>Encuesta anónima</b><span>Valore los contenidos, la metodología y la aplicabilidad del taller.</span></a>
+    </div>
   </div>
 </section>
 @endif
@@ -596,7 +632,7 @@
       <p>Avanza a tu propio ritmo, autoevalúate al finalizar y obtén tu certificado verificable por QR.</p>
       @if($enrollment)
         @php $next2 = $course->nextLessonFor(auth()->user()); @endphp
-        @php $startUrl2 = $course->slug === 'cuestiones-problematicas-lavado-activos' ? route('courses.activities', $course) : ($course->slug === 'listas-internacionales-ft-fpadm' ? route('courses.subject-select', $course) : ($next2 ? route('lessons.show', $next2) : route('courses.show', $course))); @endphp
+        @php $startUrl2 = $course->isActivityProgram() ? route('courses.activities', $course) : ($course->slug === 'listas-internacionales-ft-fpadm' ? route('courses.subject-select', $course) : ($next2 ? route('lessons.show', $next2) : route('courses.show', $course))); @endphp
         <a href="{{ $startUrl2 }}" class="rd-btn-primary">Continuar curso</a>
       @else
         <button type="button" class="rd-btn-primary" onclick="rdOpenWelcome()">Inscribirme gratis</button>
@@ -651,7 +687,7 @@
       <h3>Antes de empezar</h3>
       <p class="modal-sub">{{ \Illuminate\Support\Str::limit($course->description, 140) }}</p>
       <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> 2 actividades prácticas interactivas</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> {{ $course->activityModules()->count() }} actividades prácticas interactivas</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Modelo descargable listo para usar</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Certificado {{ $isOptionalCert ? 'verificable por QR (S/ '.number_format($course->certificate_price ?? 0, 0).')' : 'gratuito, verificable por QR' }}</li>
       </ul>
@@ -679,7 +715,7 @@
           <label id="rdRepresentativeLabel">Nombre del participante</label>
           <input type="text" name="full_name" required autofocus autocomplete="off" spellcheck="false">
         </div>
-        @if($course->slug === 'cuestiones-problematicas-lavado-activos')
+        @if($course->isActivityProgram())
           <div class="rd-form-group">
             <label>Cargo</label>
             <input type="hidden" name="position" id="rdPositionSelect" required>
@@ -974,7 +1010,7 @@ function rdOnboardFinish() {
     @php $firstLesson = $course->nextLessonFor(auth()->user() ?? new \App\Models\User()); @endphp
     @if(auth()->check() && $course->slug === 'listas-internacionales-ft-fpadm')
       window.location.href = '{{ route('courses.subject-select', $course) }}';
-    @elseif(auth()->check() && $course->slug === 'cuestiones-problematicas-lavado-activos')
+    @elseif(auth()->check() && $course->isActivityProgram())
       window.location.href = '{{ route('courses.activities', $course) }}';
     @elseif(auth()->check() && $firstLesson)
       window.location.href = '{{ route('lessons.show', $firstLesson) }}';

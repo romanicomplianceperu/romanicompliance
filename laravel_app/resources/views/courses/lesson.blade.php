@@ -419,7 +419,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><path d="M12 4v11m0 0l4-4m-4 4l-4-4M5 19h14"/></svg>
         Descargar {{ $docLabel }}
       </a>
-    @elseif($course->slug === 'cuestiones-problematicas-lavado-activos' && $lesson->type === 'text')
+    @elseif($course->isActivityProgram() && $lesson->type === 'text')
       <div class="course-activity-card" data-activity="{{ str_contains($lesson->title, 'Casación') || str_contains($lesson->module->title, 'Ficha') ? 'casacion' : 'cripto' }}">
         <p class="ix-intro">Resuelve las actividades directamente en la página. Selecciona una respuesta o toca los elementos para ordenarlos.</p>
         <div class="activity-question"><strong>1. Verdadero o falso</strong><p class="activity-statement"></p><div class="activity-actions"><button type="button" data-answer="true">Verdadero</button><button type="button" data-answer="false">Falso</button></div><small class="activity-feedback"></small></div>

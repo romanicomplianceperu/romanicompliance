@@ -38,8 +38,8 @@
   @if($group)
     <div class="group-summary"><strong>Trabajo grupal · {{ $group['code'] }}</strong><br>Integrantes: {{ collect($group['members'])->pluck('name')->implode(', ') }}</div>
   @endif
-  <div class="activity-toolbar"><span>2 actividades disponibles</span><span>Selecciona una tarjeta para comenzar</span></div><div class="activity-grid">
-    @foreach($course->modules as $module)
+  <div class="activity-toolbar"><span>{{ $course->activityModules()->count() }} actividades disponibles</span><span>Selecciona una tarjeta para comenzar</span></div><div class="activity-grid">
+    @foreach($course->activityModules() as $module)
       @php($firstLesson = $module->lessons->first())
       @if($firstLesson)
         <a class="activity-card" href="{{ route('lessons.show', $firstLesson) }}">
@@ -52,5 +52,9 @@
       @endif
     @endforeach
   </div>
+  @include('courses._materials', ['course' => $course, 'enrollment' => true])
+  @if(\App\Support\ActivityPrograms::forCourse($course))
+    <div class="group-summary" style="margin-top:2rem;"><strong>Encuesta anónima del taller</strong><br>Cuéntenos qué le pareció: contenidos, metodología y aplicabilidad. <a href="{{ route('encuesta.show', \App\Support\ActivityPrograms::forCourse($course)['edition']) }}" style="color:#8b7340;font-weight:700;">Responder la encuesta →</a></div>
+  @endif
 </main></div>
 @endsection

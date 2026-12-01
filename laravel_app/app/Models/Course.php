@@ -123,6 +123,33 @@ class Course extends Model
         return 'none';
     }
 
+    /**
+     * Cursos del programa de actividades con jueces y fiscales (Huánuco, Arequipa…): entran por
+     * la pantalla de actividades, rinden una evaluación sin pasar por el pago de certificado y
+     * el certificado lo emite el equipo según los criterios del Centro de Estudios.
+     */
+    public const ACTIVITY_PROGRAM_SLUGS = [
+        'cuestiones-problematicas-lavado-activos',
+        'cuestiones-problematicas-lavado-activos-arequipa',
+    ];
+
+    public function isActivityProgram(): bool
+    {
+        return in_array($this->slug, self::ACTIVITY_PROGRAM_SLUGS, true);
+    }
+
+    /** Módulos con actividades interactivas (todos salvo los de «Material…»). */
+    public function activityModules()
+    {
+        return $this->modules->reject(fn ($m) => str_starts_with((string) $m->title, 'Material'))->values();
+    }
+
+    /** Módulos de material descargable (títulos que empiezan por «Material»). */
+    public function materialModules()
+    {
+        return $this->modules->filter(fn ($m) => str_starts_with((string) $m->title, 'Material'))->values();
+    }
+
     public function lectiveHours(): int
     {
         return max(1, (int) ceil(($this->duration_minutes ?? 0) / 60));

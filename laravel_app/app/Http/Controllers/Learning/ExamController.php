@@ -31,7 +31,7 @@ class ExamController extends Controller
         $user = $request->user();
         abort_unless($course->isEnrolledBy($user), 403);
 
-        $data = $course->slug === 'cuestiones-problematicas-lavado-activos'
+        $data = $course->isActivityProgram()
             ? []
             : $request->validate(['certificate_name' => ['required', 'string', 'max:255']]);
 
@@ -110,7 +110,7 @@ class ExamController extends Controller
             $course = $exam->course()->first();
             $hasCertificate = $course->certificates()->where('user_id', $attempt->user_id)->whereNull('revoked_at')->exists();
 
-            if ($course->slug !== 'cuestiones-problematicas-lavado-activos' && ! $hasCertificate && ($course->certificate_type ?? 'gratuita') !== 'opcional') {
+            if (! $course->isActivityProgram() && ! $hasCertificate && ($course->certificate_type ?? 'gratuita') !== 'opcional') {
                 app(CertificateService::class)->issue($request->user(), $course, $attempt, $attempt->holder_name);
             }
         }

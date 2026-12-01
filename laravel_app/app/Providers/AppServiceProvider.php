@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
             $this->app->booted(function () {
                 \App\Support\BundledArticles::ensure();
                 \App\Support\BundledSeeders::ensure();
+                \App\Support\BundledCourses::ensure();
             });
         }
     }

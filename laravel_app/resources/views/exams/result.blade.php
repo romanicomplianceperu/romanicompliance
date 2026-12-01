@@ -119,6 +119,9 @@
         <a href="{{ route('exams.show', $course) }}" class="btn btn-gold">Volver a intentar</a>
       @endif
       <a href="{{ route('courses.show', $course) }}" class="btn btn-ghost-dark" style="border:1px solid var(--line);color:var(--ink);">Volver al curso</a>
+      @if($program = \App\Support\ActivityPrograms::forCourse($course))
+        <a href="{{ route('encuesta.show', $program['edition']) }}" class="btn btn-gold">Responder la encuesta anónima</a>
+      @endif
     </div>
   </div>
 </section>

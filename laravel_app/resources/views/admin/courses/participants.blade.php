@@ -5,7 +5,10 @@
 @section('content')
 <div class="page-head">
   <h2 style="font-size:1.15rem">{{ $course->title }} — participantes</h2>
-  <a href="{{ route('courses.show', $course) }}" target="_blank" class="btn btn-outline btn-sm">Ver página pública →</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    @if($course->isActivityProgram())<a href="{{ route('admin.courses.survey', $course) }}" class="btn btn-outline btn-sm">Encuesta de satisfacción</a>@endif
+    <a href="{{ route('courses.show', $course) }}" target="_blank" class="btn btn-outline btn-sm">Ver página pública →</a>
+  </div>
 </div>
 
 <div class="card">

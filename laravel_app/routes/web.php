@@ -109,6 +109,11 @@ Route::get('/verificar/{code}', [CertificateVerificationController::class, 'show
 Route::get('/cursos', [CatalogController::class, 'index'])->name('courses.catalog');
 Route::get('/cursos/{course:slug}', [LearningCourseController::class, 'show'])->name('courses.show');
 Route::post('/cursos/{course:slug}/inicio-rapido', [GuestEnrollController::class, 'start'])->name('courses.guest-start');
+
+// Programa de actividades (jueces y fiscales): acceso directo a la evaluación y encuesta anónima por edición.
+Route::get('/examen-rapido-{edition}', [\App\Http\Controllers\ProgramController::class, 'quickExam'])->where('edition', 'arequipa|huanuco')->name('examen-rapido.show');
+Route::get('/encuesta-{edition}', [\App\Http\Controllers\ProgramController::class, 'survey'])->where('edition', 'arequipa|huanuco')->name('encuesta.show');
+Route::post('/encuesta-{edition}', [\App\Http\Controllers\ProgramController::class, 'surveyStore'])->where('edition', 'arequipa|huanuco')->middleware('throttle:10,1')->name('encuesta.store');
 Route::get('/recursos/lecciones/{lesson}', [LearningLessonController::class, 'resource'])->name('lessons.resource');
 
 Route::get('/proyectos/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
@@ -212,6 +217,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy'])->name('lessons.destroy');
 
     Route::post('/courses/{course}/exam', [AdminExamController::class, 'store'])->name('exams.store');
+    Route::get('/courses/{course}/encuesta', [\App\Http\Controllers\Admin\SurveyController::class, 'show'])->name('courses.survey');
     Route::post('/exams/{exam}/questions', [QuestionController::class, 'store'])->name('questions.store');
     Route::put('/questions/{question}', [QuestionController::class, 'update'])->name('questions.update');
     Route::delete('/questions/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');

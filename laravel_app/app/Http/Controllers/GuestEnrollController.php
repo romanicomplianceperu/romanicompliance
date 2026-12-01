@@ -93,6 +93,11 @@ class GuestEnrollController extends Controller
             session()->forget('course_group_'.$course->id);
         }
 
+        // Acceso directo a la evaluación (/examen-rapido-…): se salta la bienvenida del curso.
+        if ($request->input('next') === 'examen' && $course->exam) {
+            return redirect()->route('exams.show', $course);
+        }
+
         return redirect()->route('courses.show', ['course' => $course, 'bienvenida' => 1]);
     }
 }
