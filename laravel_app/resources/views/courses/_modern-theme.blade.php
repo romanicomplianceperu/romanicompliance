@@ -156,8 +156,12 @@ h1, h2, h3, h4 { font-family: 'Manrope', system-ui, sans-serif; font-weight: 800
 .rd-welcome-modal .btn-block { padding: 13px; }
 /* Pantalla de actividades */
 .activities-page { background: #F7F9FD; }
-.activities-hero { background: radial-gradient(110% 120% at 90% -10%, #1B3C86 0%, #0A1730 60%); }
-.activities-hero:after { border-color: rgba(127,163,255,.3); box-shadow: 0 0 0 35px rgba(127,163,255,.05), 0 0 0 70px rgba(127,163,255,.04); }
+.activities-hero { background: #0A1730; padding: clamp(28px, 6vw, 56px) 1.2rem clamp(56px, 8vw, 80px); }
+.activities-hero:after { display: none; }
+.activities-hero h1 { margin: 0; font-size: clamp(1.7rem, 4.6vw, 2.7rem); letter-spacing: -0.03em; }
+.activity-card { min-height: 0; }
+.activity-icon { margin: 0 0 1rem; }
+.activity-panel { margin-top: -2.2rem; }
 .activity-kicker { color: #BFD0FF; } .activity-kicker:before { background: #7FA3FF; }
 .activity-card { border-color: #E2E7F0; border-radius: 22px; box-shadow: 0 18px 40px -28px rgba(10,23,48,.4); }
 .activity-card:hover { border-color: #1F4FD8; box-shadow: 0 22px 44px -26px rgba(31,79,216,.45); }

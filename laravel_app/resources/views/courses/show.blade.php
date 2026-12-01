@@ -546,7 +546,7 @@
           @php $activityLesson = $module->lessons->first(); @endphp
           <a class="rd-module-card rd-fade-up rd-delay-{{ min($loop->iteration, 4) }}" href="{{ $enrollment && $activityLesson ? route('lessons.show', $activityLesson) : '#rdWelcomeModal' }}" @if(!$enrollment) onclick="rdOpenWelcome(); return false;" @endif>
             <div class="rd-module-num">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>
-            <div><h3>{{ preg_replace('/^Módulo\s*\d+:\s*/u', '', $module->title) }}</h3>@unless($course->usesModernTheme())<p>Actividad interactiva con preguntas, ordenamiento de ideas y recursos de apoyo.</p>@endunless</div>
+            <div><h3>{{ preg_replace($course->usesModernTheme() ? '/^(Módulo|Actividad)\s*\d+:\s*/u' : '/^Módulo\s*\d+:\s*/u', '', $module->title) }}</h3>@unless($course->usesModernTheme())<p>Actividad interactiva con preguntas, ordenamiento de ideas y recursos de apoyo.</p>@endunless</div>
           </a>
         @endforeach
       </div>

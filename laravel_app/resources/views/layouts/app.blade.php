@@ -110,6 +110,7 @@ footer { background: var(--ink-90); padding: 2.5rem 0; border-top: 1px solid rgb
 @media (max-width: 680px) {
   .nav-links { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: var(--white); border-bottom: 1px solid var(--line); padding: 1rem 24px; gap: 16px; }
   .nav-links.open { display: flex; }
+  .nav-links .nav-cta-academico { order: -1; align-self: stretch; display: block; text-align: center; padding: 15px 18px !important; font-size: .9rem !important; border-radius: 14px !important; background: var(--gold) !important; color: var(--white) !important; border-color: transparent !important; letter-spacing: .06em; }
   .nav-toggle { display: block; }
   .footer-inner { flex-direction: column; text-align: center; }
   .footer-links { flex-wrap: wrap; justify-content: center; }

@@ -35,20 +35,20 @@
   @include('courses._modern-theme')
 @endif
 <div class="activities-page">
-  <section class="activities-hero"><div class="activities-hero-inner"><span class="activity-kicker">Espacio de aprendizaje</span><h1>{{ $course->title }}</h1><p>Selecciona una actividad para revisar sus recursos y resolver los ejercicios dentro de la plataforma.</p></div></section>
+  <section class="activities-hero"><div class="activities-hero-inner">@unless($course->usesModernTheme())<span class="activity-kicker">Espacio de aprendizaje</span>@endunless<h1>{{ $course->usesModernTheme() ? (\App\Support\ActivityPrograms::forCourse($course)['title'] ?? $course->title) : $course->title }}</h1>@unless($course->usesModernTheme())<p>Selecciona una actividad para revisar sus recursos y resolver los ejercicios dentro de la plataforma.</p>@endunless</div></section>
 <main class="activity-panel">
   @php($group = session('course_group_'.$course->id))
   @if($group)
     <div class="group-summary"><strong>Trabajo grupal · {{ $group['code'] }}</strong><br>Integrantes: {{ collect($group['members'])->pluck('name')->implode(', ') }}</div>
   @endif
-  <div class="activity-toolbar"><span>{{ $course->activityModules()->count() }} actividades disponibles</span><span>Selecciona una tarjeta para comenzar</span></div><div class="activity-grid">
+  @unless($course->usesModernTheme())<div class="activity-toolbar"><span>{{ $course->activityModules()->count() }} actividades disponibles</span><span>Selecciona una tarjeta para comenzar</span></div>@endunless<div class="activity-grid">
     @foreach($course->activityModules() as $module)
       @php($firstLesson = $module->lessons->first())
       @if($firstLesson)
         <a class="activity-card" href="{{ route('lessons.show', $firstLesson) }}">
-          <div class="activity-card-top"><span class="activity-index">ACTIVIDAD {{ str_pad((string)$loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><span class="activity-status">Disponible</span></div>
+          @unless($course->usesModernTheme())<div class="activity-card-top"><span class="activity-index">ACTIVIDAD {{ str_pad((string)$loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><span class="activity-status">Disponible</span></div>@endunless
           <span class="activity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span>
-          <h2>{{ preg_replace('/^Módulo\s*\d+:\s*/u', '', $module->title) }}</h2>
+          <h2>{{ preg_replace($course->usesModernTheme() ? '/^(Módulo|Actividad)\s*\d+:\s*/u' : '/^Módulo\s*\d+:\s*/u', '', $module->title) }}</h2>
           @unless($course->usesModernTheme())<p>Accede al recurso inicial, revisa la información y resuelve las actividades interactivas.</p>@endunless
           <span class="activity-link">Abrir actividad <span>→</span></span>
         </a>

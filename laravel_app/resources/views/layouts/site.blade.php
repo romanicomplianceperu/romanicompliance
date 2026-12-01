@@ -156,6 +156,10 @@ body.menu-open .m-menu { opacity: 1; visibility: visible; clip-path: inset(0 0 0
 .m-menu > * { opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
 body.menu-open .m-menu > * { opacity: 1; transform: none; }
 body.menu-open .m-menu > *:nth-child(n+2) { transition-delay: .04s; } body.menu-open .m-menu > *:nth-child(n+5) { transition-delay: .1s; } body.menu-open .m-menu > *:nth-child(n+9) { transition-delay: .16s; } body.menu-open .m-menu > *:nth-child(n+13) { transition-delay: .22s; }
+.m-menu a.m-feat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; margin-bottom: 4px; border-radius: 16px; background: var(--blue); color: #fff; box-shadow: 0 14px 30px -14px rgba(31,79,216,.8); }
+.m-menu a.m-feat b { display: block; font-size: 1.2rem; font-weight: 800; }
+.m-menu a.m-feat small { display: block; font-size: .85rem; font-weight: 500; opacity: .85; margin-top: 2px; }
+.m-menu a.m-feat .ic { width: 22px; height: 22px; }
 .m-menu .m-group { font-size: 0.82rem; font-weight: 700; color: var(--blue-l); margin: 18px 0 6px; }
 .m-menu a.m-l { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; font-size: 1.15rem; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,.1); }
 .m-menu a.m-s { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,.1); }
@@ -405,6 +409,7 @@ body.menu-open .m-menu > *:nth-child(n+2) { transition-delay: .04s; } body.menu-
 </header>
 
 <div class="m-menu" id="mMenu">
+  <a class="m-feat" href="{{ route('aprendizaje.index') }}"><span><b>Aprendizaje</b><small>Capacitaciones y cursos</small></span>@include('site.partials.icon', ['name' => 'arrow'])</a>
   <div class="m-group">Servicios</div>
   @foreach($rcServices as $slug => $s)
     <a class="m-s" href="{{ route('services.show', $slug) }}">@include('site.partials.icon', ['name' => $s['icon']]) {{ $s['short'] ?? $s['name'] }}</a>
@@ -418,7 +423,6 @@ body.menu-open .m-menu > *:nth-child(n+2) { transition-delay: .04s; } body.menu-
   <a class="m-l" href="{{ route('courses.catalog') }}">Cursos @include('site.partials.icon', ['name' => 'arrow'])</a>
   <a class="m-l" href="{{ route('equipo') }}">Equipo @include('site.partials.icon', ['name' => 'arrow'])</a>
   <a class="m-l" href="{{ route('blog.index') }}">Publicaciones @include('site.partials.icon', ['name' => 'arrow'])</a>
-  <a class="m-l" href="{{ route('aprendizaje.index') }}">Aprendizaje @include('site.partials.icon', ['name' => 'arrow'])</a>
   <div style="display:grid;gap:10px;margin-top:26px;">
     <a href="{{ route('home') }}#contacto" class="b b-dark">Agendar consulta</a>
     @auth<a href="{{ route('dashboard') }}" class="b b-ghost">Mi panel</a>@else<a href="{{ route('login') }}" class="b b-ghost">Ingresar</a>@endauth
