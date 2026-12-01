@@ -56,7 +56,11 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
         foreach ($this->structure() as $moduleOrder => $moduleData) {
             $module = $course->modules()->firstOrCreate(['title' => $moduleData['title']], ['order' => $moduleOrder + 1]);
             foreach ($moduleData['lessons'] as $lessonOrder => $lesson) {
-                $module->lessons()->firstOrCreate(['title' => $lesson['title']], $lesson + ['order' => $lessonOrder + 1]);
+                $row = $module->lessons()->firstOrCreate(['title' => $lesson['title']], $lesson + ['order' => $lessonOrder + 1]);
+                // El orden sale de la estructura (los cuadernos van primero en cada actividad).
+                if ((int) $row->order !== $lessonOrder + 1) {
+                    $row->update(['order' => $lessonOrder + 1]);
+                }
             }
         }
 
@@ -71,21 +75,36 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
     private function structure(): array
     {
         $dir = self::TARGET;
+        $s1 = 'Sesión 1 · Marco sustantivo, sistema de prevención y activos virtuales';
+        $s2 = 'Sesión 2 · Prueba, inteligencia financiera y congelamiento de fondos';
+        $s3 = 'Sesión 3 · Recuperación de activos y taller integrador';
+        $guia = 'Guía de apoyo: criptoactivos y plataformas P2P';
+        $c1 = ['title' => 'Cuaderno del participante · Ejercicio 1', 'type' => 'pdf', 'duration_minutes' => 30, 'file_path' => $dir.'/cuaderno-ejercicio-1-casacion-1726-2019.pdf'];
+        $c2 = ['title' => 'Cuaderno del participante · Ejercicio 2', 'type' => 'pdf', 'duration_minutes' => 20, 'file_path' => $dir.'/cuaderno-ejercicio-2-red-arequipa.pdf'];
+        $gp = ['title' => $guia, 'type' => 'pdf', 'duration_minutes' => 30, 'file_path' => $dir.'/guia-apoyo-criptoactivos-p2p.pdf'];
 
         return [
             ['title' => 'Actividad 1: Ficha de la Casación N.° 1726-2019 (caso Quispe Marmolejo)', 'lessons' => [
+                $c1,
                 ['title' => 'Casación N.° 1726-2019', 'type' => 'pdf', 'duration_minutes' => 25, 'file_path' => 'lessons/files/casacion-1726-2019-ayacucho.pdf'],
                 ['title' => 'Actividad interactiva: prueba por indicios', 'type' => 'text', 'duration_minutes' => 15, 'content' => "Caso Quispe Marmolejo y Velarde Laura (Casación N.° 1726-2019/Ayacucho, Sala Penal Permanente, 23.11.2021). Entre 2008 y 2012 se compraron inmuebles y vehículos sin origen lícito acreditado, con giros desde Bolivia y vínculo familiar con procesados por tráfico ilícito de drogas. No hubo prueba directa y el juzgado y la Sala Superior absolvieron.\n\nLa Corte Suprema precisó que la prueba por indicios es una pauta jurídica de valoración. El razonamiento se construye con un hecho base o indicio, una máxima de experiencia explicitada y un hecho presunto; los indicios deben apreciarse en conjunto e interrelacionados, y debe examinarse la contraprueba. El tribunal había analizado siete indicios uno por uno para descartarlos. La Corte casó la sentencia de vista, anuló la de primera instancia y ordenó un nuevo juicio ante otros jueces."],
             ]],
             ['title' => 'Actividad 2: Caso «Red Arequipa», análisis de riesgo de una billetera con criptoactivos', 'lessons' => [
-                ['title' => 'Guía de apoyo: criptoactivos y plataformas P2P', 'type' => 'pdf', 'duration_minutes' => 30, 'file_path' => $dir.'/guia-apoyo-criptoactivos-p2p.pdf'],
+                $c2,
+                $gp,
                 ['title' => 'Actividad interactiva: análisis de riesgo', 'type' => 'text', 'duration_minutes' => 25, 'content' => "Caso ficticio «Red Arequipa». Entre el 1 de enero y el 30 de junio de 2026, la billetera W-001 registró entradas por USD 655,000 y salidas por USD 585,000 (quedaron USD 70,000), con 318 operaciones y 47 billeteras distintas.\n\nCon quién se movió el dinero (miles de USD, datos ficticios): casas de cambio digitales que piden DNI, 420; mezcladores y puentes entre redes, 290; apuestas en línea, 150; compra entre personas sin pedir identidad, 130; dinero ya ligado a extorsión o a sancionados, 130; sin identificar, 120.\n\nTarea: pintar cada categoría de verde, amarillo o rojo, decidir el color de toda la billetera, distinguir qué se puede afirmar y qué no, y proponer la ruta de investigación. El semáforo mide con quién tuvo contacto la billetera, no la responsabilidad de su titular."],
             ]],
             ['title' => 'Material de las sesiones', 'lessons' => [
-                ['title' => 'Sesión 1 · Marco sustantivo, sistema de prevención y activos virtuales', 'type' => 'pdf', 'duration_minutes' => 5, 'file_path' => $dir.'/sesion-1-marco-normativo.pdf'],
-                ['title' => 'Sesión 2 · Prueba, inteligencia financiera y congelamiento de fondos', 'type' => 'pdf', 'duration_minutes' => 5, 'file_path' => $dir.'/sesion-2-prueba-inteligencia-medidas.pdf'],
-                ['title' => 'Sesión 3 · Recuperación de activos y taller integrador', 'type' => 'pdf', 'duration_minutes' => 5, 'file_path' => $dir.'/sesion-3-recuperacion-activos-taller.pdf'],
-                ['title' => 'Guía de apoyo: criptoactivos y plataformas P2P · presentación', 'type' => 'file', 'duration_minutes' => 5, 'file_path' => $dir.'/guia-apoyo-criptoactivos-p2p.pptx'],
+                ['title' => $s1, 'type' => 'pdf', 'duration_minutes' => 5, 'file_path' => $dir.'/sesion-1-marco-normativo.pdf'],
+                ['title' => $s1.' · presentación', 'type' => 'file', 'duration_minutes' => 5, 'file_path' => $dir.'/sesion-1-marco-normativo.pptx'],
+                ['title' => $s2, 'type' => 'pdf', 'duration_minutes' => 5, 'file_path' => $dir.'/sesion-2-prueba-inteligencia-medidas.pdf'],
+                ['title' => $s2.' · presentación', 'type' => 'file', 'duration_minutes' => 5, 'file_path' => $dir.'/sesion-2-prueba-inteligencia-medidas.pptx'],
+                ['title' => $s3, 'type' => 'pdf', 'duration_minutes' => 5, 'file_path' => $dir.'/sesion-3-recuperacion-activos-taller.pdf'],
+                ['title' => $s3.' · presentación', 'type' => 'file', 'duration_minutes' => 5, 'file_path' => $dir.'/sesion-3-recuperacion-activos-taller.pptx'],
+                $c1,
+                $c2,
+                $gp,
+                ['title' => $guia.' · presentación', 'type' => 'file', 'duration_minutes' => 5, 'file_path' => $dir.'/guia-apoyo-criptoactivos-p2p.pptx'],
             ]],
         ];
     }
