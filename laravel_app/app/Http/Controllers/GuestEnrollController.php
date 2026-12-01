@@ -120,7 +120,11 @@ class GuestEnrollController extends Controller
             $mine = Str::title(Str::lower($fullName));
             if (! $list->contains(fn ($m) => $norm($m['name']) === $norm($mine))) {
                 $list->push(['name' => $mine, 'role' => $positionLabel ?: 'Participante']);
-                $group->update(['members' => $list->values()->all()]);
+                try {
+                    $group->update(['members' => $list->values()->all()]);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
             }
             session(['course_group_'.$course->id => ['code' => $group->code, 'leader' => $group->leader_name, 'members' => $group->members, 'joined' => true]]);
         } elseif (($data['mode'] ?? 'individual') === 'grupal' && $members) {
@@ -129,7 +133,7 @@ class GuestEnrollController extends Controller
             $code = null;
             try {
                 if (CourseGroup::ensureTable()) {
-                    $code = CourseGroup::create(['course_id' => $course->id, 'code' => CourseGroup::newCode($course->id), 'leader_name' => $leader['name'], 'members' => $all])->code;
+                    $code = CourseGroup::create(['course_id' => $course->id, 'leader_name' => $leader['name'], 'members' => $all])->code;
                 }
             } catch (\Throwable $e) {
                 // Que un problema con la tabla de grupos nunca impida inscribirse.
