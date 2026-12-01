@@ -388,6 +388,22 @@
 .activity-order-row.good { border-color: #0E8A5F; background: #F1FAF6; }
 .activity-order-controls button { width: 40px; height: 40px; }
 .activity-order-prompt { margin-bottom: .2rem; }
+.mem-bar { display: flex; align-items: center; gap: 12px; margin-top: .9rem; font-size: .88rem; font-weight: 700; color: var(--ink); }
+.mem-bar .mem-reset { margin-left: auto; padding: 6px 14px; border: 1px solid #cfd8ea; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; font-size: .82rem; cursor: pointer; touch-action: manipulation; }
+.mem-front i { font-size: .66rem !important; font-weight: 800; letter-spacing: 0; opacity: 1 !important; text-align: center; padding: 0 2px; }
+.mem.concept .mem-front { background: #1F4FD8; color: #fff; }
+.mem.meaning .mem-front { background: #E4ECFB; color: #1F4FD8; border: 1.5px dashed #9DB5EB; }
+.mem.concept .mem-back, .mem.meaning .mem-back { flex-direction: column; gap: 4px; }
+.mem.wrong .mem-back { background: #FDECEC; border-color: #D64545; color: #9A2B2B; }
+.mem.wrong .mem-in { animation: memShake .4s; }
+@keyframes memShake { 0%,100% { translate: 0 0; } 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+.mem.matched .mem-back::after { content: '✓'; position: absolute; bottom: 3px; right: 6px; color: #0E8A5F; font-weight: 800; font-size: .75rem; }
+.mem .mem-back { hyphens: manual !important; overflow-wrap: anywhere !important; word-break: normal; font-size: .7rem; padding: 4px 4px 14px; }
+.mem.concept .mem-back { border-color: #1F4FD8; }
+.mem.meaning .mem-back { border-color: #9DB5EB; }
+.activity-order-row.bad { border-color: #D64545; background: #FDF1F1; }
+.activity-feedback.bad { color: #B3303A; }
+.activity-feedback.ok { color: #0E8A5F; }
 .mem-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-top: 1rem; }
 .mem { perspective: 800px; aspect-ratio: .86; border: 0; padding: 0; background: none; cursor: pointer; min-width: 0; user-select: none; -webkit-user-select: none; }
 .mem-in { position: relative; display: block; width: 100%; height: 100%; transition: transform .5s cubic-bezier(.4,.2,.2,1); transform-style: preserve-3d; }
@@ -395,7 +411,7 @@
 .mem-f { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
 .mem-front { background: var(--ink); color: var(--gold-light, #7FA3FF); box-shadow: 0 6px 14px rgba(11,24,41,.18); }
 .mem-front i { font-style: normal; font-size: 1.6rem; font-weight: 800; opacity: .85; }
-.mem-back { transform: rotateY(180deg); background: #fff; color: var(--ink); border: 1.5px solid var(--gold); padding: 6px; text-align: center; font-weight: 700; font-size: .72rem; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; }
+.mem-back { position: absolute; transform: rotateY(180deg); background: #fff; color: var(--ink); border: 1.5px solid var(--gold); padding: 6px; text-align: center; font-weight: 700; font-size: .72rem; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; }
 .mem.matched .mem-back { background: #F1FAF6; border-color: #0E8A5F; }
 @media (min-width: 640px) { .mem-back { font-size: .85rem; } .mem { aspect-ratio: 1; } }
 @endsection
@@ -493,7 +509,7 @@
         <div class="activity-question" data-vf="1"><strong>2. Verdadero o falso</strong><p class="vf-text"></p><div class="activity-actions"><button type="button" data-v="true">Verdadero</button><button type="button" data-v="false">Falso</button></div><small class="activity-feedback"></small></div>
         <div class="activity-question" data-vf="2"><strong>3. Verdadero o falso</strong><p class="vf-text"></p><div class="activity-actions"><button type="button" data-v="true">Verdadero</button><button type="button" data-v="false">Falso</button></div><small class="activity-feedback"></small></div>
         <div class="activity-question"><strong>4. Ordene los pasos</strong><p class="activity-order-prompt"></p><div class="activity-order"></div><small class="activity-feedback" data-fb="order"></small></div>
-        <div class="activity-question"><strong>5. Juego de memoria</strong><p>Voltee las tarjetas de a dos y una cada concepto con su significado.</p><div class="mem-grid" data-memory></div><small class="activity-feedback" data-fb="memory"></small></div>
+        <div class="activity-question"><strong>5. Juego de memoria</strong><p>Hay <b>tarjetas azules</b> (conceptos) y <b>tarjetas claras</b> (significados). Toque una de cada color para voltearlas: si son pareja, se quedan abiertas; si no, se vuelven a tapar. Gana al descubrir todas las parejas.</p><div class="mem-bar"><span data-mem-count>Parejas 0 de 0</span><span data-mem-moves>Intentos 0</span><button type="button" class="mem-reset" data-mem-reset>Reiniciar</button></div><div class="mem-grid" data-memory></div><small class="activity-feedback" data-fb="memory"></small></div>
         <div class="activity-question"><strong>6. Complete la frase</strong><p>Elija la palabra correcta en cada afirmación.</p><div class="fillblank-list" data-fillblank></div><small class="activity-feedback" data-fb="fill"></small></div>
         <button type="button" class="btn btn-gold" onclick="openCourseGlossary()">Abrir glosario</button>
         <div class="course-glossary" id="courseGlossary" hidden><button type="button" onclick="closeCourseGlossary()" class="modal-close">×</button><h3>Glosario</h3><input id="glossarySearch" placeholder="Buscar término..."><div id="glossaryItems"></div></div>
@@ -557,7 +573,9 @@
         const orderBox = card.querySelector('.activity-order');
         card.querySelector('.activity-order-prompt').textContent = DATA.prompt;
         const expected = DATA.order.map((o) => o[0]);
-        const rows = shuffle(DATA.order).map(([t, d]) => {
+        let shuffled = shuffle(DATA.order);
+        while (DATA.order.length > 1 && shuffled.map((o) => o[0]).join('|') === expected.join('|')) shuffled = shuffle(DATA.order);
+        const rows = shuffled.map(([t, d]) => {
           const row = document.createElement('div'); row.className = 'activity-order-row'; row.dataset.t = t;
           row.innerHTML = `<span class="o-tx"><b>${t}</b><small>${d}</small></span><span class="activity-order-controls"><button type="button" aria-label="Subir">↑</button><button type="button" aria-label="Bajar">↓</button></span>`;
           return row;
@@ -565,8 +583,10 @@
         const check = () => {
           const got = [...orderBox.children].map((r) => r.dataset.t);
           const ok = got.join('|') === expected.join('|');
-          fb('order').textContent = ok ? 'Orden correcto. ' + DATA.why : 'Todavía no. Piense qué paso necesita del anterior.';
-          [...orderBox.children].forEach((r) => r.classList.toggle('good', ok));
+          const msg = fb('order');
+          msg.textContent = ok ? 'Orden correcto. ' + DATA.why : 'Todavía no está en el orden correcto. Mueva los pasos con las flechas; se pondrán en verde cuando acierte.';
+          msg.classList.toggle('ok', ok); msg.classList.toggle('bad', !ok);
+          [...orderBox.children].forEach((r) => { r.classList.toggle('good', ok); r.classList.toggle('bad', !ok); });
         };
         const move = (row, dir) => {
           const sib = dir < 0 ? row.previousElementSibling : row.nextElementSibling; if (!sib) return;
@@ -574,27 +594,40 @@
           row.classList.remove('moving'); void row.offsetWidth; row.classList.add('moving'); check();
         };
         rows.forEach((row) => { const [up, down] = row.querySelectorAll('button'); up.onclick = () => move(row, -1); down.onclick = () => move(row, 1); orderBox.appendChild(row); });
+        check();
 
-        // 5. Juego de memoria con tarjetas que giran
+        // 5. Juego de memoria: conceptos (azul) y significados (claro)
         const grid = card.querySelector('[data-memory]');
+        const cnt = card.querySelector('[data-mem-count]'), mv = card.querySelector('[data-mem-moves]');
         let open = [], matched = 0, moves = 0, lock = false;
-        shuffle(DATA.pairs.flatMap(([a, b], pair) => [{ t: a, pair }, { t: b, pair }])).forEach((it) => {
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'mem'; b.dataset.pair = it.pair; b.setAttribute('aria-label', 'Tarjeta');
-          b.innerHTML = `<span class="mem-in"><span class="mem-f mem-front"><i>?</i></span><span class="mem-f mem-back">${it.t}</span></span>`;
-          b.addEventListener('click', () => {
-            if (lock || b.classList.contains('flip') || b.classList.contains('matched')) return;
-            b.classList.add('flip'); open.push(b);
-            if (open.length < 2) return;
-            moves++;
-            if (open[0].dataset.pair === open[1].dataset.pair) {
-              open.forEach((x) => x.classList.add('matched')); open = []; matched++;
-              fb('memory').textContent = matched === DATA.pairs.length ? `Completado en ${moves} intentos.` : `${matched} de ${DATA.pairs.length} parejas`;
-            } else {
-              lock = true; setTimeout(() => { open.forEach((x) => x.classList.remove('flip')); open = []; lock = false; }, 850);
-            }
+        const paint = () => { cnt.textContent = `Parejas ${matched} de ${DATA.pairs.length}`; mv.textContent = `Intentos ${moves}`; };
+        const say = (t, cls) => { const m = fb('memory'); m.textContent = t; m.classList.remove('ok', 'bad'); if (cls) m.classList.add(cls); };
+        const build = () => {
+          grid.innerHTML = ''; open = []; matched = 0; moves = 0; lock = false; paint(); say('Toque una tarjeta azul y una clara.');
+          shuffle(DATA.pairs.flatMap(([a, b], pair) => [{ t: a, pair, kind: 'concept' }, { t: b, pair, kind: 'meaning' }])).forEach((it) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'mem ' + it.kind; b.dataset.pair = it.pair; b.dataset.kind = it.kind;
+            b.setAttribute('aria-label', it.kind === 'concept' ? 'Tarjeta de concepto' : 'Tarjeta de significado');
+            b.innerHTML = `<span class="mem-in"><span class="mem-f mem-front"><i>${it.kind === 'concept' ? 'Concepto' : 'Significado'}</i></span><span class="mem-f mem-back"><span style="${it.t.split(' ').some((w) => w.length > 9) ? 'font-size:.58rem' : ''}">${it.t}</span></span></span>`;
+            b.addEventListener('click', () => {
+              if (lock || b.classList.contains('flip') || b.classList.contains('matched')) return;
+              b.classList.add('flip'); open.push(b);
+              if (open.length < 2) { say('Ahora busque la tarjeta que le corresponde.'); return; }
+              moves++;
+              const [x, y] = open;
+              if (x.dataset.pair === y.dataset.pair && x.dataset.kind !== y.dataset.kind) {
+                open.forEach((c) => c.classList.add('matched')); open = []; matched++; paint();
+                if (matched === DATA.pairs.length) say(`¡Completado! Lo logró en ${moves} intentos.`, 'ok'); else say('¡Pareja correcta!', 'ok');
+              } else {
+                paint(); lock = true; x.classList.add('wrong'); y.classList.add('wrong');
+                say(x.dataset.kind === y.dataset.kind ? 'Necesita una tarjeta azul y una clara.' : 'No son pareja. Se taparán de nuevo.', 'bad');
+                setTimeout(() => { open.forEach((c) => c.classList.remove('flip', 'wrong')); open = []; lock = false; }, 1000);
+              }
+            });
+            grid.appendChild(b);
           });
-          grid.appendChild(b);
-        });
+        };
+        card.querySelector('[data-mem-reset]').addEventListener('click', build);
+        build();
 
         // 6. Completar la frase
         const fill = card.querySelector('[data-fillblank]');

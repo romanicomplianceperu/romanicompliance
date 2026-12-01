@@ -253,7 +253,10 @@ footer { background: var(--ink-90); padding: 2.5rem 0; border-top: 1px solid rgb
 (function () {
   const loader = document.getElementById('globalLoader');
   if (!loader) return;
-  function show() { loader.classList.add('active'); }
+  let hideTimer;
+  // Red de seguridad: si la página no cambia (descarga, enlace al mismo sitio, error de red) la pantalla de carga se quita sola.
+  function show() { loader.classList.add('active'); clearTimeout(hideTimer); hideTimer = setTimeout(function () { loader.classList.remove('active'); }, 12000); }
+  function hide() { loader.classList.remove('active'); clearTimeout(hideTimer); }
   document.addEventListener('submit', function (e) {
     const form = e.target;
     if (form.tagName === 'FORM' && !form.hasAttribute('data-no-loader') && !form.hasAttribute('target')) {
@@ -272,11 +275,15 @@ footer { background: var(--ink-90); padding: 2.5rem 0; border-top: 1px solid rgb
     let url;
     try { url = new URL(href, window.location.href); } catch (err) { return; }
     if (url.origin !== window.location.origin) return;
+    // Mismo documento (solo cambia el ancla): no hay recarga y la pantalla de carga se quedaría puesta.
+    if (url.pathname === window.location.pathname && url.search === window.location.search) return;
     show();
   }, true);
   window.addEventListener('pageshow', function (e) {
-    if (e.persisted) loader.classList.remove('active');
+    if (e.persisted) hide();
   });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') hide(); });
+  window.addEventListener('pagehide', function () { clearTimeout(hideTimer); });
 })();
 
 window.addEventListener('scroll', () => {
