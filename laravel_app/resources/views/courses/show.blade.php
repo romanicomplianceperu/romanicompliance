@@ -332,6 +332,9 @@
       <span class="ed-badge"><i></i>Edición {{ $edProg['label'] }} · Taller</span>
       <h1>{{ $edProg['title'] }}</h1>
       <p class="ed-lead">{{ $course->description }}</p>
+      @unless($enrollment)
+        <button type="button" class="ed-swipe" id="edSwipe">Deslice para inscribirse <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l6 6 6-6"/><path d="M6 13l6 6 6-6"/></svg></button>
+      @endunless
     </div>
 
     <div class="ed-card{{ $enrollment ? ' ed-enrolled' : '' }}" id="edCard" @if($enrollment) data-enrolled="1" @endif>
@@ -347,15 +350,17 @@
         @if($errors->any())<div class="rd-form-error" role="alert">{{ $errors->first() }}</div>@endif
         <form action="{{ route('courses.guest-start', $course) }}" method="POST" id="rdRegForm" novalidate>
           @csrf
-          <input type="hidden" name="mode" value="individual">
           @if($course->requiresAccessCode())
             <div class="ed-f"><label for="edCode" class="ed-code-l">Código de acceso</label><input type="text" id="edCode" class="ed-code" name="access_code" required autocomplete="off" autocapitalize="characters" spellcheck="false" value="{{ old('access_code') }}"></div>
           @endif
           <div class="ed-f"><label id="rdRepresentativeLabel" for="edName">Nombres y apellidos</label><input type="text" id="edName" name="full_name" required autocomplete="name" spellcheck="false" value="{{ old('full_name') }}"></div>
           <div class="ed-f"><label for="edMail">Correo electrónico</label><input type="email" id="edMail" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}"></div>
-          <div class="ed-f"><label>Cargo</label>@include('programs._positions', ['inputId' => 'rdPositionSelect'])</div>
+          <div class="ed-f"><label>Cargo</label>@include('programs._positions', ['inputId' => 'rdPositionSelect', 'dropdown' => true])</div>
           <div class="ed-f" id="rdPositionOtherGroup" style="display:none"><label for="edOther">Especifique su cargo</label><input type="text" id="edOther" name="position_other" autocomplete="off" value="{{ old('position_other') }}"></div>
-          <div class="ed-f"><label class="ed-check"><input type="checkbox" id="edGroup" name="mode" value="grupal"> Nos inscribimos como grupo</label></div>
+          <div class="ed-f ed-seg" role="radiogroup" aria-label="Modalidad">
+            <label><input type="radio" name="mode" value="individual" checked><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.8-3.6 3.3-5.4 6.5-5.4s5.7 1.8 6.5 5.4"/></svg>Individual</span></label>
+            <label><input type="radio" name="mode" value="grupal"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19.5c.6-3.2 2.7-4.8 5.5-4.8s4.9 1.6 5.5 4.8M15.5 15.2c2.4-.4 4.5.9 5 4.3"/></svg>Grupal</span></label>
+          </div>
           <div class="rd-group-members" id="rdGroupMembers" hidden>
             <div id="rdMemberRows"></div>
             <button type="button" class="ed-alt" id="rdAddMember" style="margin-top:8px">Agregar integrante</button>
@@ -366,11 +371,6 @@
       @endif
     </div>
 
-    <ol class="ed-steps">
-      @foreach($edProg['sessions'] as $sess)
-        <li><b>{{ $sess['n'] }}</b><span><strong>{{ $sess['short'] }} · {{ $sess['mode'] }}</strong>{{ $sess['title'] }}</span></li>
-      @endforeach
-    </ol>
   </div>
 </section>
 @else
@@ -1184,6 +1184,7 @@ if (typeof window.fireConfetti === 'function') { window.fireConfetti(); }
     fit();
   }
   open?.addEventListener('click', openSheet);
+  document.getElementById('edSwipe')?.addEventListener('click', () => document.getElementById('edEnd')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   close?.addEventListener('click', closeSheet);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet) closeSheet(); });
   mq.addEventListener('change', layout);

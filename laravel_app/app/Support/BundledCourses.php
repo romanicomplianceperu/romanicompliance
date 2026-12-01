@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class BundledCourses
 {
-    private const VERSION = 'v4';
+    private const VERSION = 'v5';
 
     private const SEEDERS = [
         \Database\Seeders\ArequipaLavadoActivosCourseSeeder::class,

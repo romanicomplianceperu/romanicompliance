@@ -86,7 +86,7 @@
           <div class="qx-f"><label class="l" for="qxMail">Correo electrónico</label><input type="email" id="qxMail" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}"></div>
           <div class="qx-f">
             <label class="l">Cargo</label>
-            @include('programs._positions', ['inputId' => 'qxPos'])
+            @include('programs._positions', ['inputId' => 'qxPos', 'dropdown' => true])
           </div>
           <div class="qx-f" id="qxOther" style="display:none"><label class="l" for="qxOtherIn">Especifique su cargo</label><input type="text" id="qxOtherIn" name="position_other" autocomplete="off" value="{{ old('position_other') }}"></div>
           <button type="submit" class="b b-primary b-block" id="qxBtn"><span>Comenzar la evaluación</span> @include('site.partials.icon', ['name' => 'arrow'])</button>

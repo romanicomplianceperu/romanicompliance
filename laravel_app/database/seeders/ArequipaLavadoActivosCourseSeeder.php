@@ -42,7 +42,7 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
             'category_id' => $category->id,
             'created_by' => $admin?->id,
             'title' => 'Cuestiones Problemáticas del Delito de Lavado de Activos · Edición Arequipa',
-            'description' => 'Material, casos para practicar y evaluación final del taller sobre lavado de activos en Arequipa (1, 3 y 4 de diciembre).',
+            'description' => 'El lavado de activos es de los delitos más difíciles de probar y de recuperar. Este taller enseña a jueces, fiscales y operadores de justicia a leer los indicios, valorar la prueba y actuar a tiempo sobre el dinero.',
             'cover_image' => 'courses/covers/lavado-activos-arequipa.svg',
             'instructor_name' => 'Denis Gabriel Romani Seminario',
             'instructor_id' => $instructor?->id,
@@ -99,8 +99,8 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
         if ($course->cover_image === 'courses/covers/lavado-activos-embajada.svg') {
             $course->update(['cover_image' => 'courses/covers/lavado-activos-arequipa.svg']);
         }
-        if (str_starts_with((string) $course->description, 'Taller en tres sesiones (1, 3 y 4 de diciembre')) {
-            $course->update(['description' => 'Material, casos para practicar y evaluación final del taller sobre lavado de activos en Arequipa (1, 3 y 4 de diciembre).']);
+        if ((str_starts_with((string) $course->description, 'Taller en tres sesiones (1, 3 y 4 de diciembre') || str_starts_with((string) $course->description, 'Material, casos para practicar y evaluación final'))) {
+            $course->update(['description' => 'El lavado de activos es de los delitos más difíciles de probar y de recuperar. Este taller enseña a jueces, fiscales y operadores de justicia a leer los indicios, valorar la prueba y actuar a tiempo sobre el dinero.']);
         }
         $course->modules()->where('title', 'Actividad 1: Ficha Casación N.° 1726-2019/Ayacucho')
             ->update(['title' => 'Actividad 1: Ficha de la Casación N.° 1726-2019 (caso Quispe Marmolejo)']);
