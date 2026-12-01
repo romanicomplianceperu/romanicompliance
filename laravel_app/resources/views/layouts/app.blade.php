@@ -266,7 +266,8 @@ footer { background: var(--ink-90); padding: 2.5rem 0; border-top: 1px solid rgb
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href]');
-    if (!a || a.hasAttribute('data-no-loader') || a.target === '_blank') return;
+    // Las descargas no cambian de página: la pantalla de carga no debe activarse (se quedaría puesta).
+    if (!a || a.hasAttribute('data-no-loader') || a.hasAttribute('download') || a.target === '_blank' || /[?&]descargar=1/.test(a.getAttribute('href') || '')) return;
     const href = a.getAttribute('href');
     if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
     let url;

@@ -33,7 +33,7 @@
                   default => ['#6B7A90', strtoupper(substr($ext, 0, 3)) ?: 'ARCH'],
               };
             @endphp
-            <a class="mat-item" href="{{ route('lessons.resource', [$lesson, 'descargar' => 1]) }}" download>
+            <a class="mat-item" href="{{ route('lessons.resource', [$lesson, 'descargar' => 1]) }}" download data-no-loader>
               <span class="mat-ico" aria-hidden="true">
                 @if($ext === 'pdf')
                   <svg viewBox="0 0 512 512"><path d="M120 12h190l138 138v290a60 60 0 0 1-60 60H120a60 60 0 0 1-60-60V72a60 60 0 0 1 60-60z" fill="#E3E7EB"/><path d="M310 12l138 138H370a60 60 0 0 1-60-60z" fill="#AEB6C0"/><rect x="20" y="222" width="360" height="150" rx="16" fill="#00000014" transform="translate(0 14)"/><rect x="20" y="222" width="360" height="150" rx="16" fill="#F4574A"/><text x="200" y="330" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="112" font-weight="700" fill="#fff">PDF</text></svg>
