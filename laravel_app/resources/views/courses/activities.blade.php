@@ -56,8 +56,8 @@
     @endforeach
   </div>
   @include('courses._materials', ['course' => $course, 'enrollment' => true])
-  @if(\App\Support\ActivityPrograms::forCourse($course))
-    <div class="group-summary" style="margin-top:2rem;"><strong>Encuesta anónima del taller</strong><br>Cuéntenos qué le pareció: contenidos, metodología y aplicabilidad. <a href="{{ route('encuesta.show', \App\Support\ActivityPrograms::forCourse($course)['edition']) }}" style="color:#8b7340;font-weight:700;">Responder la encuesta →</a></div>
+  @if($prog = \App\Support\ActivityPrograms::forCourse($course))
+    <div style="margin-top:2.2rem;max-width:640px">@include('programs._survey-card', ['program' => $prog, 'course' => $course])</div>
   @endif
 </main></div>
 @endsection

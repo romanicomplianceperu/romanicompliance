@@ -39,42 +39,62 @@ class ProgramController extends Controller
     {
         [$program, $course] = $this->load($edition);
 
-        return view('programs.survey', [
-            'program' => $program,
-            'course' => $course,
-            'ratings' => CourseSurvey::RATINGS,
-            'done' => session('survey_done_'.$course->id, false),
-        ]);
+        return view('programs.survey', ['program' => $program, 'course' => $course]);
     }
 
+    /** Primera calificación (estrellas de la tarjeta): crea la respuesta anónima y la recuerda en la sesión. */
+    public function rate(Request $request, string $edition)
+    {
+        [$program, $course] = $this->load($edition);
+        $data = $request->validate(['overall' => ['required', 'integer', 'between:1,5']]);
+        abort_unless(CourseSurvey::ensureTable(), 503, 'La encuesta no está disponible en este momento.');
+
+        $row = $this->currentRow($course);
+        $ratings = array_merge($row?->ratings ?? [], [CourseSurvey::OVERALL => (int) $data['overall']]);
+        if ($row) {
+            $row->update(['ratings' => $ratings]);
+        } else {
+            $row = CourseSurvey::create(['course_id' => $course->id, 'ratings' => $ratings]);
+            session(['survey_row_'.$course->id => $row->id]);
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Aspectos adicionales (ventana emergente): completa la misma respuesta anónima. */
     public function surveyStore(Request $request, string $edition)
     {
         [$program, $course] = $this->load($edition);
 
-        $rules = ['role' => ['nullable', 'in:'.implode(',', \App\Support\ActivityPrograms::POSITIONS)], 'recommend' => ['required', 'in:1,0'],
-            'most_useful' => ['nullable', 'string', 'max:1500'], 'to_improve' => ['nullable', 'string', 'max:1500'],
-            'future_topics' => ['nullable', 'string', 'max:1000']];
+        $rules = ['recommend' => ['nullable', 'in:1,0'], 'most_useful' => ['nullable', 'string', 'max:1500'], 'to_improve' => ['nullable', 'string', 'max:1500']];
         foreach (array_keys(CourseSurvey::RATINGS) as $key) {
-            $rules['ratings.'.$key] = ['required', 'integer', 'between:1,5'];
+            $rules['ratings.'.$key] = ['nullable', 'integer', 'between:1,5'];
         }
-        $data = $request->validate($rules, [
-            'ratings.*.required' => 'Valore todos los criterios del 1 al 5.',
-            'ratings.*.between' => 'Valore todos los criterios del 1 al 5.',
-            'recommend.required' => 'Indique si recomendaría el taller.',
-        ]);
+        $data = $request->validate($rules);
+        abort_unless(CourseSurvey::ensureTable(), 503, 'La encuesta no está disponible en este momento.');
 
-        abort_unless(CourseSurvey::ensureTable(), 503, 'La encuesta no está disponible en este momento. Intente más tarde.');
+        $row = $this->currentRow($course);
+        $ratings = array_merge($row?->ratings ?? [], array_map('intval', array_filter($data['ratings'] ?? [], fn ($v) => $v !== null && $v !== '')));
+        $attrs = [
+            'ratings' => $ratings,
+            'recommend' => isset($data['recommend']) ? $data['recommend'] === '1' : ($row?->recommend),
+            'most_useful' => $data['most_useful'] ?? $row?->most_useful,
+            'to_improve' => $data['to_improve'] ?? $row?->to_improve,
+        ];
+        if ($row) {
+            $row->update($attrs);
+        } else {
+            $row = CourseSurvey::create($attrs + ['course_id' => $course->id]);
+            session(['survey_row_'.$course->id => $row->id]);
+        }
 
-        CourseSurvey::create([
-            'course_id' => $course->id,
-            'role' => $data['role'] ?? null,
-            'ratings' => array_map('intval', $data['ratings']),
-            'recommend' => $data['recommend'] === '1',
-            'most_useful' => $data['most_useful'] ?? null,
-            'to_improve' => $data['to_improve'] ?? null,
-            'future_topics' => $data['future_topics'] ?? null,
-        ]);
+        return response()->json(['ok' => true]);
+    }
 
-        return redirect()->route('encuesta.show', $edition)->with('survey_done_'.$course->id, true);
+    private function currentRow(Course $course): ?CourseSurvey
+    {
+        $id = session('survey_row_'.$course->id);
+
+        return $id ? CourseSurvey::where('course_id', $course->id)->find($id) : null;
     }
 }

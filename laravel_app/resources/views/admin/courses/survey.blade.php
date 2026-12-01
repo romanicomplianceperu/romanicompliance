@@ -18,6 +18,7 @@
   <div class="table-wrap"><table class="table">
     <thead><tr><th>Criterio</th><th>Promedio (1–5)</th></tr></thead>
     <tbody>
+      <tr><td><strong>Calificación general</strong></td><td><strong>{{ $general ?? '—' }}</strong></td></tr>
       @foreach(\App\Models\CourseSurvey::RATINGS as $key => $label)
         <tr><td>{{ $label }}</td><td><strong>{{ $averages[$key] ?? '—' }}</strong></td></tr>
       @endforeach
@@ -27,16 +28,15 @@
 
 <div class="card">
   <div class="table-wrap"><table class="table">
-    <thead><tr><th>Fecha</th><th>Cargo</th><th>Recomienda</th><th>Lo más útil</th><th>Qué mejoraría</th><th>Temas futuros</th></tr></thead>
+    <thead><tr><th>Fecha</th><th>General</th><th>Recomienda</th><th>Lo más útil</th><th>Qué mejoraría</th></tr></thead>
     <tbody>
       @foreach($surveys as $s)
         <tr>
           <td>{{ $s->created_at->timezone('America/Lima')->format('d/m/Y H:i') }}</td>
-          <td>{{ $s->role ?? '—' }}</td>
+          <td>{{ $s->ratings['general'] ?? '—' }}</td>
           <td>{{ $s->recommend === null ? '—' : ($s->recommend ? 'Sí' : 'No') }}</td>
           <td>{{ $s->most_useful ?: '—' }}</td>
           <td>{{ $s->to_improve ?: '—' }}</td>
-          <td>{{ $s->future_topics ?: '—' }}</td>
         </tr>
       @endforeach
     </tbody>

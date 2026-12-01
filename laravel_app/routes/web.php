@@ -113,7 +113,8 @@ Route::post('/cursos/{course:slug}/inicio-rapido', [GuestEnrollController::class
 // Programa de actividades (jueces y fiscales): acceso directo a la evaluación y encuesta anónima por edición.
 Route::get('/examen-rapido-{edition}', [\App\Http\Controllers\ProgramController::class, 'quickExam'])->where('edition', 'arequipa|huanuco')->name('examen-rapido.show');
 Route::get('/encuesta-{edition}', [\App\Http\Controllers\ProgramController::class, 'survey'])->where('edition', 'arequipa|huanuco')->name('encuesta.show');
-Route::post('/encuesta-{edition}', [\App\Http\Controllers\ProgramController::class, 'surveyStore'])->where('edition', 'arequipa|huanuco')->middleware('throttle:10,1')->name('encuesta.store');
+Route::post('/encuesta-{edition}', [\App\Http\Controllers\ProgramController::class, 'surveyStore'])->where('edition', 'arequipa|huanuco')->middleware('throttle:20,1')->name('encuesta.store');
+Route::post('/encuesta-{edition}/calificar', [\App\Http\Controllers\ProgramController::class, 'rate'])->where('edition', 'arequipa|huanuco')->middleware('throttle:20,1')->name('encuesta.rate');
 Route::get('/recursos/lecciones/{lesson}', [LearningLessonController::class, 'resource'])->name('lessons.resource');
 
 Route::get('/proyectos/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');

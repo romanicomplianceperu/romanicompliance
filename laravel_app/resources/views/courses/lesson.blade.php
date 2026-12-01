@@ -376,6 +376,28 @@
 .fillblank-item select { appearance:none; -webkit-appearance:none; min-width:125px; padding:.5rem 2rem .5rem .75rem; border:1px solid #d7d1c2; border-radius:999px; background:#fff8e5; color:var(--ink); font-weight:700; cursor:pointer; }
 .fillblank-item select:focus { outline:2px solid rgba(184,154,86,.35); border-color:var(--gold); }
 @media(max-width:560px){.activity-memory-grid{grid-template-columns:repeat(4,1fr);gap:.4rem}.memory-card{font-size:1rem}}
+/* Ejercicios: sin zoom accidental al tocar, tarjetas que giran y pasos explicados */
+.course-activity-card, .course-activity-card button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.course-activity-card { overflow-x: clip; }
+.activity-actions button.ok { background: #E1F3EC; border-color: #0E8A5F; color: #0B6B49; }
+.activity-actions button.bad { background: #FBEBE9; border-color: #C0362C; color: #9B2A22; }
+.activity-order-row { align-items: center; }
+.activity-order-row .o-tx { display: block; min-width: 0; }
+.activity-order-row .o-tx b { display: block; font-size: .95rem; color: var(--ink); }
+.activity-order-row .o-tx small { display: block; margin-top: 2px; color: var(--slate); font-size: .8rem; line-height: 1.45; font-weight: 400; }
+.activity-order-row.good { border-color: #0E8A5F; background: #F1FAF6; }
+.activity-order-controls button { width: 40px; height: 40px; }
+.activity-order-prompt { margin-bottom: .2rem; }
+.mem-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-top: 1rem; }
+.mem { perspective: 800px; aspect-ratio: .86; border: 0; padding: 0; background: none; cursor: pointer; min-width: 0; user-select: none; -webkit-user-select: none; }
+.mem-in { position: relative; display: block; width: 100%; height: 100%; transition: transform .5s cubic-bezier(.4,.2,.2,1); transform-style: preserve-3d; }
+.mem.flip .mem-in, .mem.matched .mem-in { transform: rotateY(180deg); }
+.mem-f { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.mem-front { background: var(--ink); color: var(--gold-light, #7FA3FF); box-shadow: 0 6px 14px rgba(11,24,41,.18); }
+.mem-front i { font-style: normal; font-size: 1.6rem; font-weight: 800; opacity: .85; }
+.mem-back { transform: rotateY(180deg); background: #fff; color: var(--ink); border: 1.5px solid var(--gold); padding: 6px; text-align: center; font-weight: 700; font-size: .72rem; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; }
+.mem.matched .mem-back { background: #F1FAF6; border-color: #0E8A5F; }
+@media (min-width: 640px) { .mem-back { font-size: .85rem; } .mem { aspect-ratio: 1; } }
 @endsection
 
 @section('content')
@@ -398,12 +420,54 @@
         <iframe src="{{ $lesson->embedUrl() }}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
       </div>
     @elseif($lesson->type === 'pdf' && $lesson->file_path)
-      <div class="doc-badge-row"><span class="doc-badge pdf">Documento PDF · vista previa</span></div>
-      <iframe src="{{ route('lessons.resource', $lesson) }}" class="lesson-pdf"></iframe>
-      <a href="{{ route('lessons.resource', $lesson) }}" target="_blank" class="lesson-file-link">
+      <div class="doc-badge-row"><span class="doc-badge pdf">Documento PDF</span></div>
+      {{-- Visor propio (PDF.js): se ve dentro de la página también en celulares, donde el visor del navegador solo ofrece «Abrir». --}}
+      <div class="pdfv" id="pdfv" data-src="{{ route('lessons.resource', $lesson) }}"><div class="pdfv-msg">Cargando documento…</div></div>
+      <noscript><iframe src="{{ route('lessons.resource', $lesson) }}" class="lesson-pdf"></iframe></noscript>
+      <a href="{{ route('lessons.resource', [$lesson, 'descargar' => 1]) }}" download data-no-loader class="lesson-file-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><path d="M12 4v11m0 0l4-4m-4 4l-4-4M5 19h14"/></svg>
         Descargar PDF
       </a>
+      <style>
+        .pdfv { background: #EEF2F9; border: 1px solid var(--line); border-radius: 12px; padding: 10px; max-height: 80vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .pdfv-page { background: #fff; margin: 0 auto 10px; box-shadow: 0 2px 12px rgba(10,23,48,.12); width: 100%; position: relative; }
+        .pdfv-page canvas { display: block; width: 100%; height: 100%; }
+        .pdfv-msg { padding: 2rem 1rem; text-align: center; color: var(--slate); font-size: .9rem; }
+        .pdfv-count { position: sticky; top: 0; z-index: 2; width: max-content; margin: 0 0 8px auto; padding: 3px 10px; border-radius: 999px; background: rgba(10,23,48,.78); color: #fff; font-size: .72rem; font-weight: 700; }
+        @media (max-width: 960px) { .pdfv { max-height: 75vh; padding: 6px; } }
+      </style>
+      <script src="{{ asset('vendor/pdfjs/pdf.min.js') }}"></script>
+      <script>
+      (function () {
+        const box = document.getElementById('pdfv'); if (!box) return;
+        const url = box.dataset.src;
+        const fallback = () => { box.outerHTML = '<iframe src="' + url + '" class="lesson-pdf"></iframe>'; };
+        if (!window.pdfjsLib) { fallback(); return; }
+        pdfjsLib.GlobalWorkerOptions.workerSrc = @json(asset('vendor/pdfjs/pdf.worker.min.js'));
+        pdfjsLib.getDocument({ url: url, withCredentials: true }).promise.then(async (pdf) => {
+          box.innerHTML = '';
+          const count = document.createElement('div'); count.className = 'pdfv-count'; count.textContent = pdf.numPages + (pdf.numPages === 1 ? ' página' : ' páginas'); box.appendChild(count);
+          const items = [];
+          for (let n = 1; n <= pdf.numPages; n++) {
+            const page = await pdf.getPage(n), vp = page.getViewport({ scale: 1 });
+            const holder = document.createElement('div'); holder.className = 'pdfv-page'; holder.style.aspectRatio = vp.width + ' / ' + vp.height;
+            box.appendChild(holder); items.push([holder, page, vp.width]);
+          }
+          const draw = (holder, page, w) => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2), scale = (holder.clientWidth * dpr) / w;
+            const view = page.getViewport({ scale: scale }), canvas = document.createElement('canvas');
+            canvas.width = Math.floor(view.width); canvas.height = Math.floor(view.height);
+            holder.appendChild(canvas);
+            page.render({ canvasContext: canvas.getContext('2d'), viewport: view });
+          };
+          const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+            if (!e.isIntersecting) return; io.unobserve(e.target);
+            const it = items.find((x) => x[0] === e.target); if (it) draw(it[0], it[1], it[2]);
+          }), { rootMargin: '700px 0px' });
+          items.forEach((it) => io.observe(it[0]));
+        }).catch(fallback);
+      })();
+      </script>
     @elseif($lesson->type === 'file' && $lesson->file_path)
       @php
         $ext = strtolower(pathinfo($lesson->file_path, PATHINFO_EXTENSION));
@@ -422,51 +486,129 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><path d="M12 4v11m0 0l4-4m-4 4l-4-4M5 19h14"/></svg>
         Descargar {{ $docLabel }}
       </a>
-    @elseif($course->isActivityProgram() && $lesson->type === 'text')
+@elseif($course->isActivityProgram() && $lesson->type === 'text')
       <div class="course-activity-card" data-activity="{{ str_contains($lesson->title, 'Casación') || str_contains($lesson->module->title, 'Ficha') ? 'casacion' : 'cripto' }}">
-        <p class="ix-intro">Resuelve las actividades directamente en la página. Selecciona una respuesta o toca los elementos para ordenarlos.</p>
-        <div class="activity-question"><strong>1. Verdadero o falso</strong><p class="activity-statement"></p><div class="activity-actions"><button type="button" data-answer="true">Verdadero</button><button type="button" data-answer="false">Falso</button></div><small class="activity-feedback"></small></div>
-        <div class="activity-question"><strong>2. Verdadero o falso</strong><p>Un puntaje alto de riesgo acredita por sí solo el origen ilícito de los fondos.</p><div class="activity-actions"><button type="button" class="extra-vf" data-correct="false">Verdadero</button><button type="button" class="extra-vf" data-correct="false">Falso</button></div><small class="activity-feedback"></small></div>
-        <div class="activity-question"><strong>3. Verdadero o falso</strong><p>Los indicios deben analizarse en conjunto y debe revisarse la contraprueba.</p><div class="activity-actions"><button type="button" class="extra-vf" data-correct="true">Verdadero</button><button type="button" class="extra-vf" data-correct="true">Falso</button></div><small class="activity-feedback"></small></div>
-        <div class="activity-question"><strong>4. Ordenar ideas</strong><p>Utiliza las flechas para ordenar la secuencia correctamente:</p><div class="activity-order"></div><small class="activity-feedback"></small></div>
-        <div class="activity-question"><strong>5. Juego de memoria</strong><p>Encuentra las parejas de conceptos relacionados.</p><div class="activity-memory-grid" data-memory></div><small class="activity-feedback"></small></div>
-        <div class="activity-question"><strong>6. Completa la frase</strong><p>Selecciona la palabra correcta en cada afirmación.</p><div class="fillblank-list" data-fillblank></div><small class="activity-feedback"></small></div>
-        <button type="button" class="btn btn-gold" onclick="openCourseGlossary()">Abrir glosario visual</button>
-        <div class="course-glossary" id="courseGlossary" hidden><button type="button" onclick="closeCourseGlossary()" class="modal-close">×</button><h3>Glosario visual</h3><input id="glossarySearch" placeholder="Buscar término..."><div id="glossaryItems"></div></div>
+        <p class="ix-intro">Ejercicios para repasar en pantalla. No tienen nota: cada respuesta explica el porqué.</p>
+        <div class="activity-question" data-vf="0"><strong>1. Verdadero o falso</strong><p class="vf-text"></p><div class="activity-actions"><button type="button" data-v="true">Verdadero</button><button type="button" data-v="false">Falso</button></div><small class="activity-feedback"></small></div>
+        <div class="activity-question" data-vf="1"><strong>2. Verdadero o falso</strong><p class="vf-text"></p><div class="activity-actions"><button type="button" data-v="true">Verdadero</button><button type="button" data-v="false">Falso</button></div><small class="activity-feedback"></small></div>
+        <div class="activity-question" data-vf="2"><strong>3. Verdadero o falso</strong><p class="vf-text"></p><div class="activity-actions"><button type="button" data-v="true">Verdadero</button><button type="button" data-v="false">Falso</button></div><small class="activity-feedback"></small></div>
+        <div class="activity-question"><strong>4. Ordene los pasos</strong><p class="activity-order-prompt"></p><div class="activity-order"></div><small class="activity-feedback" data-fb="order"></small></div>
+        <div class="activity-question"><strong>5. Juego de memoria</strong><p>Voltee las tarjetas de a dos y una cada concepto con su significado.</p><div class="mem-grid" data-memory></div><small class="activity-feedback" data-fb="memory"></small></div>
+        <div class="activity-question"><strong>6. Complete la frase</strong><p>Elija la palabra correcta en cada afirmación.</p><div class="fillblank-list" data-fillblank></div><small class="activity-feedback" data-fb="fill"></small></div>
+        <button type="button" class="btn btn-gold" onclick="openCourseGlossary()">Abrir glosario</button>
+        <div class="course-glossary" id="courseGlossary" hidden><button type="button" onclick="closeCourseGlossary()" class="modal-close">×</button><h3>Glosario</h3><input id="glossarySearch" placeholder="Buscar término..."><div id="glossaryItems"></div></div>
       </div>
       <script>
       (() => {
         const card = document.querySelector('.course-activity-card');
-        const crypto = card.dataset.activity === 'cripto';
-        const memoryPairs = crypto ? [['W-001','Billetera'],['Mixer','Ocultamiento'],['PSAV','Proveedor'],['ROS','Reporte']] : [['Indicio','Hecho base'],['UIF','Inteligencia'],['Motivación','Decisión'],['Contraprueba','Desvirtuar']];
-        const memory = card.querySelector('[data-memory]');
-        const cards = memoryPairs.flatMap(([a,b], pair) => [{text:a,pair},{text:b,pair}]).sort(() => Math.random() - .5);
-        let open = [], matched = 0;
-        cards.forEach(item => { const button = document.createElement('button'); button.type='button'; button.className='memory-card'; button.textContent='+'; button.dataset.pair=item.pair; button.dataset.text=item.text; button.onclick=()=>{ if(button.classList.contains('matched') || open.includes(button) || open.length===2) return; button.classList.add('revealed'); button.textContent=item.text; open.push(button); if(open.length===2){ if(open[0].dataset.pair===open[1].dataset.pair){open.forEach(x=>x.classList.add('matched')); matched++; open=[]; if(matched===memoryPairs.length) memory.closest('.activity-question').querySelector('.activity-feedback').textContent='Memoria completada'; } else { setTimeout(()=>{open.forEach(x=>{x.classList.remove('revealed');x.textContent='+'});open=[]},700); } } }; memory.appendChild(button); });
+        const kind = card.dataset.activity;
+        const DATA = {
+          casacion: {
+            vf: [
+              ['La prueba por indicios debe valorarse en conjunto y no de forma aislada.', true, 'Los indicios se refuerzan entre sí. Analizarlos uno por uno para descartarlos fue el error que anuló las absoluciones.'],
+              ['Basta con que el acusado no pueda justificar su patrimonio para condenarlo por lavado de activos.', false, 'El desbalance patrimonial es un indicio, no una prueba suficiente: se valora con otros indicios y con la explicación de la defensa.'],
+              ['La defensa puede ofrecer una explicación alternativa que el tribunal debe examinar.', true, 'Es la contraprueba. Si el tribunal no la examina, la motivación queda incompleta.'],
+            ],
+            prompt: 'Así razona un tribunal cuando no hay prueba directa. Ordene los tres pasos, desde el dato del que se parte hasta lo que se concluye.',
+            order: [
+              ['Hecho base o indicio', 'El dato acreditado con prueba del que se parte. Por ejemplo: compras de inmuebles sin ingresos lícitos.'],
+              ['Máxima de experiencia', 'La regla de la lógica o de la experiencia que conecta ese dato con la conclusión.'],
+              ['Hecho presunto', 'Lo que se concluye: que los bienes vienen de una actividad ilícita y que los acusados lo sabían o podían presumirlo.'],
+            ],
+            why: 'Primero va el dato probado, después la regla que lo conecta y al final la conclusión. Sin un indicio probado no hay inferencia que valga.',
+            pairs: [['Indicio', 'Hecho probado'], ['UIF', 'Inteligencia financiera'], ['Motivación', 'Razones de la decisión'], ['Contraprueba', 'Explicación de la defensa']],
+            fill: [['La prueba por indicios es una pauta jurídica de _____.', ['valoración', 'variación', 'vegetación'], 'valoración'], ['La premisa menor contiene el hecho _____.', ['base', 'básico', 'bajo'], 'base'], ['La máxima de experiencia enlaza el indicio con el hecho _____.', ['presunto', 'presencial', 'personal'], 'presunto'], ['La sentencia debe tener una motivación _____.', ['suficiente', 'superficial', 'secreta'], 'suficiente']],
+          },
+          cripto: {
+            vf: [
+              ['La exposición a mixers y a fondos vinculados a extorsión aumenta el riesgo de la billetera.', true, 'El semáforo mide con quién tuvo contacto la billetera: esos contactos son de riesgo alto.'],
+              ['Un puntaje alto de riesgo acredita por sí solo el origen ilícito de los fondos.', false, 'El puntaje mide exposición, no culpa. Hay que corroborarlo con datos del PSAV y otros indicios.'],
+              ['«Sin atribuir» significa que los fondos son lícitos.', false, 'Significa que la identidad no está determinada: es información insuficiente, no una conclusión.'],
+            ],
+            prompt: 'Ordene los pasos para analizar el reporte de una billetera, del primero al último.',
+            order: [
+              ['Verificar entradas y salidas', 'Confirmar cuánto entró, cuánto salió y cuánto quedó en la billetera.'],
+              ['Clasificar contrapartes', 'Ver con quién se movió el dinero: casas de cambio, mezcladores, apuestas, compra entre personas.'],
+              ['Valorar el patrón temporal', 'Fijarse en la rapidez y el fraccionamiento de los movimientos.'],
+              ['Proponer la ruta de investigación', 'Decidir a qué plataforma pedir datos y qué medida evaluar.'],
+            ],
+            why: 'Primero se confirma la base (los montos), luego se clasifica a quién tocó el dinero, después se mira el comportamiento en el tiempo y recién se propone qué hacer.',
+            pairs: [['W-001', 'Billetera del caso'], ['Mixer', 'Mezcla fondos'], ['PSAV', 'Plataforma que identifica'], ['ROS', 'Reporte reservado']],
+            fill: [['La billetera W-001 concentra fondos de múltiples _____.', ['contrapartes', 'frutas', 'frases'], 'contrapartes'], ['El análisis de la cadena permite reconstruir la ruta de los _____.', ['fondos', 'folios', 'formatos'], 'fondos'], ['Un mixer dificulta la _____.', ['trazabilidad', 'tramitación', 'traducción'], 'trazabilidad'], ['La atribución de una dirección requiere _____.', ['corroboración', 'decoración', 'fricción'], 'corroboración']],
+          },
+        }[kind];
+        const shuffle = (a) => [...a].sort(() => Math.random() - .5);
+        const fb = (name) => card.querySelector(`[data-fb="${name}"]`);
+
+        // 1-3. Verdadero o falso, con la explicación
+        card.querySelectorAll('[data-vf]').forEach((q) => {
+          const [text, answer, why] = DATA.vf[+q.dataset.vf];
+          q.querySelector('.vf-text').textContent = text;
+          const out = q.querySelector('.activity-feedback');
+          q.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+            const ok = (b.dataset.v === 'true') === answer;
+            q.querySelectorAll('button').forEach((x) => x.classList.remove('ok', 'bad'));
+            b.classList.add(ok ? 'ok' : 'bad');
+            out.textContent = (ok ? 'Correcto. ' : 'No es así. ') + why;
+          }));
+        });
+
+        // 4. Ordenar los pasos, con una explicación de cada uno
+        const orderBox = card.querySelector('.activity-order');
+        card.querySelector('.activity-order-prompt').textContent = DATA.prompt;
+        const expected = DATA.order.map((o) => o[0]);
+        const rows = shuffle(DATA.order).map(([t, d]) => {
+          const row = document.createElement('div'); row.className = 'activity-order-row'; row.dataset.t = t;
+          row.innerHTML = `<span class="o-tx"><b>${t}</b><small>${d}</small></span><span class="activity-order-controls"><button type="button" aria-label="Subir">↑</button><button type="button" aria-label="Bajar">↓</button></span>`;
+          return row;
+        });
+        const check = () => {
+          const got = [...orderBox.children].map((r) => r.dataset.t);
+          const ok = got.join('|') === expected.join('|');
+          fb('order').textContent = ok ? 'Orden correcto. ' + DATA.why : 'Todavía no. Piense qué paso necesita del anterior.';
+          [...orderBox.children].forEach((r) => r.classList.toggle('good', ok));
+        };
+        const move = (row, dir) => {
+          const sib = dir < 0 ? row.previousElementSibling : row.nextElementSibling; if (!sib) return;
+          dir < 0 ? orderBox.insertBefore(row, sib) : orderBox.insertBefore(sib, row);
+          row.classList.remove('moving'); void row.offsetWidth; row.classList.add('moving'); check();
+        };
+        rows.forEach((row) => { const [up, down] = row.querySelectorAll('button'); up.onclick = () => move(row, -1); down.onclick = () => move(row, 1); orderBox.appendChild(row); });
+
+        // 5. Juego de memoria con tarjetas que giran
+        const grid = card.querySelector('[data-memory]');
+        let open = [], matched = 0, moves = 0, lock = false;
+        shuffle(DATA.pairs.flatMap(([a, b], pair) => [{ t: a, pair }, { t: b, pair }])).forEach((it) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'mem'; b.dataset.pair = it.pair; b.setAttribute('aria-label', 'Tarjeta');
+          b.innerHTML = `<span class="mem-in"><span class="mem-f mem-front"><i>?</i></span><span class="mem-f mem-back">${it.t}</span></span>`;
+          b.addEventListener('click', () => {
+            if (lock || b.classList.contains('flip') || b.classList.contains('matched')) return;
+            b.classList.add('flip'); open.push(b);
+            if (open.length < 2) return;
+            moves++;
+            if (open[0].dataset.pair === open[1].dataset.pair) {
+              open.forEach((x) => x.classList.add('matched')); open = []; matched++;
+              fb('memory').textContent = matched === DATA.pairs.length ? `Completado en ${moves} intentos.` : `${matched} de ${DATA.pairs.length} parejas`;
+            } else {
+              lock = true; setTimeout(() => { open.forEach((x) => x.classList.remove('flip')); open = []; lock = false; }, 850);
+            }
+          });
+          grid.appendChild(b);
+        });
+
+        // 6. Completar la frase
         const fill = card.querySelector('[data-fillblank]');
-        const sentences = crypto ? [['La billetera W-001 concentra fondos de múltiples _____.',['contrapartes','frutas','frases'],'contrapartes'],['El análisis de la cadena permite reconstruir la ruta de los _____.',['fondos','folios','formatos'],'fondos'],['Un mixer dificulta la _____.',['trazabilidad','tramitación','traducción'],'trazabilidad'],['La atribución de una dirección requiere _____.',['corroboración','decoración','fricción'],'corroboración']] : [['La prueba por indicios es una pauta jurídica de _____.',['valoración','variación','vegetación'],'valoración'],['La premisa menor contiene el hecho _____.',['base','básico','bajo'],'base'],['La máxima de experiencia enlaza el indicio con el hecho _____.',['presunto','presencial','personal'],'presunto'],['La sentencia debe tener una motivación _____.',['suficiente','superficial','secreta'],'suficiente']];
-        sentences.forEach(([text, options, answer])=>{const row=document.createElement('label');row.className='fillblank-item';const select=document.createElement('select');select.innerHTML='<option value="">Selecciona...</option>'+options.map(option=>`<option value="${option}">${option}</option>`).join('');select.onchange=()=>{const chosen=[...fill.querySelectorAll('select')].filter(x=>x.value).length;row.classList.toggle('correct',select.value===answer);if(chosen===sentences.length) fill.closest('.activity-question').querySelector('.activity-feedback').textContent=[...fill.querySelectorAll('select')].every(x=>x.value && x.closest('label').classList.contains('correct'))?'Todas correctas':'Revisa las respuestas';};row.append(text.replace('_____', ' '), select);fill.appendChild(row)});
-      })();
-      </script>
-      <script>
-      (()=>{const card=document.querySelector('.course-activity-card');const crypto=card.dataset.activity==='cripto';const st=card.querySelector('.activity-statement');const order=card.querySelector('.activity-order');const fb=card.querySelectorAll('.activity-feedback');const data=crypto?{statement:'La exposición a mixers y fondos vinculados a extorsión incrementa el riesgo de la billetera.',answer:'true',items:['Verificar entradas y salidas','Clasificar contrapartes','Valorar el patrón temporal','Proponer la ruta de investigación'],terms:[['Mixer','Servicio que mezcla fondos para dificultar el rastreo.'],['PSAV','Proveedor de servicios de activos virtuales.'],['Blockchain','Registro distribuido e inmutable de transacciones.'],['Sin atribuir','Exposición cuya identidad no ha sido determinada.']]}:{statement:'La prueba por indicios debe valorarse en conjunto y no de forma aislada.',answer:'true',items:['Hecho base o indicio','Máxima de experiencia','Hecho presunto'],terms:[['Prueba por indicios','Pauta jurídica de valoración, no medio de prueba autónomo.'],['Hecho base','Dato acreditado mediante prueba.'],['Contraprueba','Evidencia idónea que puede desvirtuar la inferencia.'],['Motivación','Explicación racional y suficiente de la decisión.']]};st.textContent=data.statement;const shuffled=[...data.items].sort(()=>Math.random()-.5);shuffled.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.dataset.i=i;b.onclick=()=>{b.classList.toggle('selected');if([...order.children].every(x=>x.classList.contains('selected'))){const got=[...order.children].filter(x=>x.classList.contains('selected')).map(x=>x.textContent);fb[1].textContent=JSON.stringify(got)===JSON.stringify(data.items)?'Correcto':'Revisa el orden';}};order.appendChild(b)});card.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>fb[0].textContent=b.dataset.answer===data.answer?'Correcto':'Revisa tu respuesta');window.openCourseGlossary=()=>{const g=document.getElementById('courseGlossary');g.hidden=false;const render=(q='')=>document.getElementById('glossaryItems').innerHTML=data.terms.filter(t=>t[0].toLowerCase().includes(q.toLowerCase())).map(t=>`<article><strong>${t[0]}</strong><p>${t[1]}</p></article>`).join('');render();document.getElementById('glossarySearch').oninput=e=>render(e.target.value)};window.closeCourseGlossary=()=>document.getElementById('courseGlossary').hidden=true})();
-      document.querySelectorAll('.extra-vf').forEach(button => button.addEventListener('click', () => {
-        const question = button.closest('.activity-question');
-        const expected = button.dataset.correct === 'true' ? 'verdadero' : 'falso';
-        question.querySelector('.activity-feedback').textContent = button.textContent.trim().toLowerCase() === expected ? 'Correcto' : 'Revisa tu respuesta';
-      }));
-      </script>
-      <script>
-      (() => {
-        const card = document.querySelector('.course-activity-card');
-        const order = card?.querySelector('.activity-order');
-        if (!order) return;
-        const original = [...order.children].map(button => ({text: button.textContent, node: button}));
-        original.forEach(item => item.node.style.display = 'none');
-        const rows = original.map(item => { const row = document.createElement('div'); row.className = 'activity-order-row'; row.innerHTML = `<span>${item.text}</span><span class="activity-order-controls"><button type="button" aria-label="Subir">↑</button><button type="button" aria-label="Bajar">↓</button></span>`; return row; });
-        const animate = row => { row.classList.remove('moving'); void row.offsetWidth; row.classList.add('moving'); };
-        rows.forEach((row, index) => { row.querySelectorAll('button')[0].onclick = () => { if (index > 0) { order.insertBefore(row, rows[index - 1]); [rows[index - 1], rows[index]] = [rows[index], rows[index - 1]]; animate(row); checkOrder(); } }; row.querySelectorAll('button')[1].onclick = () => { if (index < rows.length - 1) { order.insertBefore(rows[index + 1], row); [rows[index], rows[index + 1]] = [rows[index + 1], rows[index]]; animate(row); checkOrder(); } }; order.appendChild(row); });
-        function checkOrder() { const expected = original.map(item => item.text).join('|'); const got = rows.map(row => row.querySelector('span').textContent).join('|'); const feedback = card.querySelectorAll('.activity-feedback')[1]; feedback.textContent = got === expected ? 'Orden correcto' : 'Sigue ajustando el orden'; }
+        DATA.fill.forEach(([text, options, answer]) => {
+          const row = document.createElement('label'); row.className = 'fillblank-item';
+          const select = document.createElement('select');
+          select.innerHTML = '<option value="">Elija...</option>' + shuffle(options).map((o) => `<option value="${o}">${o}</option>`).join('');
+          select.onchange = () => {
+            row.classList.toggle('correct', select.value === answer);
+            const sels = [...fill.querySelectorAll('select')];
+            if (sels.every((x) => x.value)) fb('fill').textContent = sels.every((x) => x.closest('label').classList.contains('correct')) ? 'Todas correctas.' : 'Revise las que no están en verde.';
+          };
+          row.append(text.replace('_____', ' '), select); fill.appendChild(row);
+        });
       })();
       </script>
       <script>

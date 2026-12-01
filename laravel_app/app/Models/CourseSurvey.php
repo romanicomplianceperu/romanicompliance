@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Schema;
 /** Respuesta anónima a la encuesta de satisfacción de un taller. No guarda usuario ni IP. */
 class CourseSurvey extends Model
 {
+    /** Calificación general (la primera estrella que se toca), guardada en ratings['general']. */
+    public const OVERALL = 'general';
+
     /** Criterios valorados de 1 a 5. */
     public const RATINGS = [
         'contenidos' => 'Contenidos del taller',

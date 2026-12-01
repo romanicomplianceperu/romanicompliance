@@ -19,7 +19,10 @@ class SurveyController extends Controller
             $averages[$key] = $vals->isEmpty() ? null : round($vals->avg(), 2);
         }
 
+        $g = $surveys->map(fn ($s) => $s->ratings[CourseSurvey::OVERALL] ?? null)->filter();
+
         return view('admin.courses.survey', [
+            'general' => $g->isEmpty() ? null : round($g->avg(), 2),
             'course' => $course,
             'surveys' => $surveys,
             'averages' => $averages,

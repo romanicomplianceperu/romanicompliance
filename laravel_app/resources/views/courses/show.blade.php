@@ -601,8 +601,8 @@
     @endif
     <div class="rd-fin">
       <a href="{{ route('examen-rapido.show', $rdProgram['edition']) }}"><b>Evaluación final</b><span>Acceso directo: regístrese y rinda la evaluación en minutos.</span></a>
-      <a href="{{ route('encuesta.show', $rdProgram['edition']) }}"><b>Encuesta anónima</b><span>Valore los contenidos, la metodología y la aplicabilidad del taller.</span></a>
     </div>
+    @if($enrollment)<div style="margin-top:1.4rem;max-width:640px">@include('programs._survey-card', ['program' => $rdProgram, 'course' => $course])</div>@endif
   </div>
 </section>
 @endif

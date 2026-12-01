@@ -42,7 +42,7 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
             'category_id' => $category->id,
             'created_by' => $admin?->id,
             'title' => 'Cuestiones Problemáticas del Delito de Lavado de Activos · Edición Arequipa',
-            'description' => 'El lavado de activos es de los delitos más difíciles de probar y de recuperar. Este taller enseña a jueces, fiscales y operadores de justicia a leer los indicios, valorar la prueba y actuar a tiempo sobre el dinero.',
+            'description' => 'Este taller está dirigido a todos los operadores del derecho que intervienen en la persecución y el juzgamiento del lavado de activos: jueces, fiscales, asistentes en función fiscal y abogados de la defensa. A partir de casos reales y de la jurisprudencia vigente, se trabaja la prueba indiciaria, el origen ilícito de los bienes y el análisis de operaciones con criptoactivos, para que cada participante pueda sustentar, cuestionar o resolver con criterio técnico.',
             'cover_image' => 'courses/covers/lavado-activos-arequipa.svg',
             'instructor_name' => 'Denis Gabriel Romani Seminario',
             'instructor_id' => $instructor?->id,
@@ -118,8 +118,8 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
         if ($course->cover_image === 'courses/covers/lavado-activos-embajada.svg') {
             $course->update(['cover_image' => 'courses/covers/lavado-activos-arequipa.svg']);
         }
-        if ((str_starts_with((string) $course->description, 'Taller en tres sesiones (1, 3 y 4 de diciembre') || str_starts_with((string) $course->description, 'Material, casos para practicar y evaluación final'))) {
-            $course->update(['description' => 'El lavado de activos es de los delitos más difíciles de probar y de recuperar. Este taller enseña a jueces, fiscales y operadores de justicia a leer los indicios, valorar la prueba y actuar a tiempo sobre el dinero.']);
+        if ((str_starts_with((string) $course->description, 'El lavado de activos es de los delitos más difíciles') || str_starts_with((string) $course->description, 'Taller en tres sesiones (1, 3 y 4 de diciembre') || str_starts_with((string) $course->description, 'Material, casos para practicar y evaluación final'))) {
+            $course->update(['description' => 'Este taller está dirigido a todos los operadores del derecho que intervienen en la persecución y el juzgamiento del lavado de activos: jueces, fiscales, asistentes en función fiscal y abogados de la defensa. A partir de casos reales y de la jurisprudencia vigente, se trabaja la prueba indiciaria, el origen ilícito de los bienes y el análisis de operaciones con criptoactivos, para que cada participante pueda sustentar, cuestionar o resolver con criterio técnico.']);
         }
         $course->modules()->where('title', 'Actividad 1: Ficha Casación N.° 1726-2019/Ayacucho')
             ->update(['title' => 'Actividad 1: Ficha de la Casación N.° 1726-2019 (caso Quispe Marmolejo)']);
