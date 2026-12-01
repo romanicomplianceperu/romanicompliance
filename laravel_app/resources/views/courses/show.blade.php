@@ -309,6 +309,8 @@
 .pos-btn:hover, .pos-btn.selected { border-color: var(--gold); background: var(--gold-pale); box-shadow: 0 0 0 3px rgba(31,79,216,.1); }
 .pos-btn.selected .pi { background: var(--gold); color: #fff; }
 @media (max-width: 420px) { .pos-grid { grid-template-columns: repeat(2, 1fr); } }
+.rd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 560px) { .rd-two { grid-template-columns: 1fr; } }
 .rd-form-error { background: rgba(179,65,59,.08); color: #B3413B; border-radius: 10px; padding: 11px 14px; font-size: .86rem; font-weight: 600; margin-bottom: 1rem; }
 @endsection
 
@@ -460,7 +462,7 @@
 </section>
 @endif
 
-@if($totalLessons > 0)
+@if($totalLessons > 0 && ! $course->usesModernTheme())
 <section class="rd-section" style="padding-bottom:0.5rem;">
   <div class="wrap">
     <div class="rd-eyebrow">Objetivos</div>
@@ -482,14 +484,14 @@
   <div class="wrap">
     <div id="activitiesPanel" class="rd-eyebrow">Actividades</div>
     <h2>Actividades del curso</h2>
-    <p class="rd-section-lead">Selecciona una actividad para comenzar a resolverla.</p>
+    @unless($course->usesModernTheme())<p class="rd-section-lead">Selecciona una actividad para comenzar a resolverla.</p>@endunless
     @if($course->isActivityProgram())
       <div class="rd-modules">
         @foreach($course->activityModules() as $module)
           @php $activityLesson = $module->lessons->first(); @endphp
           <a class="rd-module-card rd-fade-up rd-delay-{{ min($loop->iteration, 4) }}" href="{{ $enrollment && $activityLesson ? route('lessons.show', $activityLesson) : '#rdWelcomeModal' }}" @if(!$enrollment) onclick="rdOpenWelcome(); return false;" @endif>
             <div class="rd-module-num">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>
-            <div><h3>{{ preg_replace('/^Módulo\s*\d+:\s*/u', '', $module->title) }}</h3><p>Actividad interactiva con preguntas, ordenamiento de ideas y recursos de apoyo.</p></div>
+            <div><h3>{{ preg_replace('/^Módulo\s*\d+:\s*/u', '', $module->title) }}</h3><p>@if($course->usesModernTheme()){{ $module->lessons->count() }} pasos: lectura y ejercicios en pantalla.@else Actividad interactiva con preguntas, ordenamiento de ideas y recursos de apoyo.@endif</p></div>
           </a>
         @endforeach
       </div>
@@ -606,9 +608,9 @@
 @if($totalLessons > 0)
 <section class="rd-section rd-section-alt">
   <div class="wrap">
-    <div class="rd-eyebrow">Detalle completo</div>
-    <h2>Plan de estudios</h2>
-    <p class="rd-section-lead">Módulo, lección, tipo de contenido y duración de cada parte del curso.</p>
+    <div class="rd-eyebrow">{{ $course->usesModernTheme() ? 'Contenido' : 'Detalle completo' }}</div>
+    <h2>{{ $course->usesModernTheme() ? 'Qué incluye' : 'Plan de estudios' }}</h2>
+    @unless($course->usesModernTheme())<p class="rd-section-lead">Módulo, lección, tipo de contenido y duración de cada parte del curso.</p>@endunless
     <div class="syllabus-table-wrap">
       <table class="syllabus-table">
         <thead><tr><th style="width:40px;">#</th><th>Contenido</th><th>Tipo</th><th style="text-align:right;">Duración</th></tr></thead>
@@ -647,8 +649,12 @@
 <section class="rd-section">
   <div class="wrap" style="max-width:900px;">
     <div class="rd-cta-band rd-fade-up">
+      @if($course->usesModernTheme())
+        <h2 style="color:var(--white);margin-bottom:1.2rem;">Empiece cuando quiera</h2>
+      @else
       <h2 style="color:var(--white);">¿Listo para comenzar?</h2>
       <p>Avanza a tu propio ritmo, autoevalúate al finalizar y obtén tu certificado verificable por QR.</p>
+      @endif
       @if($enrollment)
         @php $next2 = $course->nextLessonFor(auth()->user()); @endphp
         @php $startUrl2 = $course->isActivityProgram() ? route('courses.activities', $course) : ($course->slug === 'listas-internacionales-ft-fpadm' ? route('courses.subject-select', $course) : ($next2 ? route('lessons.show', $next2) : route('courses.show', $course))); @endphp
@@ -714,8 +720,8 @@
     </div>
 
     <div class="rd-step" id="rdStep2">
-      <h3>Identifica tu participación</h3>
-      <p class="modal-sub">Registra tu nombre como participante o representante del grupo para ingresar directamente a las actividades.</p>
+      <h3>{{ $course->usesModernTheme() ? 'Regístrese' : 'Identifica tu participación' }}</h3>
+      @unless($course->usesModernTheme())<p class="modal-sub">Registra tu nombre como participante o representante del grupo para ingresar directamente a las actividades.</p>@endunless
       @if($errors->any())
         <div class="rd-form-error" role="alert">{{ $errors->first() }}</div>
       @endif
@@ -733,11 +739,17 @@
           <div id="rdMemberRows"></div>
           <button type="button" class="btn btn-outline" id="rdAddMember">Agregar integrante</button>
         </div>
+        @if($course->isActivityProgram())<div class="rd-two">@endif
         <div class="rd-form-group">
           <label id="rdRepresentativeLabel">Nombre del participante</label>
           <input type="text" name="full_name" required autofocus autocomplete="name" spellcheck="false" value="{{ old('full_name') }}" placeholder="Nombres y apellidos">
         </div>
         @if($course->isActivityProgram())
+          <div class="rd-form-group">
+            <label>Correo electrónico</label>
+            <input type="email" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}" placeholder="nombre@correo.com">
+          </div>
+          </div>
           <div class="rd-form-group">
             <label>Cargo</label>
             @include('programs._positions', ['inputId' => 'rdPositionSelect'])
@@ -745,11 +757,6 @@
           <div class="rd-form-group" id="rdPositionOtherGroup" style="display:none;">
             <label>Especifique su cargo</label>
             <input type="text" name="position_other" autocomplete="off" value="{{ old('position_other') }}">
-          </div>
-          <div class="rd-form-group">
-            <label>Correo electrónico</label>
-            <input type="email" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}">
-            <div class="rd-form-hint">Lo usamos para registrar su participación y su nota.</div>
           </div>
         @else
           <div class="rd-form-group">

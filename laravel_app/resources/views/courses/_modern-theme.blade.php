@@ -52,6 +52,24 @@ h1, h2, h3, h4 { font-family: 'Manrope', system-ui, sans-serif; font-weight: 800
 .rd-position-choice:hover, .rd-position-choice.selected { border-color: #1F4FD8; background: #EEF3FF; box-shadow: 0 0 0 3px rgba(31,79,216,.12); }
 .rd-form-group input { border-radius: 12px; }
 .rd-form-group input:focus { outline: none; border-color: #1F4FD8; box-shadow: 0 0 0 3px rgba(31,79,216,.12); }
+/* Registro compacto: debe entrar en una pantalla de computadora */
+.rd-welcome-modal { padding: 1.4rem 1.6rem; max-height: calc(100vh - 32px); overflow-y: auto; }
+.rd-welcome-modal h3 { font-size: 1.35rem; margin-bottom: .2rem; }
+.rd-mode-grid { gap: 10px; margin: .7rem 0 1rem; }
+.rd-mode-choice { min-height: 0; padding: 11px 14px; gap: 12px; }
+.rd-mode-icon { width: 38px; height: 38px; flex: 0 0 38px; }
+.rd-mode-icon svg { width: 20px; height: 20px; }
+.rd-mode-copy strong { font-size: .95rem; text-transform: none; letter-spacing: 0; }
+.rd-mode-copy span { display: none; }
+.rd-welcome-modal .rd-form-group { margin-bottom: .8rem; }
+.rd-welcome-modal .rd-form-group label { font-size: .74rem; margin-bottom: 5px; }
+.rd-welcome-modal .rd-form-group input { padding: 11px 13px; }
+.rd-welcome-modal .pos-grid { gap: 8px; }
+.rd-welcome-modal .pos-btn { flex-direction: row; justify-content: flex-start; min-height: 48px; padding: 8px 10px; gap: 9px; text-align: left; font-size: .8rem; }
+.rd-welcome-modal .pos-btn .pi { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; }
+.rd-welcome-modal .pos-btn .pi svg { width: 17px; height: 17px; }
+.rd-welcome-modal .rd-group-members { padding: .8rem; margin-top: 0; margin-bottom: .8rem; }
+.rd-welcome-modal .btn-block { padding: 13px; }
 /* Pantalla de actividades */
 .activities-page { background: #F7F9FD; }
 .activities-hero { background: radial-gradient(110% 120% at 90% -10%, #1B3C86 0%, #0A1730 60%); }
