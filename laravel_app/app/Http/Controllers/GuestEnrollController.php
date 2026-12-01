@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\CourseGroup;
 use App\Models\User;
 use App\Support\ActivityPrograms;
 use Illuminate\Http\Request;
@@ -28,6 +29,8 @@ class GuestEnrollController extends Controller
             'position' => ['nullable', 'string', 'max:100'],
             'position_other' => ['nullable', 'string', 'max:100'],
             'mode' => ['nullable', 'in:individual,grupal'],
+            'group_action' => ['nullable', 'in:crear,unirse'],
+            'group_code' => ['nullable', 'string', 'max:20'],
             'members' => ['nullable', 'array', 'max:30'],
             'members.*.name' => ['nullable', 'string', 'max:255'],
             'members.*.role' => ['nullable', 'string', 'max:120'],
@@ -38,8 +41,18 @@ class GuestEnrollController extends Controller
             'email.email' => 'Escriba un correo electrónico válido.',
         ]);
 
+        // Quien se une a un grupo ya creado entra con el código del grupo, que reemplaza al del curso.
+        $joining = ($data['mode'] ?? 'individual') === 'grupal' && ($data['group_action'] ?? 'crear') === 'unirse';
+        $group = null;
+        if ($joining) {
+            $group = CourseGroup::findByCode($course->id, $data['group_code'] ?? null);
+            if (! $group) {
+                throw ValidationException::withMessages(['group_code' => 'No encontramos un grupo con ese código. Revíselo o pídaselo a su compañero.']);
+            }
+        }
+
         // Código de acceso del curso (los administradores pueden entrar sin él para probar).
-        if ($course->requiresAccessCode() && ! ($request->user()?->isAdmin()) && ! ActivityPrograms::codeMatches($course, $data['access_code'] ?? null)) {
+        if (! $joining && $course->requiresAccessCode() && ! ($request->user()?->isAdmin()) && ! ActivityPrograms::codeMatches($course, $data['access_code'] ?? null)) {
             throw ValidationException::withMessages(['access_code' => 'El código de acceso no es correcto.']);
         }
 
@@ -90,8 +103,21 @@ class GuestEnrollController extends Controller
             ->map(fn ($m) => ['name' => $m['name'], 'role' => $m['role'] !== '' ? $m['role'] : 'Participante'])
             ->values()->all();
 
-        if (($data['mode'] ?? 'individual') === 'grupal' && $members) {
-            session(['course_group_'.$course->id => ['code' => 'GRP-'.strtoupper(Str::random(5)), 'members' => $members]]);
+        if ($joining && $group) {
+            // Se suma a la lista del grupo si todavía no figura (sin distinguir mayúsculas ni tildes).
+            $list = collect($group->members ?? []);
+            $norm = fn ($n) => Str::of($n)->ascii()->lower()->squish()->toString();
+            $mine = Str::title(Str::lower($fullName));
+            if (! $list->contains(fn ($m) => $norm($m['name']) === $norm($mine))) {
+                $list->push(['name' => $mine, 'role' => $positionLabel ?: 'Participante']);
+                $group->update(['members' => $list->values()->all()]);
+            }
+            session(['course_group_'.$course->id => ['code' => $group->code, 'leader' => $group->leader_name, 'members' => $group->members, 'joined' => true]]);
+        } elseif (($data['mode'] ?? 'individual') === 'grupal' && $members && CourseGroup::ensureTable()) {
+            $leader = ['name' => Str::title(Str::lower($fullName)), 'role' => $positionLabel ?: 'Representante'];
+            $all = array_merge([$leader], $members);
+            $created = CourseGroup::create(['course_id' => $course->id, 'code' => CourseGroup::newCode($course->id), 'leader_name' => $leader['name'], 'members' => $all]);
+            session(['course_group_'.$course->id => ['code' => $created->code, 'leader' => $created->leader_name, 'members' => $all, 'created' => true]]);
         } else {
             session()->forget('course_group_'.$course->id);
         }
@@ -102,6 +128,21 @@ class GuestEnrollController extends Controller
         }
 
         return redirect()->route('courses.show', ['course' => $course, 'bienvenida' => 1]);
+    }
+
+    /** Consulta un grupo por su código (para mostrar al compañero quién lo creó y quiénes están inscritos). */
+    public function group(Request $request, Course $course)
+    {
+        $group = CourseGroup::findByCode($course->id, $request->input('code'));
+        if (! $group) {
+            return response()->json(['found' => false, 'message' => 'No encontramos un grupo con ese código.']);
+        }
+
+        return response()->json([
+            'found' => true,
+            'leader' => $group->leader_name,
+            'members' => collect($group->members ?? [])->map(fn ($m) => ['name' => $m['name'], 'role' => $m['role'] ?? ''])->values(),
+        ]);
     }
 
     /**

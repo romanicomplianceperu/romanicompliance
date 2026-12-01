@@ -56,6 +56,24 @@ h1, h2, h3, h4 { font-family: 'Manrope', system-ui, sans-serif; font-weight: 800
 /* Sin rótulos azules de sección */
 .rd-eyebrow { display: none !important; }
 /* Individual / Grupal */
+.ed-gbox { margin-top: 12px; display: grid; gap: 10px; }
+.ed-seg-s span { padding: 8px 6px; font-size: .86rem; }
+.ed-note { margin: 10px 2px 0; font-size: .82rem; color: #55647C; line-height: 1.45; }
+.ed-join { padding: 14px; border: 1px solid #DCE4F2; border-radius: 14px; background: #F6F8FD; }
+.ed-join[hidden], .ed-gres[hidden], .ed-gbox[hidden], .rd-group-members[hidden] { display: none !important; }
+.ed-q { margin: 0 0 10px; font-weight: 700; color: #0B1730; }
+.ed-gcode { width: 100%; padding: 14px; text-align: center; font-size: 1.6rem; font-weight: 800; letter-spacing: .35em; text-indent: .35em; text-transform: uppercase; border: 2px solid #DCE4F2; border-radius: 12px; background: #fff; color: #0B1730; }
+.ed-gcode::placeholder { color: #C3CCE0; }
+.ed-gcode:focus { outline: none; border-color: #1F4FD8; }
+.ed-ghint { display: block; margin-top: 6px; font-size: .8rem; color: #55647C; text-align: center; }
+.ed-gres { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #DCE4F2; font-size: .9rem; color: #0B1730; }
+.ed-gres.ok { border-color: #1F4FD8; }
+.ed-gres.bad { border-color: #E5A0A0; color: #9A2B2B; background: #FFF6F6; }
+.ed-gres b { display: block; color: #1F4FD8; font-size: 1rem; margin-bottom: 8px; }
+.ed-gres ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; }
+.ed-gres li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 9px; background: #EEF2F9; }
+.ed-gres li small { color: #55647C; font-weight: 600; text-align: right; }
+.ed-gl { display: block; margin-top: 8px; font-size: .8rem; color: #55647C; }
 .ed-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #EEF2F9; border-radius: 14px; }
 .ed-seg label { margin: 0 !important; cursor: pointer; }
 .ed-seg input { position: absolute; opacity: 0; pointer-events: none; }

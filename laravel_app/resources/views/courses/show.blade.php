@@ -352,7 +352,7 @@
         <form action="{{ route('courses.guest-start', $course) }}" method="POST" id="rdRegForm" novalidate>
           @csrf
           @if($course->requiresAccessCode())
-            <div class="ed-f"><label for="edCode" class="ed-code-l">Código de acceso</label><input type="text" id="edCode" class="ed-code" name="access_code" required autocomplete="off" autocapitalize="characters" spellcheck="false" value="{{ old('access_code') }}"></div>
+            <div class="ed-f" id="edCodeWrap"><label for="edCode" class="ed-code-l">Código de acceso</label><input type="text" id="edCode" class="ed-code" name="access_code" required autocomplete="off" autocapitalize="characters" spellcheck="false" value="{{ old('access_code') }}"></div>
           @endif
           <div class="ed-f"><label id="rdRepresentativeLabel" for="edName">Nombres y apellidos</label><input type="text" id="edName" name="full_name" required autocomplete="name" spellcheck="false" value="{{ old('full_name') }}"></div>
           <div class="ed-f"><label for="edMail">Correo electrónico</label><input type="email" id="edMail" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}"></div>
@@ -362,11 +362,25 @@
             <label><input type="radio" name="mode" value="individual" checked><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.8-3.6 3.3-5.4 6.5-5.4s5.7 1.8 6.5 5.4"/></svg>Individual</span></label>
             <label><input type="radio" name="mode" value="grupal"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19.5c.6-3.2 2.7-4.8 5.5-4.8s4.9 1.6 5.5 4.8M15.5 15.2c2.4-.4 4.5.9 5 4.3"/></svg>Grupal</span></label>
           </div>
-          <div class="rd-group-members" id="rdGroupMembers" hidden>
-            <div id="rdMemberRows"></div>
-            <button type="button" class="ed-alt" id="rdAddMember" style="margin-top:8px">Agregar integrante</button>
+          <div class="ed-gbox" id="rdGroupBox" hidden>
+            <div class="ed-seg ed-seg-s" role="radiogroup" aria-label="Grupo">
+              <label><input type="radio" name="group_action" value="crear" checked><span>Crear grupo</span></label>
+              <label><input type="radio" name="group_action" value="unirse"><span>Ya tengo un código</span></label>
+            </div>
+            <div class="rd-group-members" id="rdGroupMembers">
+              <div id="rdMemberRows"></div>
+              <button type="button" class="ed-alt" id="rdAddMember" style="margin-top:8px">Agregar integrante</button>
+              <p class="ed-note">Al inscribirse le daremos un código corto para que sus compañeros entren a este mismo grupo.</p>
+            </div>
+            <div class="ed-join" id="rdJoinBox" hidden>
+              <p class="ed-q">¿Alguien de su equipo ya creó el grupo?</p>
+              <label for="edGroupCode" class="ed-code-l">Código del grupo</label>
+              <input type="text" id="edGroupCode" class="ed-gcode" name="group_code" maxlength="5" placeholder="LA123" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" value="{{ old('group_code') }}">
+              <span class="ed-ghint">2 letras y 3 números, por ejemplo LA123</span>
+              <div class="ed-gres" id="rdJoinResult" hidden></div>
+            </div>
           </div>
-          <button type="submit" class="ed-go">Inscribirme</button>
+          <button type="submit" class="ed-go" id="edSubmit">Inscribirme</button>
         </form>
         <a href="{{ route('examen-rapido.show', $edProg['edition']) }}" class="ed-link">Ir directo a la evaluación</a>
       @endif
@@ -962,15 +976,64 @@ function rdAddMemberRow(pre) {
   row.querySelector('button').onclick = () => row.remove();
   rdMemberRows.appendChild(row);
 }
+let rdJoinOk = false;
+function rdSetAction() {
+  const box = document.getElementById('rdGroupBox');
+  const join = !!box && !box.hidden && document.querySelector('input[name=group_action][value=unirse]')?.checked;
+  const members = document.getElementById('rdGroupMembers'), joinBox = document.getElementById('rdJoinBox');
+  if (!box) return;
+  members.hidden = join; joinBox.hidden = !join;
+  members.querySelectorAll('input, select').forEach(f => f.disabled = join || box.hidden);
+  joinBox.querySelectorAll('input').forEach(f => f.disabled = !join);
+  const wrap = document.getElementById('edCodeWrap'), code = document.getElementById('edCode');
+  if (wrap && code) { wrap.hidden = join; code.disabled = join; }
+  const grp = !box.hidden;
+  const lab = document.getElementById('rdRepresentativeLabel');
+  if (lab) lab.textContent = grp && !join ? 'Nombres y apellidos del representante' : 'Nombres y apellidos';
+  const sub = document.getElementById('edSubmit'); if (sub) sub.textContent = join ? 'Confirmar e ingresar' : 'Inscribirme';
+}
 function rdSetMode(group) {
+  const box = document.getElementById('rdGroupBox');
+  if (box) {
+    box.hidden = !group;
+    box.querySelectorAll('input[name=group_action]').forEach(f => f.disabled = !group);
+    if (group && !rdMemberRows.children.length) { rdAddMemberRow(); rdAddMemberRow(); }
+    rdSetAction();
+    return;
+  }
   if (!rdGroupMembers) return;
   document.getElementById('rdRepresentativeLabel').textContent = group ? (rdIsProgram ? 'Nombres y apellidos del representante' : 'Nombre del representante del grupo') : (rdIsProgram ? 'Nombres y apellidos' : 'Nombre del participante');
   rdGroupMembers.hidden = !group;
   if (group && !rdMemberRows.children.length) { rdAddMemberRow(); rdAddMemberRow(); }
-  rdGroupMembers.querySelectorAll('.rd-member-other').forEach(f => { if (!group) f.disabled = true; });
   // Los campos del grupo se desactivan al ocultarse: así nunca bloquean ni se envían con el modo individual.
   rdGroupMembers.querySelectorAll('input, select').forEach(field => field.disabled = !group);
 }
+(function () {
+  const input = document.getElementById('edGroupCode'), res = document.getElementById('rdJoinResult');
+  if (!input) return;
+  const esc = v => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  let last = '';
+  async function look() {
+    const code = input.value;
+    if (code.length < 5) { res.hidden = true; rdJoinOk = false; last = ''; return; }
+    if (code === last) return; last = code;
+    res.hidden = false; res.className = 'ed-gres'; res.textContent = 'Buscando…'; rdJoinOk = false;
+    try {
+      const r = await fetch(@json(route('courses.group-lookup', $course)), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token()) }, body: JSON.stringify({ code }) });
+      const d = await r.json();
+      if (!d.found) { res.className = 'ed-gres bad'; res.textContent = d.message || 'No encontramos un grupo con ese código.'; return; }
+      rdJoinOk = true; res.className = 'ed-gres ok';
+      res.innerHTML = '<b>Formarás parte del equipo de ' + esc(d.leader) + '</b><span class="ed-gl">Participantes inscritos</span><ul>' + d.members.map(m => '<li><span>' + esc(m.name) + '</span><small>' + esc(m.role) + '</small></li>').join('') + '</ul><span class="ed-gl">Complete sus datos y confirme para ingresar.</span>';
+    } catch (e) { res.className = 'ed-gres bad'; res.textContent = 'No pudimos consultar el grupo. Inténtelo de nuevo.'; }
+  }
+  input.addEventListener('input', () => {
+    let v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const l = v.slice(0, 2).replace(/[^A-Z]/g, ''); const n = v.slice(l.length).replace(/[^0-9]/g, '');
+    input.value = (l + (l.length === 2 ? n : '')).slice(0, 5); look();
+  });
+  document.querySelectorAll('input[name=group_action]').forEach(r => r.addEventListener('change', rdSetAction));
+  if (input.value.length === 5) look();
+})();
 document.querySelectorAll('input[name="mode"]').forEach(input => input.addEventListener('change', event => rdSetMode(event.target.value === 'grupal' && event.target.checked)));
 document.getElementById('rdAddMember')?.addEventListener('click', rdAddMemberRow);
 rdSetMode(false);
@@ -986,19 +1049,20 @@ document.querySelectorAll('[data-pos-for] .pos-btn').forEach(button => button.ad
   const box = document.createElement('div'); box.className = 'rd-form-error'; box.style.display = 'none'; box.setAttribute('role', 'alert'); form.prepend(box);
   const fail = (msg, field) => { box.textContent = msg; box.style.display = 'block'; field?.focus(); box.scrollIntoView({ block: 'nearest' }); return false; };
   form.addEventListener('submit', event => {
-    if (form.elements.access_code && !form.elements.access_code.value.trim()) { event.preventDefault(); return fail('Escriba el código de acceso.', form.elements.access_code); }
+    if (form.elements.access_code && !form.elements.access_code.disabled && !form.elements.access_code.value.trim()) { event.preventDefault(); return fail('Escriba el código de acceso.', form.elements.access_code); }
     const name = form.elements.full_name.value.trim().replace(/\s+/g, ' ');
     const email = form.elements.email.value.trim();
     if (name.split(' ').length < 2 || name.length < 5) { event.preventDefault(); return fail('Escriba su nombre y apellido.', form.elements.full_name); }
     if (!/^\S+@\S+\.\S+$/.test(email)) { event.preventDefault(); return fail('Escriba un correo electrónico válido.', form.elements.email); }
     if (rdIsProgram && !form.elements.position.value) { event.preventDefault(); return fail('Seleccione su cargo.'); }
     if (rdIsProgram && form.elements.position.value === 'Otro' && !form.elements.position_other.value.trim()) { event.preventDefault(); return fail('Indique cuál es su cargo.', form.elements.position_other); }
+    if (form.elements.group_code && !form.elements.group_code.disabled && !rdJoinOk) { event.preventDefault(); return fail('Escriba el código del grupo (por ejemplo LA123) para ver el equipo.', form.elements.group_code); }
     box.style.display = 'none';
     const btn = form.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.textContent = 'Entrando…'; }
   });
   @if($errors->any())
     rdOpenWelcome();
-    @if(old('mode') === 'grupal') const g = form.querySelector('input[name=mode][value=grupal]'); if (g) { g.checked = true; rdMemberRows.innerHTML = ''; rdMemberIndex = 0; @json(old('members', [])).forEach(m => rdAddMemberRow(m)); rdSetMode(true); } @endif
+    @if(old('mode') === 'grupal') const g = form.querySelector('input[name=mode][value=grupal]'); if (g) { g.checked = true; rdMemberRows.innerHTML = ''; rdMemberIndex = 0; @json(old('members', [])).forEach(m => rdAddMemberRow(m)); rdSetMode(true); @if(old('group_action') === 'unirse') const u = form.querySelector('input[name=group_action][value=unirse]'); if (u) { u.checked = true; rdSetAction(); } @endif } @endif
     @if(old('position')) form.querySelector('.pos-btn[data-position="{{ old('position') }}"]')?.click(); @endif
   @endif
 })();

@@ -109,6 +109,7 @@ Route::get('/verificar/{code}', [CertificateVerificationController::class, 'show
 Route::get('/cursos', [CatalogController::class, 'index'])->name('courses.catalog');
 Route::get('/cursos/{course:slug}', [LearningCourseController::class, 'show'])->name('courses.show');
 Route::post('/cursos/{course:slug}/inicio-rapido', [GuestEnrollController::class, 'start'])->middleware('throttle:30,1')->name('courses.guest-start');
+Route::post('/cursos/{course:slug}/grupo', [GuestEnrollController::class, 'group'])->middleware('throttle:30,1')->name('courses.group-lookup');
 
 // Programa de actividades (jueces y fiscales): acceso directo a la evaluación y encuesta anónima por edición.
 Route::get('/examen-rapido-{edition}', [\App\Http\Controllers\ProgramController::class, 'quickExam'])->where('edition', 'arequipa|huanuco')->name('examen-rapido.show');
