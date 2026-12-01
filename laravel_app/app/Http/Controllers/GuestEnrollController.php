@@ -59,7 +59,8 @@ class GuestEnrollController extends Controller
 
         $user = $this->resolveUser($request, $fullName, $email);
 
-        if ($positionLabel && $user->title !== $positionLabel) {
+        // El cargo solo se guarda en invitados: una cuenta real conserva su propio cargo (p. ej. el del capacitador).
+        if ($positionLabel && $user->is_guest && $user->title !== $positionLabel) {
             $user->update(['title' => $positionLabel]);
         }
 

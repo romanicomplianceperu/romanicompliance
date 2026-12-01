@@ -341,10 +341,10 @@
         @elseif($course->instructor_name)
           <div class="rd-meta-item"><div class="k">Instructor</div><div class="v">{{ $course->instructor_name }}</div></div>
         @endif
-        @if($course->duration_minutes)
+        @if($course->duration_minutes && ! $course->usesModernTheme())
           <div class="rd-meta-item"><div class="k">Duración</div><div class="v">{{ $course->lectiveHours() }} {{ $course->lectiveHours() === 1 ? 'hora' : 'horas' }}</div></div>
         @endif
-        <div class="rd-meta-item"><div class="k">Actividades</div><div class="v">{{ $course->activityModules()->count() }}</div></div>
+        @unless($course->usesModernTheme())<div class="rd-meta-item"><div class="k">Actividades</div><div class="v">{{ $course->activityModules()->count() }}</div></div>@endunless
       </div>
       <div class="rd-cta-row">
         @if($enrollment)
@@ -412,6 +412,7 @@
   </div>
 </section>
 
+@unless($course->usesModernTheme())
 <section class="stats-section">
   <div class="wrap">
     <div class="stats-row">
@@ -425,6 +426,7 @@
     </div>
   </div>
 </section>
+@endunless
 
 @if($gafiMapPreview)
 <section class="rd-section rd-section-alt">
@@ -537,7 +539,7 @@
     @media (max-width: 800px) { .rd-sess { grid-template-columns: 1fr; } }
   </style>
   <div class="wrap">
-    @if(! empty($rdProgram['sessions']))
+    @if(! empty($rdProgram['sessions']) && ! $course->usesModernTheme())
       <div class="rd-eyebrow">Programa de la edición</div>
       <h2>Edición {{ $rdProgram['label'] }}: tres sesiones</h2>
       <div class="rd-sess">
@@ -607,7 +609,7 @@
 </section>
 @endif
 
-@if($totalLessons > 0)
+@if($totalLessons > 0 && ! $course->usesModernTheme())
 <section class="rd-section rd-section-alt">
   <div class="wrap">
     <div class="rd-eyebrow">{{ $course->usesModernTheme() ? 'Contenido' : 'Detalle completo' }}</div>
@@ -648,6 +650,7 @@
 </section>
 @endif
 
+@unless($course->usesModernTheme())
 <section class="rd-section">
   <div class="wrap" style="max-width:900px;">
     <div class="rd-cta-band rd-fade-up">
@@ -667,6 +670,7 @@
     </div>
   </div>
 </section>
+@endunless
 
 <div class="modal-overlay" id="modalBloqueo">
   <div class="modal-backdrop" onclick="cerrarModalesCurso()"></div>
