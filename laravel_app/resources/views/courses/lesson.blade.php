@@ -118,13 +118,13 @@
 @media (max-width: 640px) { .floating-quiz-cta { left: 14px; bottom: 14px; padding: 11px 16px 11px 14px; } .floating-quiz-cta .fqc-text small { display: none; } }
 
 @media (max-width: 960px) {
-  .lesson-layout { grid-template-columns: 1fr; padding: 1.5rem 0; gap: 1.2rem; }
+  .lesson-layout { grid-template-columns: 1fr; padding: 1.5rem 16px; gap: 1.2rem; }
   .lesson-main { order: 1; }
   .lesson-pdf { height: 55vh; }
   .lesson-nav { flex-wrap: wrap; }
 
-  .lesson-sidebar { position: fixed; top: 0; right: 0; bottom: 0; width: 90%; max-width: 380px; max-height: 100vh; z-index: 150; transform: translateX(100%); transition: transform 0.3s ease; box-shadow: -8px 0 30px rgba(0,0,0,0.2); border-radius: 0; border-left: none; display: flex; flex-direction: column; overflow-y: auto; }
-  .lesson-sidebar.open { transform: translateX(0); }
+  .lesson-sidebar { position: fixed; top: 0; right: 0; bottom: 0; width: 90%; max-width: 380px; max-height: 100vh; z-index: 150; transform: translateX(100%); transition: transform 0.3s ease, box-shadow 0.3s ease; box-shadow: none; border-radius: 0; border-left: none; display: flex; flex-direction: column; overflow-y: auto; }
+  .lesson-sidebar.open { transform: translateX(0); box-shadow: -8px 0 30px rgba(0,0,0,0.2); }
 
   .lesson-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11,24,41,0.5); z-index: 140; }
   .lesson-drawer-backdrop.open { display: block; }

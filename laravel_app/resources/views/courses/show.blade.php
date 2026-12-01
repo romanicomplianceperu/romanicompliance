@@ -324,6 +324,29 @@
   </div>
 @endif
 
+@if($course->usesModernTheme())
+@php $edProg = \App\Support\ActivityPrograms::forCourse($course); @endphp
+<section class="ed-hero">
+  <div class="wrap">
+    <p class="ed-kicker">Edición {{ $edProg['label'] }} · diciembre de 2026</p>
+    <h1>{{ $edProg['title'] }}</h1>
+    <p class="ed-by">Con el abogado {{ $course->instructor_name ?: 'Denis Romani Seminario' }}</p>
+    <ul class="ed-sessions">
+      @foreach($edProg['sessions'] as $sess)
+        <li><b>{{ $sess['short'] }}</b><span>{{ $sess['title'] }}</span><em>{{ $sess['mode'] }}</em></li>
+      @endforeach
+    </ul>
+    <div class="ed-cta">
+      @if($enrollment)
+        <a href="{{ route('courses.activities', $course) }}" class="rd-btn-primary">Entrar a las actividades</a>
+      @else
+        <button type="button" class="rd-btn-primary" onclick="rdOpenWelcome()">Inscribirme</button>
+        <a href="{{ route('examen-rapido.show', $edProg['edition']) }}" class="ed-link">Ir directo a la evaluación</a>
+      @endif
+    </div>
+  </div>
+</section>
+@else
 <section class="rd-hero">
   <div class="wrap rd-hero-grid">
     <div class="rd-fade-up">
@@ -411,6 +434,7 @@
     </div>
   </div>
 </section>
+@endif
 
 @unless($course->usesModernTheme())
 <section class="stats-section">
@@ -495,7 +519,7 @@
           @php $activityLesson = $module->lessons->first(); @endphp
           <a class="rd-module-card rd-fade-up rd-delay-{{ min($loop->iteration, 4) }}" href="{{ $enrollment && $activityLesson ? route('lessons.show', $activityLesson) : '#rdWelcomeModal' }}" @if(!$enrollment) onclick="rdOpenWelcome(); return false;" @endif>
             <div class="rd-module-num">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>
-            <div><h3>{{ preg_replace('/^Módulo\s*\d+:\s*/u', '', $module->title) }}</h3><p>@if($course->usesModernTheme()){{ $module->lessons->count() }} pasos: lectura y ejercicios en pantalla.@else Actividad interactiva con preguntas, ordenamiento de ideas y recursos de apoyo.@endif</p></div>
+            <div><h3>{{ preg_replace('/^Módulo\s*\d+:\s*/u', '', $module->title) }}</h3>@unless($course->usesModernTheme())<p>Actividad interactiva con preguntas, ordenamiento de ideas y recursos de apoyo.</p>@endunless</div>
           </a>
         @endforeach
       </div>

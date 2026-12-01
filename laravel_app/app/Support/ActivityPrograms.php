@@ -36,9 +36,9 @@ class ActivityPrograms
                 'course' => 'cuestiones-problematicas-lavado-activos-arequipa',
                 'title' => 'Cuestiones problemáticas del delito de lavado de activos',
                 'sessions' => [
-                    ['n' => 1, 'date' => '1 de diciembre de 2026', 'mode' => 'Virtual', 'title' => 'Marco sustantivo, sistema de prevención y activos virtuales'],
-                    ['n' => 2, 'date' => '3 de diciembre de 2026', 'mode' => 'Presencial', 'title' => 'Prueba, inteligencia financiera y congelamiento de fondos'],
-                    ['n' => 3, 'date' => '4 de diciembre de 2026', 'mode' => 'Presencial', 'title' => 'Recuperación de activos y taller integrador'],
+                    ['n' => 1, 'short' => '1 dic', 'date' => '1 de diciembre de 2026', 'mode' => 'Virtual', 'title' => 'Marco sustantivo, sistema de prevención y activos virtuales'],
+                    ['n' => 2, 'short' => '3 dic', 'date' => '3 de diciembre de 2026', 'mode' => 'Presencial', 'title' => 'Prueba, inteligencia financiera y congelamiento de fondos'],
+                    ['n' => 3, 'short' => '4 dic', 'date' => '4 de diciembre de 2026', 'mode' => 'Presencial', 'title' => 'Recuperación de activos y taller integrador'],
                 ],
             ],
             'huanuco' => [

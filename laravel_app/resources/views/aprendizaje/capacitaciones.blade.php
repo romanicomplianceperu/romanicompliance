@@ -8,7 +8,7 @@
 .ap-back:hover { color: var(--blue); }
 .ap-back svg { width: 18px; height: 18px; }
 .ap-hero .lead { margin-top: 14px; }
-.ap-course { display: grid; grid-template-columns: 0.9fr 1.1fr; border: 1px solid var(--line); border-radius: 28px; overflow: hidden; background: #fff; transition: transform .35s var(--ease), border-color .3s, box-shadow .3s; }
+.ap-course { display: flex; flex-direction: column; gap: 12px; padding: clamp(22px, 3.5vw, 38px); max-width: 760px; border: 1px solid var(--line); border-radius: 24px; background: #fff; transition: transform .35s var(--ease), border-color .3s, box-shadow .3s; }
 .ap-course:hover { transform: translateY(-4px); border-color: var(--blue); box-shadow: 0 24px 50px -32px rgba(10,23,48,.5); }
 .ap-course .cv { background: var(--ink); min-height: 260px; }
 .ap-course .cv img { width: 100%; height: 100%; object-fit: cover; }
@@ -35,27 +35,17 @@
 </section>
 
 @php
-  $programs = \App\Models\Course::whereIn('slug', \App\Models\Course::ACTIVITY_PROGRAM_SLUGS)->where('is_published', true)->orderBy('id')->get();
+  $programs = \App\Models\Course::where('slug', 'cuestiones-problematicas-lavado-activos-arequipa')->where('is_published', true)->get();
 @endphp
 
 <section class="sec" style="padding-top:0">
   <div class="wrap">
     @if($programs->isNotEmpty())
     @foreach($programs as $featured)
-      <a href="{{ route('courses.show', $featured) }}" class="ap-course rv" style="margin-bottom:18px">
-        <div class="cv">@if($featured->cover_image)<img src="{{ asset('storage/'.$featured->cover_image) }}" alt="{{ $featured->title }}">@endif</div>
-        <div class="bd">
-          <span class="badge-x">Programa INL · Embajada de EE. UU. en el Perú</span>
-          <h2>{{ $featured->title }}</h2>
-          <p>{{ \Illuminate\Support\Str::limit($featured->description, 220) }}</p>
-          <div class="ap-stats">
-            <div><b>{{ $featured->modules->count() }}</b><span>Módulos</span></div>
-            <div><b>{{ $featured->lessons()->count() }}</b><span>Lecciones</span></div>
-            <div><b>{{ $featured->lectiveHours() }}</b><span>Horas</span></div>
-            <div><b>{{ $featured->exam?->questions()->count() ?? 0 }}</b><span>Preguntas</span></div>
-          </div>
-          <span class="lnk">Ver curso @include('site.partials.icon', ['name' => 'arrow'])</span>
-        </div>
+      <a href="{{ route('courses.show', $featured) }}" class="ap-course rv">
+        <h2>{{ $featured->title }}</h2>
+        <p>{{ $featured->description }}</p>
+        <span class="lnk">Entrar al curso @include('site.partials.icon', ['name' => 'arrow'])</span>
       </a>
     @endforeach
     @else

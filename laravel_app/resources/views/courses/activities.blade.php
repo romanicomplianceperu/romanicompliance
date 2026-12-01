@@ -49,7 +49,7 @@
           <div class="activity-card-top"><span class="activity-index">ACTIVIDAD {{ str_pad((string)$loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><span class="activity-status">Disponible</span></div>
           <span class="activity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span>
           <h2>{{ preg_replace('/^Módulo\s*\d+:\s*/u', '', $module->title) }}</h2>
-          <p>@if($course->usesModernTheme()){{ $module->lessons->count() }} pasos: lectura y ejercicios en pantalla.@else Accede al recurso inicial, revisa la información y resuelve las actividades interactivas.@endif</p>
+          @unless($course->usesModernTheme())<p>Accede al recurso inicial, revisa la información y resuelve las actividades interactivas.</p>@endunless
           <span class="activity-link">Abrir actividad <span>→</span></span>
         </a>
       @endif

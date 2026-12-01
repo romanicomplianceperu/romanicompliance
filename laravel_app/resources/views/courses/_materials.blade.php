@@ -7,8 +7,8 @@
     .mat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
     .mat-item { display: flex; gap: 14px; align-items: center; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s, box-shadow .2s; }
     .mat-item:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(11,24,41,.08); }
-    .mat-ico { width: 40px; height: 48px; flex-shrink: 0; display: block; }
-    .mat-ico svg { width: 40px; height: 48px; display: block; }
+    .mat-ico { width: 46px; height: 46px; flex-shrink: 0; display: block; }
+    .mat-ico svg { width: 46px; height: 46px; display: block; }
     .mat-item b { display: block; font-size: .92rem; line-height: 1.3; }
     .mat-item small { color: var(--slate-light, #8a919d); font-size: .74rem; }
     @media (max-width: 700px) { .mat-grid { grid-template-columns: 1fr; } }
@@ -31,7 +31,15 @@
               };
             @endphp
             <a class="mat-item" href="{{ route('lessons.resource', $lesson) }}" target="_blank" rel="noopener">
-              <span class="mat-ico" aria-hidden="true"><svg viewBox="0 0 40 48"><path d="M4 2h22l10 10v32a2 2 0 01-2 2H4a2 2 0 01-2-2V4a2 2 0 012-2z" fill="#fff" stroke="#D5DCE8" stroke-width="1.5"/><path d="M26 2v8a2 2 0 002 2h8" fill="#EEF2F9" stroke="#D5DCE8" stroke-width="1.5"/><rect x="2" y="26" width="30" height="14" rx="2.5" fill="{{ $fiColor }}"/><text x="17" y="36.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="800" fill="#fff" letter-spacing=".3">{{ $fiLabel }}</text><path d="M8 15h14M8 20h10" stroke="#C3CCDA" stroke-width="2" stroke-linecap="round"/></svg></span>
+              <span class="mat-ico" aria-hidden="true">
+                @if($ext === 'pdf')
+                  <svg viewBox="0 0 512 512"><path d="M120 12h190l138 138v290a60 60 0 0 1-60 60H120a60 60 0 0 1-60-60V72a60 60 0 0 1 60-60z" fill="#E3E7EB"/><path d="M310 12l138 138H370a60 60 0 0 1-60-60z" fill="#AEB6C0"/><rect x="20" y="222" width="360" height="150" rx="16" fill="#00000014" transform="translate(0 14)"/><rect x="20" y="222" width="360" height="150" rx="16" fill="#F4574A"/><text x="200" y="330" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="112" font-weight="700" fill="#fff">PDF</text></svg>
+                @elseif(in_array($ext, ['ppt', 'pptx'], true))
+                  <svg viewBox="0 0 512 512"><path d="M128 0h172l148 148v300a64 64 0 0 1-64 64H128a64 64 0 0 1-64-64V64A64 64 0 0 1 128 0z" fill="#E03500"/><path d="M300 0l148 148H364a64 64 0 0 1-64-64z" fill="#EC7352"/><text x="256" y="360" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="150" font-weight="800" fill="#fff">PPT</text></svg>
+                @else
+                  <svg viewBox="0 0 512 512"><path d="M128 0h172l148 148v300a64 64 0 0 1-64 64H128a64 64 0 0 1-64-64V64A64 64 0 0 1 128 0z" fill="{{ $fiColor }}"/><path d="M300 0l148 148H364a64 64 0 0 1-64-64z" fill="#fff" fill-opacity=".35"/><text x="256" y="350" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="130" font-weight="800" fill="#fff">{{ $fiLabel }}</text></svg>
+                @endif
+              </span>
               <span><b>{{ $lesson->title }}</b><small>{{ $lesson->typeLabel() }}</small></span>
             </a>
           @endif
