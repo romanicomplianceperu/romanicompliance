@@ -327,7 +327,9 @@
 <section class="rd-hero">
   <div class="wrap rd-hero-grid">
     <div class="rd-fade-up">
+      @unless($course->usesModernTheme())
       <div class="rd-badge-company"><span class="dot"></span>{{ $course->category->name ?? 'Capacitación online' }} &middot; {{ $isOptionalCert ? 'Certificación opcional' : 'Certificación gratuita' }}</div>
+      @endunless
       <h1>{{ $course->title }}</h1>
       @if($isOptionalCert)
         <p class="rd-cert-clarify">Este curso es <strong>gratuito</strong>. Solo la certificación oficial tiene un costo de <strong>S/ {{ number_format($course->certificate_price ?? 0, 2) }}</strong>, y es completamente opcional.</p>
