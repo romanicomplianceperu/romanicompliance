@@ -327,23 +327,49 @@
 @if($course->usesModernTheme())
 @php $edProg = \App\Support\ActivityPrograms::forCourse($course); @endphp
 <section class="ed-hero">
-  <div class="wrap">
-    <p class="ed-kicker">Edición {{ $edProg['label'] }} · diciembre de 2026</p>
-    <h1>{{ $edProg['title'] }}</h1>
-    <p class="ed-by">Con el abogado {{ $course->instructor_name ?: 'Denis Romani Seminario' }}</p>
-    <ul class="ed-sessions">
-      @foreach($edProg['sessions'] as $sess)
-        <li><b>{{ $sess['short'] }}</b><span>{{ $sess['title'] }}</span><em>{{ $sess['mode'] }}</em></li>
-      @endforeach
-    </ul>
-    <div class="ed-cta">
+  <div class="wrap ed-grid">
+    <div class="ed-head">
+      <span class="ed-badge"><i></i>Edición {{ $edProg['label'] }} · Taller</span>
+      <h1>{{ $edProg['title'] }}</h1>
+      <p class="ed-lead">{{ $course->description }}</p>
+    </div>
+
+    <div class="ed-card" id="edCard">
       @if($enrollment)
-        <a href="{{ route('courses.activities', $course) }}" class="rd-btn-primary">Entrar a las actividades</a>
+        <h2>Ya está inscrito</h2>
+        <p class="ed-hint">{{ auth()->user()->name }}</p>
+        <a href="{{ route('courses.activities', $course) }}" class="ed-go">Entrar a las actividades</a>
+        <a href="{{ route('examen-rapido.show', $edProg['edition']) }}" class="ed-alt">Evaluación final</a>
+        <a href="{{ route('encuesta.show', $edProg['edition']) }}" class="ed-alt">Encuesta anónima</a>
       @else
-        <button type="button" class="rd-btn-primary" onclick="rdOpenWelcome()">Inscribirme</button>
+        <h2>Inscríbase</h2>
+        @if($errors->any())<div class="rd-form-error" role="alert">{{ $errors->first() }}</div>@endif
+        <form action="{{ route('courses.guest-start', $course) }}" method="POST" id="rdRegForm" novalidate>
+          @csrf
+          <input type="hidden" name="mode" value="individual">
+          @if($course->requiresAccessCode())
+            <div class="ed-f"><label for="edCode">Código de acceso</label><input type="text" id="edCode" name="access_code" required autocomplete="off" autocapitalize="characters" spellcheck="false" value="{{ old('access_code') }}"></div>
+          @endif
+          <div class="ed-f"><label id="rdRepresentativeLabel" for="edName">Nombres y apellidos</label><input type="text" id="edName" name="full_name" required autocomplete="name" spellcheck="false" value="{{ old('full_name') }}"></div>
+          <div class="ed-f"><label for="edMail">Correo electrónico</label><input type="email" id="edMail" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}"></div>
+          <div class="ed-f"><label>Cargo</label>@include('programs._positions', ['inputId' => 'rdPositionSelect'])</div>
+          <div class="ed-f" id="rdPositionOtherGroup" style="display:none"><label for="edOther">Especifique su cargo</label><input type="text" id="edOther" name="position_other" autocomplete="off" value="{{ old('position_other') }}"></div>
+          <div class="ed-f"><label class="ed-check"><input type="checkbox" id="edGroup" name="mode" value="grupal"> Nos inscribimos como grupo</label></div>
+          <div class="rd-group-members" id="rdGroupMembers" hidden>
+            <div id="rdMemberRows"></div>
+            <button type="button" class="ed-alt" id="rdAddMember" style="margin-top:8px">Agregar integrante</button>
+          </div>
+          <button type="submit" class="ed-go">Inscribirme</button>
+        </form>
         <a href="{{ route('examen-rapido.show', $edProg['edition']) }}" class="ed-link">Ir directo a la evaluación</a>
       @endif
     </div>
+
+    <ol class="ed-steps">
+      @foreach($edProg['sessions'] as $sess)
+        <li><b>{{ $sess['n'] }}</b><span><strong>{{ $sess['short'] }} · {{ $sess['mode'] }}</strong>{{ $sess['title'] }}</span></li>
+      @endforeach
+    </ol>
   </div>
 </section>
 @else
@@ -724,7 +750,7 @@
 @endif
 
 {{-- ---- Guest quick-start modal: name + email only, no account required ---- --}}
-@if(!$enrollment)
+@if(!$enrollment && ! $course->usesModernTheme())
 <div class="modal-overlay" id="rdWelcomeModal">
   <div class="modal-backdrop" onclick="rdCloseWelcome()"></div>
   <div class="modal-box rd-welcome-modal" style="max-width:480px;">
@@ -899,7 +925,7 @@
 
 @section('scripts')
 <script>
-function rdOpenWelcome() { document.getElementById('rdWelcomeModal')?.classList.add('active'); document.getElementById('rdStep1')?.classList.remove('active'); document.getElementById('rdStep2')?.classList.add('active'); }
+function rdOpenWelcome() { const card = document.getElementById('edCard'); if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.querySelector('input[type=text]')?.focus({ preventScroll: true }); return; } document.getElementById('rdWelcomeModal')?.classList.add('active'); document.getElementById('rdStep1')?.classList.remove('active'); document.getElementById('rdStep2')?.classList.add('active'); }
 function rdCloseWelcome() { document.getElementById('rdWelcomeModal')?.classList.remove('active'); }
 function rdGoStep2() {
   document.getElementById('rdStep1').classList.remove('active');
@@ -920,7 +946,7 @@ function rdAddMemberRow() {
 }
 function rdSetMode(group) {
   if (!rdGroupMembers) return;
-  document.getElementById('rdRepresentativeLabel').textContent = group ? 'Nombre del representante del grupo' : 'Nombre del participante';
+  document.getElementById('rdRepresentativeLabel').textContent = group ? (rdIsProgram ? 'Nombres y apellidos del representante' : 'Nombre del representante del grupo') : (rdIsProgram ? 'Nombres y apellidos' : 'Nombre del participante');
   rdGroupMembers.hidden = !group;
   if (group && !rdMemberRows.children.length) { rdAddMemberRow(); rdAddMemberRow(); }
   // Los campos del grupo se desactivan al ocultarse: así nunca bloquean ni se envían con el modo individual.

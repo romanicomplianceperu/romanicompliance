@@ -10,11 +10,16 @@ use Illuminate\Http\Request;
 
 class LessonController extends Controller
 {
-    public function resource(Lesson $lesson)
+    public function resource(Request $request, Lesson $lesson)
     {
         abort_unless($lesson->file_path && $lesson->module->course->is_published, 404);
         $path = storage_path('app/public/'.$lesson->file_path);
         abort_unless(is_file($path), 404);
+        if ($request->boolean('descargar')) {
+            $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+            return response()->download($path, \Illuminate\Support\Str::of($lesson->title)->replace('·', '-')->ascii()->replaceMatches('/[\\\\\/:*?"<>|]+/', '')->squish()->toString().'.'.$ext);
+        }
         return response()->file($path);
     }
 

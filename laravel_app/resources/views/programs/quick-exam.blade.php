@@ -5,14 +5,14 @@
 @section('robots', 'noindex, nofollow')
 
 @section('styles')
-.qx-hero { position: relative; background: var(--ink); color: #fff; padding: clamp(40px, 6vw, 84px) 0; overflow: hidden; min-height: 70vh; }
+.qx-hero { position: relative; background: var(--ink); color: #fff; padding: clamp(32px, 5vw, 64px) 0; overflow: hidden; }
 .qx-hero::before { content: ''; position: absolute; width: 700px; height: 700px; right: -220px; top: -280px; border-radius: 50%; background: radial-gradient(circle, rgba(127,163,255,.3), transparent 62%); pointer-events: none; }
 .qx-hero::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(127,163,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(127,163,255,.06) 1px, transparent 1px); background-size: 52px 52px; mask-image: radial-gradient(ellipse at 80% 30%, #000 0%, transparent 70%); pointer-events: none; }
-.qx-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.qx-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(28px, 5vw, 72px); align-items: start; }
 @media (max-width: 960px) { .qx-grid { grid-template-columns: 1fr; } }
 .qx-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(127,163,255,.14); border: 1px solid rgba(127,163,255,.3); color: var(--blue-l); font-weight: 700; font-size: .9rem; }
 .qx-badge i { width: 7px; height: 7px; border-radius: 50%; background: #3DDC97; box-shadow: 0 0 0 4px rgba(61,220,151,.2); }
-.qx-hero h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.04em; margin: 20px 0 0; }
+.qx-hero h1 { font-size: clamp(1.9rem, 3.8vw, 3rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.04em; margin: 20px 0 0; }
 .qx-hero .lead { color: rgba(255,255,255,.74); margin-top: 18px; }
 .qx-meta { display: flex; gap: 12px 26px; flex-wrap: wrap; margin-top: 28px; }
 .qx-meta b { display: block; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
@@ -20,18 +20,18 @@
 .qx-steps { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 12px; }
 .qx-steps li { display: flex; gap: 14px; align-items: center; color: rgba(255,255,255,.82); }
 .qx-steps b { width: 30px; height: 30px; border-radius: 50%; background: rgba(127,163,255,.18); color: #BFD0FF; display: grid; place-items: center; font-size: .85rem; flex-shrink: 0; }
-.qx-card { background: #fff; color: var(--ink); border-radius: 28px; padding: clamp(24px, 3.4vw, 38px); box-shadow: 0 40px 90px -40px rgba(0,0,0,.7); }
-.qx-card h2 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+.qx-card { background: #fff; color: var(--ink); border-radius: 26px; padding: clamp(20px, 3vw, 30px); box-shadow: 0 40px 90px -40px rgba(0,0,0,.7); }
+.qx-card h2 { font-size: 1.35rem; margin-bottom: 14px; font-weight: 800; letter-spacing: -0.02em; }
 .qx-card .hint { color: var(--muted); font-size: .94rem; margin: 6px 0 22px; }
-.qx-f { margin-bottom: 16px; }
-.qx-f label.l { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 7px; }
-.qx-f input[type=text], .qx-f input[type=email] { width: 100%; padding: 14px 15px; border-radius: 14px; border: 1.5px solid var(--line); font: inherit; font-size: 1rem; background: #fff; color: var(--ink); transition: border-color .2s; }
+.qx-f { margin-bottom: 13px; }
+.qx-f label.l { display: block; font-weight: 700; font-size: .85rem; margin-bottom: 6px; }
+.qx-f input[type=text], .qx-f input[type=email] { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid var(--line); font: inherit; font-size: 1rem; background: #fff; color: var(--ink); transition: border-color .2s; }
 .qx-f input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(31,79,216,.1); }
-.pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-@media (max-width: 440px) { .pos-grid { grid-template-columns: repeat(2, 1fr); } }
-.pos-btn { min-height: 88px; padding: 12px 6px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 700; font-size: .84rem; line-height: 1.2; text-align: center; transition: border-color .15s, background .15s, transform .2s var(--ease); }
-.pos-btn .pi { width: 38px; height: 38px; border-radius: 12px; background: var(--blue-50); color: var(--blue); display: grid; place-items: center; transition: background .15s, color .15s; }
-.pos-btn .pi svg { width: 21px; height: 21px; }
+.pos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.pos-btn[data-position^=Asistente] { grid-column: span 2; }
+.pos-btn { min-height: 46px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 13px; background: #fff; color: var(--ink); cursor: pointer; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px; font: inherit; font-weight: 700; font-size: .8rem; line-height: 1.2; text-align: left; transition: border-color .15s, background .15s, transform .2s var(--ease); }
+.pos-btn .pi { width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; background: var(--blue-50); color: var(--blue); display: grid; place-items: center; transition: background .15s, color .15s; }
+.pos-btn .pi svg { width: 16px; height: 16px; }
 .pos-btn:hover { border-color: var(--blue); transform: translateY(-2px); }
 .pos-btn.selected { border-color: var(--blue); background: var(--blue-50); box-shadow: 0 0 0 4px rgba(31,79,216,.1); }
 .pos-btn.selected .pi { background: var(--blue); color: #fff; }
@@ -46,7 +46,7 @@
     <div>
       <span class="qx-badge rv"><i></i>Edición {{ $program['label'] }} · Evaluación final</span>
       <h1 class="rv">Evaluación final del taller</h1>
-      <p class="lead rv">{{ $program['title'] }}. Identifíquese y rinda la evaluación en pocos minutos: no necesita crear una cuenta.</p>
+      <p class="lead rv">{{ $program['title'] }}.</p>
       @if($exam)
         <div class="qx-meta rv">
           <div><b>{{ $exam->questions->count() }}</b><span>Preguntas</span></div>
@@ -56,9 +56,9 @@
         </div>
       @endif
       <ol class="qx-steps rv">
-        <li><b>1</b><span>Registre su nombre, correo y cargo.</span></li>
-        <li><b>2</b><span>Responda las preguntas y envíe.</span></li>
-        <li><b>3</b><span>Conozca su nota al instante y comparta su opinión en la encuesta.</span></li>
+        <li><b>1</b><span>Regístrese con el código de acceso.</span></li>
+        <li><b>2</b><span>Responda las preguntas.</span></li>
+        <li><b>3</b><span>Vea su nota y responda la encuesta.</span></li>
       </ol>
     </div>
 
@@ -73,7 +73,7 @@
         <div class="qx-links"><a href="{{ route('courses.activities', $course) }}">Actividades del curso</a><a href="{{ route('encuesta.show', $program['edition']) }}">Encuesta anónima</a></div>
       @else
         <h2>Ingrese a la evaluación</h2>
-        <p class="hint">Escriba su nombre, apellido y correo. Sirve con o sin cuenta.</p>
+        
         @if($errors->any())<div class="qx-err" role="alert">{{ $errors->first() }}</div>@endif
         <form action="{{ route('courses.guest-start', $course) }}" method="POST" id="qxForm" novalidate data-no-loader>
           @csrf

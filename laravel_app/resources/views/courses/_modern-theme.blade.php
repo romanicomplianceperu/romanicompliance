@@ -14,24 +14,45 @@ h1, h2, h3, h4 { font-family: 'Manrope', system-ui, sans-serif; font-weight: 800
 .nav-cta-academico { color: #1F4FD8 !important; background: #EEF3FF; border-color: #DCE6FF !important; }
 .nav-cta-academico:hover { background: #1F4FD8; color: #fff !important; }
 .nav-avatar-initials { background: #1F4FD8; }
-/* Portada de la edición */
-.ed-hero { background: #0A1730; color: #fff; padding: clamp(36px, 7vw, 84px) 0 clamp(36px, 6vw, 72px); }
-.ed-kicker { color: #9FB6F5; font-weight: 700; font-size: .95rem; margin-bottom: 14px; }
-.ed-hero h1 { color: #fff; font-size: clamp(1.9rem, 5.4vw, 3.4rem); line-height: 1.08; max-width: 18ch; letter-spacing: -0.035em; }
-.ed-by { color: rgba(255,255,255,.62); margin-top: 14px; font-size: 1rem; }
-.ed-sessions { list-style: none; margin: clamp(24px, 4vw, 40px) 0 0; padding: 0; max-width: 680px; border-top: 1px solid rgba(255,255,255,.16); }
-.ed-sessions li { display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.16); }
-.ed-sessions b { font-weight: 800; color: #fff; }
-.ed-sessions span { color: rgba(255,255,255,.85); line-height: 1.4; }
-.ed-sessions em { font-style: normal; font-size: .82rem; color: #9FB6F5; font-weight: 700; white-space: nowrap; }
-.ed-cta { display: flex; gap: 14px 22px; flex-wrap: wrap; align-items: center; margin-top: clamp(24px, 4vw, 36px); }
-.ed-link { color: #BFD0FF; font-weight: 700; border-bottom: 1px solid rgba(191,208,255,.4); padding-bottom: 2px; }
-@media (max-width: 560px) {
-  .ed-sessions li { grid-template-columns: 52px 1fr; row-gap: 2px; padding: 12px 0; }
-  .ed-sessions em { grid-column: 2; }
-  .ed-cta { flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
-  .ed-cta .rd-btn-primary { justify-content: center; width: 100%; padding: 16px; }
-}
+/* Portada de la edición: texto a la izquierda y tarjeta de inscripción a la derecha */
+.ed-hero { position: relative; background: #0A1730; color: #fff; padding: clamp(32px, 6vw, 76px) 0; overflow: hidden; }
+.ed-hero::before { content: ''; position: absolute; width: 700px; height: 700px; right: -220px; top: -280px; border-radius: 50%; background: radial-gradient(circle, rgba(127,163,255,.28), transparent 62%); pointer-events: none; }
+.ed-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); grid-template-areas: "head card" "steps card"; grid-template-rows: auto 1fr; column-gap: clamp(28px, 5vw, 72px); align-items: start; }
+.ed-head { grid-area: head; }
+.ed-card { grid-area: card; }
+.ed-steps { grid-area: steps; align-self: start; }
+@media (max-width: 960px) { .ed-grid { grid-template-columns: 1fr; grid-template-areas: "head" "card" "steps"; row-gap: 28px; } }
+.ed-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(127,163,255,.14); border: 1px solid rgba(127,163,255,.3); color: #9FB6F5; font-weight: 700; font-size: .9rem; }
+.ed-badge i { width: 7px; height: 7px; border-radius: 50%; background: #3DDC97; box-shadow: 0 0 0 4px rgba(61,220,151,.2); }
+.ed-hero h1 { color: #fff; font-size: clamp(1.9rem, 4.4vw, 3.1rem); line-height: 1.08; letter-spacing: -0.035em; margin: 20px 0 0; }
+.ed-lead { color: rgba(255,255,255,.72); margin-top: 18px; font-size: 1.05rem; line-height: 1.6; max-width: 540px; }
+.ed-steps { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 14px; max-width: 540px; }
+.ed-steps li { display: flex; gap: 14px; align-items: flex-start; color: rgba(255,255,255,.82); line-height: 1.45; }
+.ed-steps b { width: 30px; height: 30px; border-radius: 50%; background: rgba(127,163,255,.18); color: #BFD0FF; display: grid; place-items: center; font-size: .85rem; flex-shrink: 0; margin-top: 1px; }
+.ed-steps strong { display: block; color: #fff; font-size: .9rem; margin-bottom: 1px; }
+@media (max-width: 960px) { .ed-steps { margin-top: 0; } }
+.ed-card { background: #fff; color: #0A1730; border-radius: 26px; padding: clamp(22px, 3vw, 32px); box-shadow: 0 40px 90px -40px rgba(0,0,0,.7); }
+.ed-card h2 { font-size: 1.4rem; margin-bottom: 14px; }
+.ed-hint { color: #55647C; margin: -6px 0 16px; }
+.ed-f { margin-bottom: 13px; }
+.ed-f label { display: block; font-weight: 700; font-size: .84rem; margin: 0 0 6px; text-transform: none; letter-spacing: 0; color: #0A1730; }
+.ed-f input[type=text], .ed-f input[type=email] { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid #E2E7F0; font: inherit; font-size: 1rem; color: #0A1730; background: #fff; }
+.ed-f input:focus { outline: none; border-color: #1F4FD8; box-shadow: 0 0 0 4px rgba(31,79,216,.1); }
+.ed-f label.ed-check { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #55647C; cursor: pointer; }
+.ed-f label.ed-check input { width: 18px; height: 18px; accent-color: #1F4FD8; }
+.ed-card .pos-grid { gap: 8px; grid-template-columns: 1fr 1fr; }
+.ed-card .pos-btn[data-position^=Asistente] { grid-column: span 2; }
+.ed-card .pos-btn { flex-direction: row; justify-content: flex-start; min-height: 46px; padding: 7px 10px; gap: 9px; text-align: left; font-size: .8rem; }
+.ed-card .pos-btn .pi { width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; }
+.ed-card .pos-btn .pi svg { width: 16px; height: 16px; }
+.ed-card .rd-group-members { padding: 0; margin-bottom: 12px; border: 0; background: none; }
+.ed-card .rd-member-row { grid-template-columns: 1fr 1fr auto; }
+@media (max-width: 440px) { .ed-card .rd-member-row { grid-template-columns: 1fr; } }
+.ed-go { display: flex; justify-content: center; width: 100%; padding: 15px; border: 0; border-radius: 14px; background: #1F4FD8; color: #fff; font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; margin-top: 4px; box-shadow: 0 12px 26px -12px rgba(31,79,216,.7); }
+.ed-go:hover { background: #173DAE; }
+.ed-alt { display: flex; justify-content: center; width: 100%; padding: 13px; margin-top: 10px; border: 1.5px solid #E2E7F0; border-radius: 14px; background: #fff; color: #0A1730; font: inherit; font-weight: 700; cursor: pointer; }
+.ed-alt:hover { border-color: #1F4FD8; color: #1F4FD8; }
+.ed-link { display: block; text-align: center; margin-top: 16px; color: #1F4FD8; font-weight: 700; font-size: .92rem; }
 /* Portada y botones */
 .rd-hero { background: radial-gradient(110% 120% at 90% -10%, #1B3C86 0%, #0A1730 60%); }
 .rd-hero::after { background-image: linear-gradient(rgba(127,163,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(127,163,255,.07) 1px, transparent 1px); }
