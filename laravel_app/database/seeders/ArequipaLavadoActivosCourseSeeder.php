@@ -42,7 +42,7 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
             'category_id' => $category->id,
             'created_by' => $admin?->id,
             'title' => 'Cuestiones Problemáticas del Delito de Lavado de Activos · Edición Arequipa',
-            'description' => 'Taller en tres sesiones (1, 3 y 4 de diciembre de 2026) sobre el delito de lavado de activos: marco sustantivo y sistema de prevención, prueba e inteligencia financiera, y recuperación de activos. Incluye dos actividades interactivas —la Casación N.° 1726-2019 (caso Quispe Marmolejo) y el caso ficticio «Red Arequipa»—, el material de las sesiones y una evaluación final.',
+            'description' => 'Material, casos para practicar y evaluación final del taller sobre lavado de activos en Arequipa (1, 3 y 4 de diciembre).',
             'cover_image' => 'courses/covers/lavado-activos-arequipa.svg',
             'instructor_name' => 'Denis Gabriel Romani Seminario',
             'instructor_id' => $instructor?->id,
@@ -99,8 +99,8 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
         if ($course->cover_image === 'courses/covers/lavado-activos-embajada.svg') {
             $course->update(['cover_image' => 'courses/covers/lavado-activos-arequipa.svg']);
         }
-        if (str_contains((string) $course->description, '1726-2019/Ayacucho')) {
-            $course->update(['description' => str_replace('Casación N.° 1726-2019/Ayacucho', 'Casación N.° 1726-2019 (caso Quispe Marmolejo)', $course->description)]);
+        if (str_starts_with((string) $course->description, 'Taller en tres sesiones (1, 3 y 4 de diciembre')) {
+            $course->update(['description' => 'Material, casos para practicar y evaluación final del taller sobre lavado de activos en Arequipa (1, 3 y 4 de diciembre).']);
         }
         $course->modules()->where('title', 'Actividad 1: Ficha Casación N.° 1726-2019/Ayacucho')
             ->update(['title' => 'Actividad 1: Ficha de la Casación N.° 1726-2019 (caso Quispe Marmolejo)']);
