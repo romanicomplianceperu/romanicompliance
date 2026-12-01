@@ -1,4 +1,4 @@
-{{-- Selector de cargo: Juez, Fiscal, Asistente en función fiscal, Defensa y Otro. Requiere $inputId; con $dropdown es una lista desplegable. --}}
+{{-- Selector de cargo: Juez, Fiscal, Asistente en función fiscal, Defensor público y Otro. Requiere $inputId; con $dropdown es una lista desplegable. --}}
 @php $dropdown = $dropdown ?? false; @endphp
 <input type="hidden" name="position" id="{{ $inputId }}">
 @if($dropdown)

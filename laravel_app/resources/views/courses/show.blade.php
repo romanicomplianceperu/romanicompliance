@@ -296,6 +296,7 @@
 .rd-group-members { margin-top: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.72); }
 .rd-member-row { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: .5rem; margin: .55rem 0; }
 .rd-member-row input, .rd-member-row select { min-width: 0; padding: .65rem .7rem; border: 1px solid var(--line); border-radius: 8px; background:#fff; }
+.rd-member-other { grid-column: 1 / -1; }
 .rd-member-row button { width: 36px; border: 1px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; }
 .rd-position-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: .6rem; }
 .rd-position-choice { min-height: 76px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); cursor: pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-weight:600; }
@@ -946,19 +947,27 @@ const rdMemberRows = document.getElementById('rdMemberRows');
 const rdIsProgram = @json($course->isActivityProgram());
 const rdPositions = @json(\App\Support\ActivityPrograms::POSITIONS);
 let rdMemberIndex = 0;
-function rdAddMemberRow() {
+function rdAddMemberRow(pre) {
+  pre = pre || {};
+  const i = rdMemberIndex++;
   const row = document.createElement('div');
   row.className = 'rd-member-row';
   const roles = rdIsProgram ? rdPositions : ['Juez', 'Fiscal', 'Otro'];
-  row.innerHTML = `<input name="members[${rdMemberIndex}][name]" placeholder="Nombres y apellidos" autocomplete="off"><select name="members[${rdMemberIndex}][role]"><option value="">Cargo...</option>${roles.map(r => `<option value="${r}">${r}</option>`).join('')}</select><button type="button" aria-label="Quitar integrante">×</button>`;
+  const esc = v => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  row.innerHTML = `<input name="members[${i}][name]" placeholder="Nombres y apellidos" autocomplete="off" value="${esc(pre.name)}"><select name="members[${i}][role]"><option value="">Cargo...</option>${roles.map(r => `<option value="${r}"${pre.role === r ? ' selected' : ''}>${r}</option>`).join('')}</select><button type="button" aria-label="Quitar integrante">×</button><input class="rd-member-other" name="members[${i}][role_other]" placeholder="Escriba el cargo" autocomplete="off" value="${esc(pre.role_other)}" hidden>`;
+  const sel = row.querySelector('select'), other = row.querySelector('.rd-member-other');
+  const sync = () => { const o = sel.value === 'Otro'; other.hidden = !o; if (!o) other.value = ''; };
+  sel.addEventListener('change', () => { sync(); if (sel.value === 'Otro') other.focus(); });
+  sync();
   row.querySelector('button').onclick = () => row.remove();
-  rdMemberRows.appendChild(row); rdMemberIndex++;
+  rdMemberRows.appendChild(row);
 }
 function rdSetMode(group) {
   if (!rdGroupMembers) return;
   document.getElementById('rdRepresentativeLabel').textContent = group ? (rdIsProgram ? 'Nombres y apellidos del representante' : 'Nombre del representante del grupo') : (rdIsProgram ? 'Nombres y apellidos' : 'Nombre del participante');
   rdGroupMembers.hidden = !group;
   if (group && !rdMemberRows.children.length) { rdAddMemberRow(); rdAddMemberRow(); }
+  rdGroupMembers.querySelectorAll('.rd-member-other').forEach(f => { if (!group) f.disabled = true; });
   // Los campos del grupo se desactivan al ocultarse: así nunca bloquean ni se envían con el modo individual.
   rdGroupMembers.querySelectorAll('input, select').forEach(field => field.disabled = !group);
 }
@@ -989,7 +998,7 @@ document.querySelectorAll('[data-pos-for] .pos-btn').forEach(button => button.ad
   });
   @if($errors->any())
     rdOpenWelcome();
-    @if(old('mode') === 'grupal') const g = form.querySelector('input[name=mode][value=grupal]'); if (g) { g.checked = true; rdSetMode(true); } @endif
+    @if(old('mode') === 'grupal') const g = form.querySelector('input[name=mode][value=grupal]'); if (g) { g.checked = true; rdMemberRows.innerHTML = ''; rdMemberIndex = 0; @json(old('members', [])).forEach(m => rdAddMemberRow(m)); rdSetMode(true); } @endif
     @if(old('position')) form.querySelector('.pos-btn[data-position="{{ old('position') }}"]')?.click(); @endif
   @endif
 })();

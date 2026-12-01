@@ -31,6 +31,7 @@ class GuestEnrollController extends Controller
             'members' => ['nullable', 'array', 'max:30'],
             'members.*.name' => ['nullable', 'string', 'max:255'],
             'members.*.role' => ['nullable', 'string', 'max:120'],
+            'members.*.role_other' => ['nullable', 'string', 'max:120'],
         ], [
             'full_name.required' => 'Escriba su nombre y apellido.',
             'email.required' => 'Escriba su correo electrónico.',
@@ -77,7 +78,14 @@ class GuestEnrollController extends Controller
 
         // Trabajo grupal: solo cuentan los integrantes con nombre. Si no hay ninguno, se entra como individual.
         $members = collect($data['members'] ?? [])
-            ->map(fn ($m) => ['name' => Str::of($m['name'] ?? '')->squish()->toString(), 'role' => trim((string) ($m['role'] ?? ''))])
+            ->map(function ($m) {
+                $role = trim((string) ($m['role'] ?? ''));
+                if ($role === 'Otro' && trim((string) ($m['role_other'] ?? '')) !== '') {
+                    $role = Str::of($m['role_other'])->squish()->limit(120, '')->toString();
+                }
+
+                return ['name' => Str::of($m['name'] ?? '')->squish()->toString(), 'role' => $role];
+            })
             ->filter(fn ($m) => $m['name'] !== '')
             ->map(fn ($m) => ['name' => $m['name'], 'role' => $m['role'] !== '' ? $m['role'] : 'Participante'])
             ->values()->all();
