@@ -31,6 +31,7 @@ class GuestEnrollController extends Controller
             'mode' => ['nullable', 'in:individual,grupal'],
             'group_action' => ['nullable', 'in:crear,unirse'],
             'group_code' => ['nullable', 'string', 'max:20'],
+            'group_member' => ['nullable', 'integer', 'min:0', 'max:200'],
             'members' => ['nullable', 'array', 'max:30'],
             'members.*.name' => ['nullable', 'string', 'max:255'],
             'members.*.role' => ['nullable', 'string', 'max:120'],
@@ -51,13 +52,22 @@ class GuestEnrollController extends Controller
             }
         }
 
+        // Si se eligió un nombre de la lista del grupo, se usa tal como lo escribió el representante.
+        $picked = null;
+        if ($group && isset($data['group_member']) && $data['group_member'] !== null) {
+            $picked = collect($group->members ?? [])->values()->get((int) $data['group_member']);
+            if ($picked) {
+                $data['full_name'] = $picked['name'];
+            }
+        }
+
         // Código de acceso del curso (los administradores pueden entrar sin él para probar).
         if (! $joining && $course->requiresAccessCode() && ! ($request->user()?->isAdmin()) && ! ActivityPrograms::codeMatches($course, $data['access_code'] ?? null)) {
             throw ValidationException::withMessages(['access_code' => 'El código de acceso no es correcto.']);
         }
 
         $fullName = Str::of($data['full_name'])->squish()->toString();
-        if (! str_contains($fullName, ' ') || mb_strlen($fullName) < 5) {
+        if (! $picked && (! str_contains($fullName, ' ') || mb_strlen($fullName) < 5)) {
             throw ValidationException::withMessages(['full_name' => 'Escriba su nombre y apellido.']);
         }
         if ($course->isActivityProgram()) {

@@ -73,6 +73,15 @@ h1, h2, h3, h4 { font-family: 'Manrope', system-ui, sans-serif; font-weight: 800
 .ed-gres ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; }
 .ed-gres li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 9px; background: #EEF2F9; }
 .ed-gres li small { color: #55647C; font-weight: 600; text-align: right; }
+.ed-who { display: grid; gap: 6px; margin-top: 8px; }
+.ed-who label { margin: 0 !important; cursor: pointer; }
+.ed-who input { position: absolute; opacity: 0; pointer-events: none; }
+.ed-who span { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; background: #EEF2F9; border: 2px solid transparent; transition: border-color .15s, background .15s; }
+.ed-who i { font-style: normal; font-weight: 700; }
+.ed-who small { color: #55647C; font-weight: 600; text-align: right; }
+.ed-who input:checked + span { border-color: #1F4FD8; background: #fff; }
+.ed-who input:focus-visible + span { outline: 2px solid #1F4FD8; }
+#edName[readonly] { background: #EEF2F9; }
 .ed-gl { display: block; margin-top: 8px; font-size: .8rem; color: #55647C; }
 .ed-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #EEF2F9; border-radius: 14px; }
 .ed-seg label { margin: 0 !important; cursor: pointer; }

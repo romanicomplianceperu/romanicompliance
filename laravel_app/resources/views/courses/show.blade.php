@@ -377,6 +377,7 @@
               <label for="edGroupCode" class="ed-code-l">Código del grupo</label>
               <input type="text" id="edGroupCode" class="ed-gcode" name="group_code" maxlength="5" placeholder="LA123" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" value="{{ old('group_code') }}">
               <span class="ed-ghint">2 letras y 3 números, por ejemplo LA123</span>
+              <input type="hidden" name="group_member" id="edGroupMember" value="">
               <div class="ed-gres" id="rdJoinResult" hidden></div>
             </div>
           </div>
@@ -1015,15 +1016,28 @@ function rdSetMode(group) {
   let last = '';
   async function look() {
     const code = input.value;
-    if (code.length < 5) { res.hidden = true; rdJoinOk = false; last = ''; return; }
+    if (code.length < 5) { res.hidden = true; rdJoinOk = false; last = ''; const n = document.getElementById('edName'); if (n.dataset.auto === '1') { n.value = ''; n.dataset.auto = ''; } n.readOnly = false; document.getElementById('edGroupMember').value = ''; return; }
     if (code === last) return; last = code;
     res.hidden = false; res.className = 'ed-gres'; res.textContent = 'Buscando…'; rdJoinOk = false;
     try {
       const r = await fetch(@json(route('courses.group-lookup', $course)), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token()) }, body: JSON.stringify({ code }) });
       const d = await r.json();
       if (!d.found) { res.className = 'ed-gres bad'; res.textContent = d.message || 'No encontramos un grupo con ese código.'; return; }
-      rdJoinOk = true; res.className = 'ed-gres ok';
-      res.innerHTML = '<b>Formarás parte del equipo de ' + esc(d.leader) + '</b><span class="ed-gl">Participantes inscritos</span><ul>' + d.members.map(m => '<li><span>' + esc(m.name) + '</span><small>' + esc(m.role) + '</small></li>').join('') + '</ul><span class="ed-gl">Complete sus datos y confirme para ingresar.</span>';
+      res.className = 'ed-gres ok';
+      res.innerHTML = '<b>Formarás parte del equipo de ' + esc(d.leader) + '</b><span class="ed-gl">¿Quién es usted? Seleccione su nombre.</span><div class="ed-who">' + d.members.map((m, i) => '<label><input type="radio" name="who" value="' + i + '"><span><i>' + esc(m.name) + '</i><small>' + esc(m.role) + '</small></span></label>').join('') + '<label><input type="radio" name="who" value=""><span><i>No estoy en la lista</i><small>Me incluiré yo mismo</small></span></label></div><span class="ed-gl" id="edWhoHint"></span>';
+      const nameEl = document.getElementById('edName'), mem = document.getElementById('edGroupMember');
+      res.querySelectorAll('input[name=who]').forEach((r, k) => r.addEventListener('change', () => {
+        rdJoinOk = true;
+        const hint = document.getElementById('edWhoHint');
+        if (r.value === '') {
+          mem.value = ''; nameEl.readOnly = false; if (nameEl.dataset.auto === '1') { nameEl.value = ''; nameEl.dataset.auto = ''; }
+          hint.textContent = 'Escriba su nombre y apellido más abajo y lo sumaremos a la lista.'; nameEl.focus();
+        } else {
+          const m = d.members[+r.value]; mem.value = r.value; nameEl.value = m.name; nameEl.readOnly = true; nameEl.dataset.auto = '1';
+          const pb = document.querySelector('.pos-list .pos-btn[data-position="' + m.role.replace(/"/g, '') + '"]'); if (pb) pb.click();
+          hint.textContent = 'Complete su correo y su cargo, y confirme para ingresar.';
+        }
+      }));
     } catch (e) { res.className = 'ed-gres bad'; res.textContent = 'No pudimos consultar el grupo. Inténtelo de nuevo.'; }
   }
   input.addEventListener('input', () => {
@@ -1050,13 +1064,13 @@ document.querySelectorAll('[data-pos-for] .pos-btn').forEach(button => button.ad
   const fail = (msg, field) => { box.textContent = msg; box.style.display = 'block'; field?.focus(); box.scrollIntoView({ block: 'nearest' }); return false; };
   form.addEventListener('submit', event => {
     if (form.elements.access_code && !form.elements.access_code.disabled && !form.elements.access_code.value.trim()) { event.preventDefault(); return fail('Escriba el código de acceso.', form.elements.access_code); }
+    if (form.elements.group_code && !form.elements.group_code.disabled && !rdJoinOk) { event.preventDefault(); return fail(form.elements.group_code.value.length < 5 ? 'Escriba el código del grupo (por ejemplo LA123) para ver el equipo.' : 'Seleccione su nombre en la lista del grupo, o «No estoy en la lista».', form.elements.group_code); }
     const name = form.elements.full_name.value.trim().replace(/\s+/g, ' ');
     const email = form.elements.email.value.trim();
     if (name.split(' ').length < 2 || name.length < 5) { event.preventDefault(); return fail('Escriba su nombre y apellido.', form.elements.full_name); }
     if (!/^\S+@\S+\.\S+$/.test(email)) { event.preventDefault(); return fail('Escriba un correo electrónico válido.', form.elements.email); }
     if (rdIsProgram && !form.elements.position.value) { event.preventDefault(); return fail('Seleccione su cargo.'); }
     if (rdIsProgram && form.elements.position.value === 'Otro' && !form.elements.position_other.value.trim()) { event.preventDefault(); return fail('Indique cuál es su cargo.', form.elements.position_other); }
-    if (form.elements.group_code && !form.elements.group_code.disabled && !rdJoinOk) { event.preventDefault(); return fail('Escriba el código del grupo (por ejemplo LA123) para ver el equipo.', form.elements.group_code); }
     box.style.display = 'none';
     const btn = form.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.textContent = 'Entrando…'; }
   });
