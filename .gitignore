@@ -37,3 +37,4 @@ Thumbs.db
 # Backup zip suelto, no forma parte del código de la app
 laravel_app/lms.zip
 laravel_app/storage/app/course-groups/
+laravel_app/storage/framework/course-groups/

@@ -6,7 +6,7 @@ use Illuminate\Support\Str;
 
 /**
  * Grupo de trabajo de un taller: lo crea un representante y sus compañeros entran con un código corto (p. ej. LA123).
- * Se guarda en un archivo por curso (storage/app/course-groups/{id}.json), sin depender de tablas ni migraciones.
+ * Se guarda en un archivo por curso (storage/framework/course-groups/{id}.json), sin depender de tablas ni migraciones.
  */
 class CourseGroup
 {
@@ -20,7 +20,7 @@ class CourseGroup
 
     private static function path(int $courseId): string
     {
-        return storage_path('app/course-groups/'.$courseId.'.json');
+        return storage_path('framework/course-groups/'.$courseId.'.json');
     }
 
     /** Lee y modifica el archivo con bloqueo para que dos inscripciones a la vez no se pisen. */

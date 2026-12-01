@@ -39,7 +39,7 @@
 <main class="activity-panel">
   @php($group = session('course_group_'.$course->id))
   @if($group)
-    <div class="group-summary"><strong>Trabajo grupal · Código {{ $group['code'] }}</strong>@if(!empty($group['leader']))<br>Equipo de {{ $group['leader'] }}@endif<br>Integrantes: {{ collect($group['members'])->pluck('name')->implode(', ') }}@if(!empty($group['created']))<br><small>Comparta el código {{ $group['code'] }} con sus compañeros para que entren al mismo grupo.</small>@endif</div>
+    <div class="group-summary"><strong>Trabajo grupal · Código {{ $group['code'] }}</strong>@if(!empty($group['leader']))<br>Equipo de {{ $group['leader'] }}@endif<br>Integrantes: {{ collect($group['members'])->pluck('name')->implode(', ') }}@if(!empty($group['created']))<br><small>Comparta el código {{ $group['code'] }} con sus compañeros para que entren al mismo grupo.</small>@endif@if(!empty($group['error']))<br><small>No se pudo guardar el grupo ({{ $group['error'] }}). Envíe esta captura a soporte.</small>@endif</div>
   @endif
   @unless($course->usesModernTheme())<div class="activity-toolbar"><span>{{ $course->activityModules()->count() }} actividades disponibles</span><span>Selecciona una tarjeta para comenzar</span></div>@endunless<div class="activity-grid">
     @foreach($course->activityModules() as $module)

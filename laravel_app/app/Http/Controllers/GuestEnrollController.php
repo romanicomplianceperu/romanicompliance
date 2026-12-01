@@ -123,7 +123,7 @@ class GuestEnrollController extends Controller
                 try {
                     $group->update(['members' => $list->values()->all()]);
                 } catch (\Throwable $e) {
-                    report($e);
+                    // Sin interrumpir la inscripción.
                 }
             }
             session(['course_group_'.$course->id => ['code' => $group->code, 'leader' => $group->leader_name, 'members' => $group->members, 'joined' => true]]);
@@ -131,15 +131,20 @@ class GuestEnrollController extends Controller
             $leader = ['name' => Str::title(Str::lower($fullName)), 'role' => $positionLabel ?: 'Representante'];
             $all = array_merge([$leader], $members);
             $code = null;
+            $groupError = null;
             try {
                 if (CourseGroup::ensureTable()) {
                     $code = CourseGroup::create(['course_id' => $course->id, 'leader_name' => $leader['name'], 'members' => $all])->code;
                 }
             } catch (\Throwable $e) {
-                // Que un problema con la tabla de grupos nunca impida inscribirse.
-                report($e);
+                // Que un problema al guardar el grupo nunca impida inscribirse.
+                $groupError = class_basename($e).': '.Str::limit($e->getMessage(), 160);
+                try {
+                    report($e);
+                } catch (\Throwable $ignored) {
+                }
             }
-            session(['course_group_'.$course->id => ['code' => $code ?: 'GRUPO', 'leader' => $leader['name'], 'members' => $all, 'created' => (bool) $code]]);
+            session(['course_group_'.$course->id => ['code' => $code ?: 'GRUPO', 'leader' => $leader['name'], 'members' => $all, 'created' => (bool) $code, 'error' => $groupError]]);
         } else {
             session()->forget('course_group_'.$course->id);
         }
