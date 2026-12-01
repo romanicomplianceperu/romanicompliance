@@ -15,11 +15,13 @@ h1, h2, h3, h4 { font-family: 'Manrope', system-ui, sans-serif; font-weight: 800
 .nav-cta-academico:hover { background: #1F4FD8; color: #fff !important; }
 .nav-avatar-initials { background: #1F4FD8; }
 /* Portada de la edición: texto a la izquierda y tarjeta de inscripción a la derecha */
-.ed-hero { position: relative; background: #0A1730; color: #fff; padding: clamp(32px, 6vw, 76px) 0; overflow: hidden; }
+.ed-hero { position: relative; background: #0A1730; color: #fff; padding: clamp(24px, 3.2vw, 36px) 0 clamp(32px, 6vw, 72px); overflow: hidden; }
+@media (max-width: 960px) { .ed-hero { padding-top: 32px; } }
 .ed-hero::before { content: ''; position: absolute; width: 700px; height: 700px; right: -220px; top: -280px; border-radius: 50%; background: radial-gradient(circle, rgba(127,163,255,.28), transparent 62%); pointer-events: none; }
 .ed-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); grid-template-areas: "head card" "steps card"; grid-template-rows: auto 1fr; column-gap: clamp(28px, 5vw, 72px); align-items: start; }
 .ed-head { grid-area: head; }
-.ed-card { grid-area: card; }
+.ed-card { grid-area: card; align-self: start; overflow-y: auto; }
+.ed-close { display: none; }
 .ed-steps { grid-area: steps; align-self: start; }
 @media (max-width: 960px) { .ed-grid { grid-template-columns: 1fr; grid-template-areas: "head" "card" "steps"; row-gap: 28px; } }
 .ed-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(127,163,255,.14); border: 1px solid rgba(127,163,255,.3); color: #9FB6F5; font-weight: 700; font-size: .9rem; }
@@ -53,6 +55,31 @@ h1, h2, h3, h4 { font-family: 'Manrope', system-ui, sans-serif; font-weight: 800
 .ed-alt { display: flex; justify-content: center; width: 100%; padding: 13px; margin-top: 10px; border: 1.5px solid #E2E7F0; border-radius: 14px; background: #fff; color: #0A1730; font: inherit; font-weight: 700; cursor: pointer; }
 .ed-alt:hover { border-color: #1F4FD8; color: #1F4FD8; }
 .ed-link { display: block; text-align: center; margin-top: 16px; color: #1F4FD8; font-weight: 700; font-size: .92rem; }
+/* Código de acceso en negrita */
+.ed-code-l, .qx-f label.l[for=qxCode] { font-weight: 800 !important; }
+.ed-code, #qxCode { font-weight: 800 !important; letter-spacing: .06em; text-transform: uppercase; }
+/* Ajuste en computadora para que la tarjeta se vea completa */
+.ed-card.c1 { padding: 18px 22px; }
+.ed-card.c1 h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.ed-card.c1 .ed-f { margin-bottom: 8px; }
+.ed-card.c1 .ed-f label { margin-bottom: 4px; font-size: .8rem; }
+.ed-card.c1 .ed-f input[type=text], .ed-card.c1 .ed-f input[type=email] { padding: 9px 12px; }
+.ed-card.c1 .pos-btn { min-height: 38px; padding: 4px 8px; }
+.ed-card.c1 .ed-go { padding: 12px; }
+.ed-card.c2 .ed-link, .ed-card.c2 .ed-f label.ed-check { display: none; }
+.ed-card.c2 .pos-btn .pi { display: none; }
+/* Móvil: la tarjeta es una hoja que aparece al pulsar «Registrarse» al final de la página */
+.ed-end { display: none; }
+@media (max-width: 960px) {
+  .ed-card:not(.ed-enrolled) { display: none; }
+  .ed-card.ed-sheet.open { display: block; position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; align-self: auto; z-index: 2147483000; border-radius: 0; overflow-y: auto; padding: 56px 20px 28px; box-shadow: none; max-height: none !important; }
+  .ed-close { display: grid; place-items: center; position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #EEF2F9; color: #0A1730; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .ed-end { display: block; padding: 40px 0 56px; background: #F7F9FD; text-align: center; }
+  .ed-end p { color: #55647C; margin-bottom: 16px; }
+  .ed-end .ed-go { max-width: 360px; margin: 0 auto; padding: 17px; font-size: 1.05rem; }
+  .ed-grid { grid-template-areas: "head" "steps"; }
+  .ed-grid:has(.ed-enrolled) { grid-template-areas: "head" "card" "steps"; }
+}
 /* Portada y botones */
 .rd-hero { background: radial-gradient(110% 120% at 90% -10%, #1B3C86 0%, #0A1730 60%); }
 .rd-hero::after { background-image: linear-gradient(rgba(127,163,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(127,163,255,.07) 1px, transparent 1px); }

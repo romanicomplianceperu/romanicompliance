@@ -334,7 +334,8 @@
       <p class="ed-lead">{{ $course->description }}</p>
     </div>
 
-    <div class="ed-card" id="edCard">
+    <div class="ed-card{{ $enrollment ? ' ed-enrolled' : '' }}" id="edCard" @if($enrollment) data-enrolled="1" @endif>
+      @unless($enrollment)<button type="button" class="ed-close" id="edClose" aria-label="Cerrar">&times;</button>@endunless
       @if($enrollment)
         <h2>Ya está inscrito</h2>
         <p class="ed-hint">{{ auth()->user()->name }}</p>
@@ -348,7 +349,7 @@
           @csrf
           <input type="hidden" name="mode" value="individual">
           @if($course->requiresAccessCode())
-            <div class="ed-f"><label for="edCode">Código de acceso</label><input type="text" id="edCode" name="access_code" required autocomplete="off" autocapitalize="characters" spellcheck="false" value="{{ old('access_code') }}"></div>
+            <div class="ed-f"><label for="edCode" class="ed-code-l">Código de acceso</label><input type="text" id="edCode" class="ed-code" name="access_code" required autocomplete="off" autocapitalize="characters" spellcheck="false" value="{{ old('access_code') }}"></div>
           @endif
           <div class="ed-f"><label id="rdRepresentativeLabel" for="edName">Nombres y apellidos</label><input type="text" id="edName" name="full_name" required autocomplete="name" spellcheck="false" value="{{ old('full_name') }}"></div>
           <div class="ed-f"><label for="edMail">Correo electrónico</label><input type="email" id="edMail" name="email" required autocomplete="email" inputmode="email" value="{{ old('email') }}"></div>
@@ -696,6 +697,15 @@
         </tbody>
       </table>
     </div>
+  </div>
+</section>
+@endif
+
+@if($course->usesModernTheme() && ! $enrollment)
+<section class="ed-end" id="edEnd">
+  <div class="wrap">
+    <p>Para inscribirse tendrá que escribir el código de acceso.</p>
+    <button type="button" class="ed-go" id="edOpen">Registrarse</button>
   </div>
 </section>
 @endif
@@ -1145,4 +1155,52 @@ if (new URLSearchParams(window.location.search).get('activities') === '1') {
 if (typeof window.fireConfetti === 'function') { window.fireConfetti(); }
 @endif
 </script>
+@if($course->usesModernTheme())
+<script>
+(function () {
+  const card = document.getElementById('edCard'); if (!card) return;
+  const enrolled = card.dataset.enrolled === '1';
+  const open = document.getElementById('edOpen'), close = document.getElementById('edClose');
+  const mq = window.matchMedia('(max-width: 960px)');
+  let sheet = false;
+  const setSheet = (on) => { sheet = on; card.classList.toggle('ed-sheet', on); if (!on) { card.classList.remove('open'); document.documentElement.style.overflow = ''; } };
+  const openSheet = () => { card.classList.add('open'); document.documentElement.style.overflow = 'hidden'; card.scrollTop = 0; card.querySelector('input[type=text]')?.focus({ preventScroll: true }); };
+  const closeSheet = () => { card.classList.remove('open'); document.documentElement.style.overflow = ''; };
+  // Computadora: la tarjeta se ajusta al alto de la pantalla para verse completa. Móvil: se oculta hasta pulsar «Registrarse» al final.
+  function fit() {
+    card.classList.remove('c1', 'c2'); card.style.maxHeight = '';
+    if (sheet || enrolled) return;
+    // Espacio libre bajo la cabecera del sitio, con la página arriba del todo: la tarjeta debe verse completa.
+    const pageTop = card.getBoundingClientRect().top + window.scrollY;
+    const room = window.innerHeight - pageTop - 12;
+    if (card.offsetHeight > room) card.classList.add('c1');
+    if (card.offsetHeight > room) card.classList.add('c2');
+    if (card.offsetHeight > room) card.style.maxHeight = room + 'px';
+  }
+  function layout() {
+    const mobile = mq.matches;
+    if (enrolled) { setSheet(false); card.classList.remove('c1', 'c2'); return; }
+    if (mobile !== sheet) setSheet(mobile);
+    fit();
+  }
+  open?.addEventListener('click', openSheet);
+  close?.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet) closeSheet(); });
+  mq.addEventListener('change', layout);
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', () => setTimeout(layout, 250));
+  layout();
+  // Otros botones «Inscribirme»: en móvil llevan al final de la página, en computadora a la tarjeta.
+  window.rdOpenWelcome = function () {
+    if (enrolled) return;
+    if (mq.matches) { document.getElementById('edEnd')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    else { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.querySelector('input[type=text]')?.focus({ preventScroll: true }); }
+  };
+  @if($errors->any())
+    // Si el envío falló, se vuelve a mostrar la tarjeta con su mensaje.
+    if (mq.matches && !enrolled) openSheet();
+  @endif
+})();
+</script>
+@endif
 @endsection

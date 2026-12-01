@@ -35,6 +35,8 @@
 .pos-btn:hover { border-color: var(--blue); transform: translateY(-2px); }
 .pos-btn.selected { border-color: var(--blue); background: var(--blue-50); box-shadow: 0 0 0 4px rgba(31,79,216,.1); }
 .pos-btn.selected .pi { background: var(--blue); color: #fff; }
+#qxCode { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.qx-f label.l[for=qxCode] { font-weight: 800; }
 .qx-err { background: #FBEBE9; color: var(--bad); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: .9rem; margin-bottom: 14px; }
 .qx-links { margin-top: 18px; display: flex; gap: 8px 18px; flex-wrap: wrap; justify-content: center; font-weight: 700; font-size: .9rem; }
 .qx-links a { color: var(--blue); }
