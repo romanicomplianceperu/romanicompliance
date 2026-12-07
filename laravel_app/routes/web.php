@@ -264,7 +264,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/academico/{activity}', [AdminAcademicoController::class, 'show'])->name('academico.show');
     Route::put('/academico/{activity}', [AdminAcademicoController::class, 'update'])->name('academico.update');
     Route::get('/entregas', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'index'])->name('deliveries.index');
+    Route::get('/entregas/exportar/excel', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'excel'])->name('deliveries.excel');
+    Route::get('/entregas/exportar/pdf', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'pdf'])->name('deliveries.pdf');
     Route::get('/entregas/{delivery}/descargar', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'download'])->name('deliveries.download');
+    Route::patch('/entregas/{delivery}', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'update'])->name('deliveries.update');
     Route::delete('/entregas/{delivery}', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'destroy'])->name('deliveries.destroy');
     Route::patch('/academico/envios/{submission}', [AdminAcademicoController::class, 'updateStatus'])->name('academico.submissions.status');
 

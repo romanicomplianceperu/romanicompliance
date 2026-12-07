@@ -58,8 +58,8 @@
     <input type="hidden" name="_dl" value="1">
     <div>
       <label class="dl-l" for="dlName">Nombre completo del alumno</label>
-      <input type="text" id="dlName" name="student_name" value="{{ old('student_name') }}" placeholder="APELLIDOS, NOMBRES" autocomplete="name" autocapitalize="characters" spellcheck="false" required>
-      <div class="dl-hint">Primero apellidos, luego una coma y los nombres. Ejemplo: PÉREZ GARCÍA, JUAN CARLOS</div>
+      <input type="text" id="dlName" name="student_name" value="{{ old('student_name') }}" placeholder="Nombre y apellido" autocomplete="name" autocapitalize="words" spellcheck="false" required>
+      <div class="dl-hint">Escriba sus nombres y apellidos completos. Ejemplo: Juan Carlos Pérez García</div>
     </div>
     <div>
       <label class="dl-l">Archivo</label>
@@ -98,7 +98,7 @@
   f.addEventListener('submit', (e) => {
     e.preventDefault(); err.hidden = true;
     const name = $('dlName').value.replace(/\s+/g, ' ').trim();
-    if (!/^[^,]{2,}\s*,\s*[^,]{2,}$/.test(name)) return fail('Escriba su nombre así: APELLIDOS, NOMBRES (con la coma en medio).');
+    if (!/^\S{2,}(\s+\S{2,})+$/.test(name)) return fail('Escriba su nombre y apellido completos.');
     const x = file.files[0];
     if (!x) return fail('Elija el archivo que desea entregar.');
     const ext = x.name.split('.').pop().toLowerCase();

@@ -13,14 +13,20 @@ class AcademicDelivery extends Model
 
     public const EXTENSIONS = ['pdf', 'ppt', 'pptx', 'pps', 'ppsx', 'odp', 'doc', 'docx', 'xls', 'xlsx', 'zip', 'rar', 'jpg', 'jpeg', 'png'];
 
-    protected $fillable = ['academic_course_id', 'student_name', 'comments', 'file_path', 'file_name', 'file_size'];
+    protected $fillable = ['academic_course_id', 'student_name', 'surnames', 'names', 'comments', 'file_path', 'file_name', 'file_size', 'grade', 'feedback', 'graded_at'];
+
+    protected $casts = ['grade' => 'float', 'graded_at' => 'datetime'];
+
+    public const MAX_GRADE = 20;
+
+    private const PARTICLES = ['de', 'del', 'la', 'las', 'los', 'y', 'san', 'santa', 'van', 'von', 'da', 'di', 'el'];
 
     public function course(): BelongsTo
     {
         return $this->belongsTo(AcademicCourse::class, 'academic_course_id');
     }
 
-    /** La tabla se crea sola si falta (en producción las migraciones no corren solas). */
+    /** La tabla (y sus columnas nuevas) se crean solas si faltan: en producción las migraciones no corren solas. */
     public static function ensureTable(): bool
     {
         try {
@@ -29,13 +35,37 @@ class AcademicDelivery extends Model
                     $t->id();
                     $t->unsignedBigInteger('academic_course_id')->index();
                     $t->string('student_name');
+                    $t->string('surnames')->nullable();
+                    $t->string('names')->nullable();
                     $t->text('comments')->nullable();
                     $t->string('file_path');
                     $t->string('file_name');
                     $t->unsignedBigInteger('file_size')->default(0);
+                    $t->decimal('grade', 5, 2)->nullable();
+                    $t->text('feedback')->nullable();
+                    $t->timestamp('graded_at')->nullable();
                     $t->timestamps();
                 });
+
+                return true;
             }
+            $missing = array_filter(['surnames' => 'string', 'names' => 'string', 'grade' => 'decimal', 'feedback' => 'text', 'graded_at' => 'timestamp'], fn ($type, $col) => ! Schema::hasColumn('academic_deliveries', $col), ARRAY_FILTER_USE_BOTH);
+            if ($missing) {
+                Schema::table('academic_deliveries', function ($t) use ($missing) {
+                    foreach ($missing as $col => $type) {
+                        match ($type) {
+                            'decimal' => $t->decimal($col, 5, 2)->nullable(),
+                            'text' => $t->text($col)->nullable(),
+                            'timestamp' => $t->timestamp($col)->nullable(),
+                            default => $t->string($col)->nullable(),
+                        };
+                    }
+                });
+            }
+            static::whereNull('surnames')->get()->each(function (self $d) {
+                [$d->surnames, $d->names] = static::splitName($d->student_name);
+                $d->save();
+            });
 
             return true;
         } catch (\Throwable $e) {
@@ -43,6 +73,55 @@ class AcademicDelivery extends Model
 
             return false;
         }
+    }
+
+    /**
+     * Separa «Juan Carlos Pérez García» en [apellidos, nombres]. Se asume el orden peruano habitual:
+     * nombres primero y dos apellidos al final (con partículas como «de la»). Si el alumno escribió una coma
+     * («Pérez García, Juan»), se respeta ese orden. El administrador puede corregirlo después.
+     *
+     * @return array{0:string,1:string}
+     */
+    public static function splitName(string $raw): array
+    {
+        $raw = trim(preg_replace('/\s+/u', ' ', $raw));
+        if (str_contains($raw, ',')) {
+            [$sur, $nom] = array_map('trim', explode(',', $raw, 2));
+
+            return [mb_strtoupper($sur), mb_strtoupper($nom)];
+        }
+        $t = explode(' ', $raw);
+        $n = count($t);
+        if ($n === 1) {
+            return [mb_strtoupper($raw), ''];
+        }
+        if ($n === 2) {
+            return [mb_strtoupper($t[1]), mb_strtoupper($t[0])];
+        }
+        $start = $n - 2;
+        while ($start > 1 && in_array(mb_strtolower($t[$start - 1]), self::PARTICLES, true)) {
+            $start--;
+        }
+
+        return [mb_strtoupper(implode(' ', array_slice($t, $start))), mb_strtoupper(implode(' ', array_slice($t, 0, $start)))];
+    }
+
+    /** «APELLIDOS, NOMBRES» para listas y reportes. */
+    public function displayName(): string
+    {
+        $sur = $this->surnames ?: null;
+        if ($sur === null) {
+            [$sur, $nom] = static::splitName($this->student_name);
+        } else {
+            $nom = $this->names;
+        }
+
+        return trim($sur.($nom ? ', '.$nom : ''));
+    }
+
+    public function gradeLabel(): string
+    {
+        return $this->grade === null ? '' : rtrim(rtrim(number_format($this->grade, 2, '.', ''), '0'), '.');
     }
 
     public function sizeLabel(): string

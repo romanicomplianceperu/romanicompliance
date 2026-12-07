@@ -38,9 +38,7 @@ class PublicDeliveryController extends Controller
         abort_unless(Storage::disk('local')->exists($delivery->file_path), 404);
 
         $ext = $delivery->extension();
-        $last = Str::slug(Str::before($delivery->student_name, ',') ?: 'entrega', '_');
-        $first = Str::slug(trim(Str::after($delivery->student_name, ',')), '_');
-        $name = Str::upper(trim($last.($first ? '_'.$first : ''), '_')).($ext ? '.'.$ext : '');
+        $name = Str::upper(Str::slug($delivery->surnames.' '.$delivery->names, '_') ?: 'ENTREGA').($ext ? '.'.$ext : '');
 
         return Storage::disk('local')->download($delivery->file_path, $name, ['X-Robots-Tag' => 'noindex']);
     }

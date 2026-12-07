@@ -68,12 +68,12 @@ class AcademicoController extends Controller
         }
 
         $data = $request->validate([
-            'student_name' => ['required', 'string', 'max:160', 'regex:/^[^,]{2,}\s*,\s*[^,]{2,}$/u'],
+            'student_name' => ['required', 'string', 'max:160', 'regex:/^\S{2,}(\s+\S{2,})+$/u'],
             'comments' => ['nullable', 'string', 'max:1500'],
             'file' => ['required', 'file', 'max:'.AcademicDelivery::MAX_KB, 'extensions:'.implode(',', AcademicDelivery::EXTENSIONS)],
         ], [
             'student_name.required' => 'Escriba su nombre completo.',
-            'student_name.regex' => 'Escriba su nombre así: APELLIDOS, NOMBRES (con la coma en medio).',
+            'student_name.regex' => 'Escriba su nombre y apellido completos.',
             'file.required' => 'Adjunte el archivo. Si ya lo eligió, puede pesar demasiado (máximo 40 MB).',
             'file.max' => 'El archivo pesa más de 40 MB.',
             'file.extensions' => 'Formato no permitido. Use PDF, PowerPoint, Word, Excel, imagen o ZIP.',
@@ -87,9 +87,14 @@ class AcademicoController extends Controller
         $stored = $file->storeAs('academico-entregas/'.$course->id, Str::random(16).'.'.$ext, 'local');
         abort_unless($stored, 500);
 
+        $clean = Str::of($data['student_name'])->squish()->toString();
+        [$surnames, $names] = AcademicDelivery::splitName($clean);
+
         AcademicDelivery::create([
             'academic_course_id' => $course->id,
-            'student_name' => mb_strtoupper(Str::of($data['student_name'])->squish()->toString()),
+            'student_name' => $clean,
+            'surnames' => $surnames,
+            'names' => $names,
             'comments' => filled($data['comments'] ?? null) ? trim($data['comments']) : null,
             'file_path' => $stored,
             'file_name' => Str::limit($file->getClientOriginalName(), 200, ''),

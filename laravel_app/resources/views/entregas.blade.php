@@ -56,7 +56,7 @@
         <article class="en-card">
           <span class="en-ext {{ $d->extension() }}">{{ $d->extension() ?: 'file' }}</span>
           <div>
-            <div class="en-name">{{ $d->student_name }}</div>
+            <div class="en-name">{{ $d->displayName() }}</div>
             <div class="en-meta">{{ $d->course->name ?? 'Curso' }} · {{ $d->created_at->format('d/m/Y H:i') }}<br>{{ $d->file_name }} · {{ $d->sizeLabel() }}</div>
             @if($d->comments)<div class="en-cm">{{ $d->comments }}</div>@endif
           </div>
