@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 class AcademicDeliveryController extends Controller
 {
-    private function query(Request $request, bool $alphabetical)
+    protected function query(Request $request, bool $alphabetical)
     {
         $courseId = (int) $request->query('course');
         $q = trim((string) $request->query('q'));

@@ -122,7 +122,10 @@ Route::get('/proyectos/{project:slug}', [ProjectController::class, 'show'])->nam
 
 // Entregas de alumnos: página abierta, sin sesión ni contraseña (no se enlaza ni se indexa).
 Route::get('/entregas', [\App\Http\Controllers\PublicDeliveryController::class, 'index'])->name('entregas');
+Route::get('/entregas/exportar/excel', [\App\Http\Controllers\PublicDeliveryController::class, 'excel'])->name('entregas.excel');
+Route::get('/entregas/exportar/pdf', [\App\Http\Controllers\PublicDeliveryController::class, 'pdf'])->name('entregas.pdf');
 Route::get('/entregas/{delivery}/descargar', [\App\Http\Controllers\PublicDeliveryController::class, 'download'])->name('entregas.descargar');
+Route::patch('/entregas/{delivery}', [\App\Http\Controllers\PublicDeliveryController::class, 'update'])->middleware('throttle:120,1')->name('entregas.update');
 
 Route::prefix('academico')->name('academico.')->group(function () {
     Route::get('/', [AcademicoController::class, 'index'])->name('index');
