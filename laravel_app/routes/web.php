@@ -120,6 +120,10 @@ Route::get('/recursos/lecciones/{lesson}', [LearningLessonController::class, 're
 
 Route::get('/proyectos/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
 
+// Entregas de alumnos: página abierta, sin sesión ni contraseña (no se enlaza ni se indexa).
+Route::get('/entregas', [\App\Http\Controllers\PublicDeliveryController::class, 'index'])->name('entregas');
+Route::get('/entregas/{delivery}/descargar', [\App\Http\Controllers\PublicDeliveryController::class, 'download'])->name('entregas.descargar');
+
 Route::prefix('academico')->name('academico.')->group(function () {
     Route::get('/', [AcademicoController::class, 'index'])->name('index');
     Route::get('/visitante', [AcademicoController::class, 'visitante'])->name('visitante');
