@@ -140,6 +140,7 @@ Route::prefix('academico')->name('academico.')->group(function () {
     Route::get('/{university}', [AcademicoController::class, 'university'])->name('university');
     Route::get('/{university}/{course}', [AcademicoController::class, 'course'])->name('course');
     Route::post('/{university}/{course}/acceso', [AcademicoController::class, 'unlockCourse'])->name('course.unlock');
+    Route::post('/{university}/{course}/entrega', [AcademicoController::class, 'deliveryStore'])->middleware('throttle:8,1')->name('delivery.store');
     Route::get('/{university}/{course}/participacion', [AcademicoController::class, 'participacion'])->name('participacion.index');
     Route::get('/{university}/{course}/participacion/{activity}', [AcademicoController::class, 'activity'])->name('activity.show');
     Route::get('/{university}/{course}/participacion/{activity}/pdf', [AcademicoController::class, 'downloadCasePdf'])->name('activity.pdf');
@@ -258,6 +259,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/academico/instalar-semana-7', [AdminAcademicoController::class, 'installWeek7'])->name('academico.install-week7');
     Route::get('/academico/{activity}', [AdminAcademicoController::class, 'show'])->name('academico.show');
     Route::put('/academico/{activity}', [AdminAcademicoController::class, 'update'])->name('academico.update');
+    Route::get('/entregas', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'index'])->name('deliveries.index');
+    Route::get('/entregas/{delivery}/descargar', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'download'])->name('deliveries.download');
+    Route::delete('/entregas/{delivery}', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'destroy'])->name('deliveries.destroy');
     Route::patch('/academico/envios/{submission}', [AdminAcademicoController::class, 'updateStatus'])->name('academico.submissions.status');
 
     Route::get('/cursos/{course}/participantes', [CourseController::class, 'participants'])->name('courses.participants');

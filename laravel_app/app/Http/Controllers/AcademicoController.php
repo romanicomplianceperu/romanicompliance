@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AcademicActivity;
 use App\Models\AcademicActivityVisit;
 use App\Models\AcademicCourse;
+use App\Models\AcademicDelivery;
 use App\Models\AcademicResponse;
 use App\Models\AcademicSubmission;
 use App\Models\AcademicSubmissionMember;
@@ -50,13 +51,57 @@ class AcademicoController extends Controller
     {
         [$university, $course] = $this->resolve($universitySlug, $courseSlug);
 
-        if ($gate = $this->courseGate($university, $course)) {
-            return $gate;
-        }
-
+        // La página del curso (y su casilla de entregas) es abierta: el código solo se pide al abrir una actividad.
         $done = $this->doneSubmissions(request(), $course);
 
         return view('academico.course', compact('university', 'course', 'done'));
+    }
+
+    /** Casilla de entregas: nombre (APELLIDOS, NOMBRES) + archivo, comentarios opcionales. Sin cuenta ni código. */
+    public function deliveryStore(Request $request, string $universitySlug, string $courseSlug)
+    {
+        [$university, $course] = $this->resolve($universitySlug, $courseSlug);
+
+        // Campo trampa: los programas automáticos lo llenan, las personas no lo ven.
+        if (filled($request->input('website'))) {
+            return back();
+        }
+
+        $data = $request->validate([
+            'student_name' => ['required', 'string', 'max:160', 'regex:/^[^,]{2,}\s*,\s*[^,]{2,}$/u'],
+            'comments' => ['nullable', 'string', 'max:1500'],
+            'file' => ['required', 'file', 'max:'.AcademicDelivery::MAX_KB, 'extensions:'.implode(',', AcademicDelivery::EXTENSIONS)],
+        ], [
+            'student_name.required' => 'Escriba su nombre completo.',
+            'student_name.regex' => 'Escriba su nombre así: APELLIDOS, NOMBRES (con la coma en medio).',
+            'file.required' => 'Adjunte el archivo. Si ya lo eligió, puede pesar demasiado (máximo 40 MB).',
+            'file.max' => 'El archivo pesa más de 40 MB.',
+            'file.extensions' => 'Formato no permitido. Use PDF, PowerPoint, Word, Excel, imagen o ZIP.',
+            'file.uploaded' => 'No se pudo subir el archivo. Puede pesar demasiado (máximo 40 MB); inténtelo de nuevo.',
+        ]);
+
+        abort_unless(AcademicDelivery::ensureTable(), 503);
+
+        $file = $request->file('file');
+        $ext = strtolower($file->getClientOriginalExtension());
+        $stored = $file->storeAs('academico-entregas/'.$course->id, Str::random(16).'.'.$ext, 'local');
+        abort_unless($stored, 500);
+
+        AcademicDelivery::create([
+            'academic_course_id' => $course->id,
+            'student_name' => mb_strtoupper(Str::of($data['student_name'])->squish()->toString()),
+            'comments' => filled($data['comments'] ?? null) ? trim($data['comments']) : null,
+            'file_path' => $stored,
+            'file_name' => Str::limit($file->getClientOriginalName(), 200, ''),
+            'file_size' => $file->getSize(),
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'file' => $file->getClientOriginalName()]);
+        }
+
+        return redirect()->to(route('academico.course', [$university->slug, $course->slug]).'#entrega')
+            ->with('delivery_ok', $file->getClientOriginalName());
     }
 
     public function participacion(string $universitySlug, string $courseSlug)

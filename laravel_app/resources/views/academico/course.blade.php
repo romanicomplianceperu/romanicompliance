@@ -22,6 +22,8 @@
   <div class="wrap" style="padding:2.2rem 24px;">
     <h2 style="font-family:var(--serif);font-size:1.3rem;color:var(--ink);margin-bottom:1.4rem;">Bienvenido a {{ $course->name }}</h2>
 
+    @include('academico._delivery-card')
+
     <div class="ac-widget-grid">
       <div class="ac-widget">
         <div class="k">Progreso</div>
