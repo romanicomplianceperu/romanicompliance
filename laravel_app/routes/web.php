@@ -140,6 +140,11 @@ if (env('VERCEL') && env('PROVISION_TOKEN')) {
         abort_unless(hash_equals((string) env('PROVISION_TOKEN'), $token), 404);
         $seeders = ['TeamSeeder', 'AcademicoSeeder', 'AcademicoDerechoInformaticoSeeder', 'AcademicoDerechoProcesalAdministrativoSeeder', 'AcademicoSemana2Seeder', 'AcademicoInformaticoSemana3Seeder', 'AcademicoMercantilSemana3Seeder', 'AcademicoInformaticoSemana6Seeder', 'AcademicoSemana7Seeder', 'AcademicoProcesalSemana8Seeder', 'SplaftDemoCourseSeeder', 'AdditionalDemoCoursesSeeder', 'InteractiveCourseSeeder', 'EmbajadaLavadoActivosCourseSeeder', 'ArticlesDemoSeeder', 'MatrizRiesgosLaftFintechSeeder', 'ListasInternacionalesFtFpadmSeeder', 'RedDigitalProjectSeeder'];
         set_time_limit(55);
+        // Migraciones y seeders por la conexión directa (sin pool): el pool de Neon no admite bien las transacciones de DDL.
+        if ($direct = env('DATABASE_URL_UNPOOLED')) {
+            config(['database.connections.pgsql.url' => $direct]);
+            \DB::purge('pgsql');
+        }
         try {
             if ($step === 'info') {
                 return response()->json(['driver' => \DB::getDriverName(), 'db' => \DB::connection()->getDatabaseName(), 'seeders' => count($seeders)]);
