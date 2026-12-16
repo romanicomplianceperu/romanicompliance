@@ -133,6 +133,44 @@ if (env('VERCEL')) {
     })->where('path', '.*')->name('vercel.storage');
 }
 
+// Preparación única de la base en Vercel: corre las migraciones, los seeders y crea el administrador desde el propio sitio.
+// Solo existe mientras la variable PROVISION_TOKEN esté definida; se quita al terminar.
+if (env('VERCEL') && env('PROVISION_TOKEN')) {
+    Route::get('/_setup/{token}/{step}', function (string $token, string $step) {
+        abort_unless(hash_equals((string) env('PROVISION_TOKEN'), $token), 404);
+        $seeders = ['TeamSeeder', 'AcademicoSeeder', 'AcademicoDerechoInformaticoSeeder', 'AcademicoDerechoProcesalAdministrativoSeeder', 'AcademicoSemana2Seeder', 'AcademicoInformaticoSemana3Seeder', 'AcademicoMercantilSemana3Seeder', 'AcademicoInformaticoSemana6Seeder', 'AcademicoSemana7Seeder', 'AcademicoProcesalSemana8Seeder', 'SplaftDemoCourseSeeder', 'AdditionalDemoCoursesSeeder', 'InteractiveCourseSeeder', 'EmbajadaLavadoActivosCourseSeeder', 'ArticlesDemoSeeder', 'MatrizRiesgosLaftFintechSeeder', 'ListasInternacionalesFtFpadmSeeder', 'RedDigitalProjectSeeder'];
+        set_time_limit(55);
+        try {
+            if ($step === 'info') {
+                return response()->json(['driver' => \DB::getDriverName(), 'db' => \DB::connection()->getDatabaseName(), 'seeders' => count($seeders)]);
+            }
+            if ($step === 'migrate') {
+                \Artisan::call('migrate', ['--force' => true]);
+
+                return response()->json(['ok' => true, 'out' => trim(\Artisan::output())]);
+            }
+            if (str_starts_with($step, 'seed-')) {
+                $i = (int) substr($step, 5);
+                abort_unless(isset($seeders[$i]), 404);
+                \Artisan::call('db:seed', ['--class' => $seeders[$i], '--force' => true]);
+
+                return response()->json(['ok' => true, 'seeder' => $seeders[$i], 'next' => $i + 1 < count($seeders) ? $i + 1 : null]);
+            }
+            if ($step === 'admin') {
+                $pw = (string) env('PROVISION_ADMIN_PASSWORD');
+                abort_if($pw === '', 400, 'Falta PROVISION_ADMIN_PASSWORD');
+                $u = \App\Models\User::firstOrNew(['email' => 'denis@romanicompliance.com']);
+                $u->forceFill(['name' => 'Denis Gabriel Romani Seminario', 'password' => \Hash::make($pw), 'role' => 'admin', 'email_verified_at' => now()])->save();
+
+                return response()->json(['ok' => true, 'admin' => $u->email]);
+            }
+        } catch (\Throwable $e) {
+            return response()->json(['ok' => false, 'error' => class_basename($e).': '.mb_substr($e->getMessage(), 0, 400)], 500);
+        }
+        abort(404);
+    });
+}
+
 // Entregas de alumnos: página abierta, sin sesión ni contraseña (no se enlaza ni se indexa).
 Route::get('/entregas', [\App\Http\Controllers\PublicDeliveryController::class, 'index'])->name('entregas');
 Route::get('/entregas/exportar/excel', [\App\Http\Controllers\PublicDeliveryController::class, 'excel'])->name('entregas.excel');
