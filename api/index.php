@@ -33,6 +33,25 @@ foreach ([
     putenv("$key=$value");
 }
 
+// Sin base MySQL configurada (DB_HOST) el sitio arranca en modo demostración: copia de solo contenido en SQLite dentro
+// de /tmp (se pierde al reiniciar la instancia) y sesiones en cookie. Al definir DB_HOST pasa solo a MySQL.
+if (! getenv('DB_HOST')) {
+    $demoDb = "$tmp/database.sqlite";
+    if (! is_file($demoDb)) {
+        @copy(__DIR__.'/../laravel_app/database/vercel-demo.sqlite', $demoDb);
+    }
+    foreach ([
+        'DB_CONNECTION' => 'sqlite',
+        'DB_DATABASE' => $demoDb,
+        'SESSION_DRIVER' => getenv('SESSION_DRIVER') ?: 'cookie',
+        'CACHE_STORE' => getenv('CACHE_STORE') ?: 'database',
+        'QUEUE_CONNECTION' => 'sync',
+    ] as $key => $value) {
+        $_ENV[$key] = $_SERVER[$key] = $value;
+        putenv("$key=$value");
+    }
+}
+
 require __DIR__.'/../laravel_app/vendor/autoload.php';
 
 $app = require_once __DIR__.'/../laravel_app/bootstrap/app.php';
