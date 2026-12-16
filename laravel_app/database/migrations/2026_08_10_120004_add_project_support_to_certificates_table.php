@@ -13,7 +13,11 @@ return new class extends Migration
         // se emiten para participantes externos sin cuenta (usan holder_name,
         // que ya existía). Se hace por SQL nativo para no depender de
         // doctrine/dbal, que no está instalado en este proyecto.
-        DB::statement('ALTER TABLE certificates MODIFY user_id BIGINT UNSIGNED NULL');
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE certificates MODIFY user_id BIGINT UNSIGNED NULL');
+        } elseif (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE certificates ALTER COLUMN user_id DROP NOT NULL');
+        }
 
         Schema::table('certificates', function (Blueprint $table) {
             $table->foreignId('project_id')->nullable()->after('course_id')->constrained()->nullOnDelete();
@@ -28,6 +32,10 @@ return new class extends Migration
             $table->dropConstrainedForeignId('project_id');
         });
 
-        DB::statement('ALTER TABLE certificates MODIFY user_id BIGINT UNSIGNED NOT NULL');
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE certificates MODIFY user_id BIGINT UNSIGNED NOT NULL');
+        } elseif (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE certificates ALTER COLUMN user_id SET NOT NULL');
+        }
     }
 };

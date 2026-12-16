@@ -103,7 +103,7 @@ class ExamController extends Controller
             'score' => $score,
             'status' => $passed ? 'passed' : 'failed',
             'finished_at' => $finishedAt,
-            'time_spent_seconds' => $finishedAt->diffInSeconds($attempt->started_at, absolute: true),
+            'time_spent_seconds' => (int) round($finishedAt->diffInSeconds($attempt->started_at, absolute: true)),
         ]);
 
         if ($passed) {

@@ -31,7 +31,8 @@ class AcademicoController extends Controller
         $activities = match ($sort) {
             'activity' => $query->orderByDesc('id')->get(),
             'due' => $query->orderByDesc('due_at')->get(),
-            default => $query->orderByRaw('submissions_max_created_at IS NULL, submissions_max_created_at DESC')->get(),
+            // Con envíos primero (el más reciente arriba); se ordena en PHP porque PostgreSQL no admite el alias de withMax dentro de ORDER BY.
+            default => $query->get()->sortByDesc(fn ($a) => $a->submissions_max_created_at ?? '')->values(),
         };
 
         $universities = AcademicUniversity::orderBy('order')->get();

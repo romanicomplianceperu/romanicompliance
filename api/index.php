@@ -35,7 +35,21 @@ foreach ([
 
 // Sin base MySQL configurada (DB_HOST) el sitio arranca en modo demostración: copia de solo contenido en SQLite dentro
 // de /tmp (se pierde al reiniciar la instancia) y sesiones en cookie. Al definir DB_HOST pasa solo a MySQL.
-if (! getenv('DB_HOST')) {
+// Base PostgreSQL de Vercel/Neon (DATABASE_URL o POSTGRES_URL): sesiones y caché también en base de datos.
+$pgUrl = getenv('DATABASE_URL') ?: getenv('POSTGRES_URL');
+if (! getenv('DB_HOST') && ! getenv('DB_URL') && $pgUrl) {
+    foreach ([
+        'DB_CONNECTION' => 'pgsql',
+        'DB_URL' => $pgUrl,
+        'DB_SSLMODE' => getenv('DB_SSLMODE') ?: 'require',
+        'SESSION_DRIVER' => getenv('SESSION_DRIVER') ?: 'database',
+        'CACHE_STORE' => getenv('CACHE_STORE') ?: 'database',
+        'QUEUE_CONNECTION' => 'sync',
+    ] as $key => $value) {
+        $_ENV[$key] = $_SERVER[$key] = $value;
+        putenv("$key=$value");
+    }
+} elseif (! getenv('DB_HOST')) {
     $demoDb = "$tmp/database.sqlite";
     if (! is_file($demoDb)) {
         @copy(__DIR__.'/../laravel_app/database/vercel-demo.sqlite', $demoDb);

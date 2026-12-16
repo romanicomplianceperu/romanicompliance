@@ -50,3 +50,21 @@ Ver `.env.vercel.example`. Las mínimas: `APP_KEY`, `APP_URL`, `DB_*`, `AWS_*`.
 - **Lista OFAC del buscador**: se descarga y reconstruye en `/tmp`; la primera búsqueda tras un arranque en frío puede tardar.
 - **Inicio de sesión con Google**: requiere agregar `https://romanicompliance.vercel.app/...` como URI de redirección autorizada
   en Google Cloud y definir `GOOGLE_REDIRECT_URI`. Mientras no se haga, el ingreso con correo y contraseña funciona.
+
+## 6. Base de datos PostgreSQL en Vercel (Neon)
+
+La aplicación también corre sobre PostgreSQL (se corrigieron las migraciones y las consultas que eran solo de MySQL).
+Con la integración de Neon conectada al proyecto, `api/index.php` detecta `DATABASE_URL` / `POSTGRES_URL` y usa esa base
+para datos, sesiones y caché. Para dejarla lista una sola vez, desde `laravel_app/`:
+
+```bash
+DB_CONNECTION=pgsql DB_URL="<URL sin pool de Neon>" DB_SSLMODE=require php artisan migrate --force
+# contenido incluido en el código (orden recomendado)
+for s in TeamSeeder AcademicoSeeder AcademicoDerechoInformaticoSeeder AcademicoDerechoProcesalAdministrativoSeeder \
+         AcademicoSemana2Seeder AcademicoInformaticoSemana3Seeder AcademicoMercantilSemana3Seeder \
+         AcademicoInformaticoSemana6Seeder AcademicoSemana7Seeder AcademicoProcesalSemana8Seeder \
+         SplaftDemoCourseSeeder AdditionalDemoCoursesSeeder InteractiveCourseSeeder EmbajadaLavadoActivosCourseSeeder \
+         ArticlesDemoSeeder MatrizRiesgosLaftFintechSeeder ListasInternacionalesFtFpadmSeeder RedDigitalProjectSeeder; do
+  DB_CONNECTION=pgsql DB_URL="<URL>" DB_SSLMODE=require php artisan db:seed --class=$s --force
+done
+```
