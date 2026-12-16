@@ -36,7 +36,8 @@ foreach ([
 // Sin base MySQL configurada (DB_HOST) el sitio arranca en modo demostración: copia de solo contenido en SQLite dentro
 // de /tmp (se pierde al reiniciar la instancia) y sesiones en cookie. Al definir DB_HOST pasa solo a MySQL.
 // Base PostgreSQL de Vercel/Neon (DATABASE_URL o POSTGRES_URL): sesiones y caché también en base de datos.
-$pgUrl = getenv('DATABASE_URL') ?: getenv('POSTGRES_URL');
+// Conexión directa (sin pool): el pool de Neon deja transacciones abortadas con las sentencias que usa Laravel.
+$pgUrl = getenv('DATABASE_URL_UNPOOLED') ?: getenv('POSTGRES_URL_NON_POOLING') ?: getenv('DATABASE_URL') ?: getenv('POSTGRES_URL');
 if (! getenv('DB_HOST') && ! getenv('DB_URL') && $pgUrl) {
     foreach ([
         'DB_CONNECTION' => 'pgsql',
