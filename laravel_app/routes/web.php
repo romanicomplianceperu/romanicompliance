@@ -149,6 +149,26 @@ if (env('VERCEL') && env('PROVISION_TOKEN')) {
             if ($step === 'info') {
                 return response()->json(['driver' => \DB::getDriverName(), 'db' => \DB::connection()->getDatabaseName(), 'seeders' => count($seeders)]);
             }
+            if ($step === 'purge-tests') {
+                // Borra solo los datos de prueba: usuarios @example.com (y lo que dejaron), entregas de prueba y grupos de prueba.
+                $ids = \DB::table('users')->where('email', 'like', '%@example.com')->pluck('id');
+                $attempts = \DB::table('exam_attempts')->whereIn('user_id', $ids)->pluck('id');
+                \DB::table('exam_attempt_answers')->whereIn('exam_attempt_id', $attempts)->delete();
+                \DB::table('exam_attempts')->whereIn('id', $attempts)->delete();
+                foreach (['enrollments', 'lesson_progress', 'lesson_notes', 'certificates'] as $t) {
+                    if (\Schema::hasTable($t) && \Schema::hasColumn($t, 'user_id')) {
+                        \DB::table($t)->whereIn('user_id', $ids)->delete();
+                    }
+                }
+                $users = \DB::table('users')->whereIn('id', $ids)->delete();
+                $deliveries = \Schema::hasTable('academic_deliveries') ? \DB::table('academic_deliveries')->delete() : 0;
+                \DB::table('course_surveys')->delete();
+                foreach (\DB::table('courses')->pluck('id') as $cid) {
+                    \Cache::forget('course_groups_'.$cid);
+                }
+
+                return response()->json(['ok' => true, 'usuarios' => $users, 'entregas' => $deliveries]);
+            }
             if ($step === 'fresh') {
                 \Artisan::call('migrate:fresh', ['--force' => true]);
 
