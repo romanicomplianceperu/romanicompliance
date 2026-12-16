@@ -147,6 +147,20 @@ class Course extends Model
         return (\App\Support\ActivityPrograms::forCourse($this)['access_code'] ?? null) !== null;
     }
 
+    /**
+     * Cursos cerrados: en la copia de Vercel solo están abiertos los de COURSES_OPEN (por defecto, el taller de Arequipa);
+     * el resto se muestra con su nombre pero no se puede entrar. En Hostinger todos siguen abiertos.
+     */
+    public function isClosed(): bool
+    {
+        if (! env('VERCEL')) {
+            return false;
+        }
+        $open = array_filter(array_map('trim', explode(',', (string) env('COURSES_OPEN', 'cuestiones-problematicas-lavado-activos-arequipa'))));
+
+        return ! in_array($this->slug, $open, true);
+    }
+
     public function isActivityProgram(): bool
     {
         return in_array($this->slug, self::ACTIVITY_PROGRAM_SLUGS, true);

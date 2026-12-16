@@ -13,6 +13,7 @@ class LessonController extends Controller
     public function resource(Request $request, Lesson $lesson)
     {
         abort_unless($lesson->file_path && $lesson->module->course->is_published, 404);
+        abort_if($lesson->module->course->isClosed() && ! $request->user()?->isAdmin(), 403, 'Este curso está cerrado por ahora.');
         $name = \Illuminate\Support\Str::of($lesson->title)->replace('·', '-')->ascii()->replaceMatches('/[\\\\\/:*?"<>|]+/', '')->squish()->toString();
         $ext = strtolower(pathinfo($lesson->file_path, PATHINFO_EXTENSION));
 
@@ -38,6 +39,7 @@ class LessonController extends Controller
     {
         $course = $lesson->module->course;
         $user = $request->user();
+        abort_if($course->isClosed() && ! $user?->isAdmin(), 403, 'Este curso está cerrado por ahora.');
 
         abort_unless($course->isEnrolledBy($user) || $user->isAdmin(), 403, 'Debes inscribirte en el curso para ver esta lección.');
 

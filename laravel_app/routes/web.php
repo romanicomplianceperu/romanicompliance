@@ -124,8 +124,8 @@ Route::get('/proyectos/{project:slug}', [ProjectController::class, 'show'])->nam
 if (env('VERCEL')) {
     Route::get('/storage/{path}', function (string $path) {
         abort_if(str_contains($path, '..'), 404);
-        if ($file = \App\Support\BundledFiles::path($path)) {
-            return response()->file($file);
+        if ($response = \App\Support\BundledFiles::response($path)) {
+            return $response;
         }
         abort_unless(env('AWS_BUCKET'), 404);
 

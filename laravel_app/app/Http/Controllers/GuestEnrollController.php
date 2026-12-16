@@ -22,6 +22,7 @@ class GuestEnrollController extends Controller
      */
     public function start(Request $request, Course $course)
     {
+        abort_if($course->isClosed() && ! $request->user()?->isAdmin(), 403, 'Este curso está cerrado por ahora.');
         $data = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],

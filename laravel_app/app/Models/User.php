@@ -64,6 +64,9 @@ class User extends Authenticatable
         if ($this->email === 'denis@romanicompliance.com') {
             return asset('images/denis-romani-avatar.webp').'?v=2';
         }
+        if (env('VERCEL') && \App\Support\BundledFiles::hasTeamPhoto($this->photo)) {
+            return asset('storage/'.$this->photo);
+        }
         if ($this->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->photo)) {
             return asset('storage/'.$this->photo);
         }

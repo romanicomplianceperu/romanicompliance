@@ -13,6 +13,10 @@ class CourseController extends Controller
         $user = $request->user();
         abort_unless($course->is_published || ($user && $user->isAdmin()), 404);
 
+        if ($course->isClosed() && ! ($user && $user->isAdmin())) {
+            return view('courses.closed', compact('course'));
+        }
+
         $course->load('modules.lessons', 'category', 'exam', 'instructor', 'project.company');
         $enrollment = $user ? $course->enrollmentFor($user) : null;
 
@@ -36,6 +40,7 @@ class CourseController extends Controller
 
     public function enroll(Request $request, Course $course)
     {
+        abort_if($course->isClosed() && ! $request->user()?->isAdmin(), 403, 'Este curso está cerrado por ahora.');
         abort_unless($course->is_published || $request->user()->isAdmin(), 404);
 
         // Con código de acceso, la inscripción pasa por el formulario del curso (que lo pide).
@@ -71,6 +76,7 @@ class CourseController extends Controller
 
     public function activities(Request $request, Course $course)
     {
+        abort_if($course->isClosed() && ! $request->user()?->isAdmin(), 403, 'Este curso está cerrado por ahora.');
         $user = $request->user();
         abort_unless($course->isEnrolledBy($user) || $user->isAdmin(), 403);
         $course->load('modules.lessons', 'category');

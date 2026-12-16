@@ -28,6 +28,7 @@
 @endsection
 
 @section('content')
+<style>.course-card.is-closed{opacity:.78}.course-card.is-closed .course-cover img{filter:grayscale(.6)}</style>
 <section class="catalog-hero">
   <div class="wrap">
     <h1>Catálogo de cursos</h1>
@@ -49,12 +50,12 @@
     @else
       <div class="course-grid">
         @foreach($courses as $course)
-          <a href="{{ route('courses.show', $course) }}" class="course-card">
+          <a href="{{ route('courses.show', $course) }}" class="course-card{{ $course->isClosed() ? ' is-closed' : '' }}">
             <div class="course-cover">
               @if($course->cover_image)
                 <img src="{{ asset('storage/'.$course->cover_image) }}" alt="{{ $course->title }}">
               @endif
-              @if($enrolledCourseIds->contains($course->id))
+              @if($course->isClosed())<span class="course-badge" style="background:#0B1730;color:#fff">&#128274; Cerrado</span>@elseif($enrolledCourseIds->contains($course->id))
                 <span class="course-badge">Inscrito</span>
               @endif
             </div>

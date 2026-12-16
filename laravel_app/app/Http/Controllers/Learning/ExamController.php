@@ -13,6 +13,7 @@ class ExamController extends Controller
 {
     public function show(Request $request, Course $course)
     {
+        abort_if($course->isClosed() && ! $request->user()?->isAdmin(), 403, 'Este curso está cerrado por ahora.');
         $user = $request->user();
         abort_unless($course->isEnrolledBy($user) || $user->isAdmin(), 403);
 
@@ -28,6 +29,7 @@ class ExamController extends Controller
 
     public function start(Request $request, Course $course)
     {
+        abort_if($course->isClosed() && ! $request->user()?->isAdmin(), 403, 'Este curso está cerrado por ahora.');
         $user = $request->user();
         abort_unless($course->isEnrolledBy($user), 403);
 

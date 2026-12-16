@@ -290,7 +290,7 @@
     <div class="posts m-scroll">
       @foreach($featuredCourses as $course)
         <a href="{{ route('courses.show', $course) }}" class="post rv" style="--d:{{ $loop->index * 0.06 }}s">
-          <div class="cv">@if($course->cover_image)<img src="{{ asset('storage/'.$course->cover_image) }}" alt="{{ $course->title }}" loading="lazy">@endif</div>
+          <div class="cv" @if($course->isClosed()) style="position:relative" @endif>@if($course->cover_image)<img src="{{ asset('storage/'.$course->cover_image) }}" alt="{{ $course->title }}" loading="lazy" @if($course->isClosed()) style="filter:grayscale(.6)" @endif>@endif @if($course->isClosed())<span style="position:absolute;left:12px;top:12px;padding:6px 12px;border-radius:999px;background:#0B1730;color:#fff;font-weight:700;font-size:.78rem">&#128274; Cerrado</span>@endif</div>
           <div class="bd">
             <div class="mt">{{ $course->category->name ?? 'Curso' }}@if($course->duration_minutes) · {{ $course->lectiveHours() }} {{ $course->lectiveHours() === 1 ? 'hora' : 'horas' }}@endif</div>
             <h3>{{ $course->title }}</h3>
