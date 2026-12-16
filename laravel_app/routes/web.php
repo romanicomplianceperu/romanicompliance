@@ -108,14 +108,14 @@ Route::get('/verificar/{code}', [CertificateVerificationController::class, 'show
 
 Route::get('/cursos', [CatalogController::class, 'index'])->name('courses.catalog');
 Route::get('/cursos/{course:slug}', [LearningCourseController::class, 'show'])->name('courses.show');
-Route::post('/cursos/{course:slug}/inicio-rapido', [GuestEnrollController::class, 'start'])->middleware('throttle:30,1')->name('courses.guest-start');
+Route::post('/cursos/{course:slug}/inicio-rapido', [GuestEnrollController::class, 'start'])->middleware('throttle:90,1')->name('courses.guest-start');
 Route::post('/cursos/{course:slug}/grupo', [GuestEnrollController::class, 'group'])->middleware('throttle:30,1')->name('courses.group-lookup');
 
 // Programa de actividades (jueces y fiscales): acceso directo a la evaluación y encuesta anónima por edición.
 Route::get('/examen-rapido-{edition}', [\App\Http\Controllers\ProgramController::class, 'quickExam'])->where('edition', 'arequipa|huanuco')->name('examen-rapido.show');
 Route::get('/encuesta-{edition}', [\App\Http\Controllers\ProgramController::class, 'survey'])->where('edition', 'arequipa|huanuco')->name('encuesta.show');
-Route::post('/encuesta-{edition}', [\App\Http\Controllers\ProgramController::class, 'surveyStore'])->where('edition', 'arequipa|huanuco')->middleware('throttle:20,1')->name('encuesta.store');
-Route::post('/encuesta-{edition}/calificar', [\App\Http\Controllers\ProgramController::class, 'rate'])->where('edition', 'arequipa|huanuco')->middleware('throttle:20,1')->name('encuesta.rate');
+Route::post('/encuesta-{edition}', [\App\Http\Controllers\ProgramController::class, 'surveyStore'])->where('edition', 'arequipa|huanuco')->middleware('throttle:90,1')->name('encuesta.store');
+Route::post('/encuesta-{edition}/calificar', [\App\Http\Controllers\ProgramController::class, 'rate'])->where('edition', 'arequipa|huanuco')->middleware('throttle:90,1')->name('encuesta.rate');
 Route::get('/recursos/lecciones/{lesson}', [LearningLessonController::class, 'resource'])->name('lessons.resource');
 
 Route::get('/proyectos/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
@@ -208,7 +208,7 @@ Route::prefix('academico')->name('academico.')->group(function () {
     Route::get('/{university}', [AcademicoController::class, 'university'])->name('university');
     Route::get('/{university}/{course}', [AcademicoController::class, 'course'])->name('course');
     Route::post('/{university}/{course}/acceso', [AcademicoController::class, 'unlockCourse'])->name('course.unlock');
-    Route::post('/{university}/{course}/entrega', [AcademicoController::class, 'deliveryStore'])->middleware('throttle:8,1')->name('delivery.store');
+    Route::post('/{university}/{course}/entrega', [AcademicoController::class, 'deliveryStore'])->middleware('throttle:60,1')->name('delivery.store');
     Route::get('/{university}/{course}/participacion', [AcademicoController::class, 'participacion'])->name('participacion.index');
     Route::get('/{university}/{course}/participacion/{activity}', [AcademicoController::class, 'activity'])->name('activity.show');
     Route::get('/{university}/{course}/participacion/{activity}/pdf', [AcademicoController::class, 'downloadCasePdf'])->name('activity.pdf');
