@@ -4,7 +4,6 @@
 laravel_app/tests
 laravel_app/storage
 laravel_app/node_modules
-laravel_app/public
 laravel_app/.env
 public_html/storage
 public_html/index.php
