@@ -12,12 +12,12 @@ use Illuminate\Support\Str;
 
 class AcademicExamAdminController extends Controller
 {
-    private function openMax(AcademicExamAttempt $a): float
+    protected function openMax(AcademicExamAttempt $a): float
     {
         return AcademicExams::openMax(AcademicExams::bank($a->course->slug));
     }
 
-    private function query(Request $r)
+    protected function query(Request $r)
     {
         AcademicExamAttempt::ensureTable();
         $courseId = (int) $r->query('course');

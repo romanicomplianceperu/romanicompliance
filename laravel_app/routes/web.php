@@ -210,6 +210,11 @@ Route::prefix('examen')->name('academico.exam.')->group(function () {
     Route::post('/{token}/enviar', [\App\Http\Controllers\AcademicExamController::class, 'submit'])->middleware('throttle:30,1')->name('submit');
 });
 
+// Respuestas del examen final: página abierta (sin sesión), para revisar intentos enviados y calificar las abiertas.
+Route::get('/respuestas', [\App\Http\Controllers\PublicExamResultsController::class, 'index'])->name('respuestas');
+Route::get('/respuestas/exportar/excel', [\App\Http\Controllers\PublicExamResultsController::class, 'excelPublic'])->name('respuestas.excel');
+Route::patch('/respuestas/{attempt}', [\App\Http\Controllers\PublicExamResultsController::class, 'gradePublic'])->middleware('throttle:120,1')->name('respuestas.calificar');
+
 // Entregas de alumnos: página abierta, sin sesión ni contraseña (no se enlaza ni se indexa).
 Route::get('/entregas', [\App\Http\Controllers\PublicDeliveryController::class, 'index'])->name('entregas');
 Route::get('/entregas/exportar/excel', [\App\Http\Controllers\PublicDeliveryController::class, 'excel'])->name('entregas.excel');

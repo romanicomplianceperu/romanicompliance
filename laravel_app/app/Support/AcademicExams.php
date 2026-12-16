@@ -18,7 +18,11 @@ class AcademicExams
     public const COURSES = [
         'derecho-mercantil-ii' => 'derecho-mercantil-ii',
         'derecho-informatico' => 'derecho-informatico',
+        'derecho-procesal-administrativo' => 'derecho-procesal-administrativo',
     ];
+
+    /** Cursos donde la tarjeta del examen reemplaza a la casilla de entregas (en Procesal Administrativo conviven). */
+    public const REPLACES_DELIVERY = ['derecho-mercantil-ii', 'derecho-informatico'];
 
     public static function has(string $courseSlug): bool
     {

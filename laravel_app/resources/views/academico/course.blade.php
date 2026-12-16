@@ -24,9 +24,10 @@
 
     @if(\App\Support\AcademicExams::has($course->slug))
       @include('academico._exam-card')
-    @else
-      @include('academico._delivery-card')
     @endif
+    @unless(in_array($course->slug, \App\Support\AcademicExams::REPLACES_DELIVERY, true))
+      @include('academico._delivery-card')
+    @endunless
 
     <div class="ac-widget-grid">
       <div class="ac-widget">
