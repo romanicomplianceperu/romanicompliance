@@ -149,6 +149,11 @@ if (env('VERCEL') && env('PROVISION_TOKEN')) {
             if ($step === 'info') {
                 return response()->json(['driver' => \DB::getDriverName(), 'db' => \DB::connection()->getDatabaseName(), 'seeders' => count($seeders)]);
             }
+            if ($step === 'fresh') {
+                \Artisan::call('migrate:fresh', ['--force' => true]);
+
+                return response()->json(['ok' => true, 'out' => 'migrate:fresh']);
+            }
             if ($step === 'migrate') {
                 \Artisan::call('migrate', ['--force' => true]);
 
