@@ -44,7 +44,7 @@ if (! getenv('DB_HOST')) {
         'DB_CONNECTION' => 'sqlite',
         'DB_DATABASE' => $demoDb,
         'SESSION_DRIVER' => getenv('SESSION_DRIVER') ?: 'cookie',
-        'CACHE_STORE' => getenv('CACHE_STORE') ?: 'database',
+        'CACHE_STORE' => getenv('CACHE_STORE') ?: 'file', // el SQLite de Vercel es antiguo y no admite el upsert del driver database
         'QUEUE_CONNECTION' => 'sync',
     ] as $key => $value) {
         $_ENV[$key] = $_SERVER[$key] = $value;
