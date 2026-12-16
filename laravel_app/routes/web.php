@@ -201,6 +201,15 @@ if (env('VERCEL') && env('PROVISION_TOKEN')) {
     });
 }
 
+// Examen final supervisado (acceso por enlace personal con token).
+Route::prefix('examen')->name('academico.exam.')->group(function () {
+    Route::get('/{token}', [\App\Http\Controllers\AcademicExamController::class, 'take'])->name('take');
+    Route::post('/{token}/iniciar', [\App\Http\Controllers\AcademicExamController::class, 'start'])->middleware('throttle:60,1')->name('start');
+    Route::post('/{token}/evento', [\App\Http\Controllers\AcademicExamController::class, 'event'])->middleware('throttle:300,1')->name('event');
+    Route::post('/{token}/guardar', [\App\Http\Controllers\AcademicExamController::class, 'save'])->middleware('throttle:180,1')->name('save');
+    Route::post('/{token}/enviar', [\App\Http\Controllers\AcademicExamController::class, 'submit'])->middleware('throttle:30,1')->name('submit');
+});
+
 // Entregas de alumnos: página abierta, sin sesión ni contraseña (no se enlaza ni se indexa).
 Route::get('/entregas', [\App\Http\Controllers\PublicDeliveryController::class, 'index'])->name('entregas');
 Route::get('/entregas/exportar/excel', [\App\Http\Controllers\PublicDeliveryController::class, 'excel'])->name('entregas.excel');
@@ -228,6 +237,8 @@ Route::prefix('academico')->name('academico.')->group(function () {
     Route::get('/{university}', [AcademicoController::class, 'university'])->name('university');
     Route::get('/{university}/{course}', [AcademicoController::class, 'course'])->name('course');
     Route::post('/{university}/{course}/acceso', [AcademicoController::class, 'unlockCourse'])->name('course.unlock');
+    Route::get('/{university}/{course}/examen-final', [\App\Http\Controllers\AcademicExamController::class, 'landing'])->name('exam.landing');
+    Route::post('/{university}/{course}/examen-final', [\App\Http\Controllers\AcademicExamController::class, 'enter'])->middleware('throttle:90,1')->name('exam.enter');
     Route::post('/{university}/{course}/entrega', [AcademicoController::class, 'deliveryStore'])->middleware('throttle:60,1')->name('delivery.store');
     Route::get('/{university}/{course}/participacion', [AcademicoController::class, 'participacion'])->name('participacion.index');
     Route::get('/{university}/{course}/participacion/{activity}', [AcademicoController::class, 'activity'])->name('activity.show');
@@ -353,6 +364,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/entregas/{delivery}/descargar', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'download'])->name('deliveries.download');
     Route::patch('/entregas/{delivery}', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'update'])->name('deliveries.update');
     Route::delete('/entregas/{delivery}', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'destroy'])->name('deliveries.destroy');
+    Route::get('/examenes', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'index'])->name('exams.index');
+    Route::get('/examenes/exportar/excel', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'excel'])->name('exams.excel');
+    Route::get('/examenes/{attempt}', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'show'])->name('exams.show');
+    Route::patch('/examenes/{attempt}', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'grade'])->name('exams.grade');
+    Route::delete('/examenes/{attempt}', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'destroy'])->name('exams.destroy');
     Route::patch('/academico/envios/{submission}', [AdminAcademicoController::class, 'updateStatus'])->name('academico.submissions.status');
 
     Route::get('/cursos/{course}/participantes', [CourseController::class, 'participants'])->name('courses.participants');

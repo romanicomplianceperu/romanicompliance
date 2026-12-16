@@ -50,6 +50,21 @@ class BundledFiles
             return response()->file($file, $headers);
         }
 
+        // Archivos que el seeder académico guarda desde database/seeders/data/*.b64 (logos y documentos del curso).
+        $b64 = [
+            'universities/unp.png' => ['unp-logo.png.b64', 'image/png'],
+            'universities/uprit.png' => ['uprit-logo.png.b64', 'image/png'],
+            'universities/utp.jpg' => ['utp-logo.jpg.b64', 'image/jpeg'],
+            'academico/caso-semana-1-derecho-mercantil-ii.pdf' => ['caso-semana-1.pdf.b64', 'application/pdf'],
+            'academico/rd-314-2026-jus-dgtaipd-dpdp.pdf' => ['rd-314-2026-jus-dgtaipd-dpdp.pdf.b64', 'application/pdf'],
+        ];
+        if (isset($b64[$publicPath])) {
+            $f = database_path('seeders/data/'.$b64[$publicPath][0]);
+            if (is_file($f)) {
+                return response(base64_decode((string) file_get_contents($f)), 200, $headers + ['Content-Type' => $b64[$publicPath][1]]);
+            }
+        }
+
         if ($publicPath === 'team/federico-chunga-fiestas.jpg') {
             $b64 = database_path('seeders/data/federico-chunga-fiestas.jpg.b64');
             if (is_file($b64)) {

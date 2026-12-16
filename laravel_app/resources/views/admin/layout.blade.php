@@ -143,6 +143,7 @@ img { max-width: 100%; display: block; }
       <a href="{{ route('admin.certificates.index') }}" class="{{ request()->routeIs('admin.certificates.*') ? 'active' : '' }}">Certificados</a>
       <a href="{{ route('admin.academico.index') }}" class="{{ request()->routeIs('admin.academico.*') ? 'active' : '' }}">Académico</a>
       <a href="{{ route('admin.deliveries.index') }}" class="{{ request()->routeIs('admin.deliveries.*') ? 'active' : '' }}">Entregas</a>
+      <a href="{{ route('admin.exams.index') }}" class="{{ request()->routeIs('admin.exams.*') ? 'active' : '' }}">Exámenes</a>
       <a href="{{ route('admin.internships.index') }}" class="{{ request()->routeIs('admin.internships.*') ? 'active' : '' }}">Solicitudes de pasantía</a>
       <a href="{{ route('admin.proyectos.index') }}" class="{{ request()->routeIs('admin.proyectos.*') ? 'active' : '' }}">Proyectos</a>
       <a href="{{ route('admin.empresas.index') }}" class="{{ request()->routeIs('admin.empresas.*') ? 'active' : '' }}">Empresas</a>

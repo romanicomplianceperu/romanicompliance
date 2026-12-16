@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Formularios públicos de las herramientas: protegidos con campo trampa y límite de envíos,
         // sin depender de la sesión (evita fallos por página abierta mucho tiempo o en caché).
-        $middleware->validateCsrfTokens(except: ['servicios/*/solicitud']);
+        $middleware->validateCsrfTokens(except: ['servicios/*/solicitud', 'examen/*']);
         // Detrás de Vercel el TLS termina en el proxy: se confía en sus cabeceras para generar enlaces https.
         if (env('VERCEL')) {
             $middleware->trustProxies(at: '*');
