@@ -66,6 +66,14 @@ if (! getenv('DB_HOST') && ! getenv('DB_URL') && $pgUrl) {
     }
 }
 
+// La ruta de preparación de la base (/_setup/...) corre antes de que existan las tablas de sesión y caché.
+if (str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/_setup/')) {
+    foreach (['SESSION_DRIVER' => 'array', 'CACHE_STORE' => 'array'] as $key => $value) {
+        $_ENV[$key] = $_SERVER[$key] = $value;
+        putenv("$key=$value");
+    }
+}
+
 require __DIR__.'/../laravel_app/vendor/autoload.php';
 
 $app = require_once __DIR__.'/../laravel_app/bootstrap/app.php';
