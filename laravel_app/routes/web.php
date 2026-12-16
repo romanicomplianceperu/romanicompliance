@@ -120,6 +120,19 @@ Route::get('/recursos/lecciones/{lesson}', [LearningLessonController::class, 're
 
 Route::get('/proyectos/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
 
+// En Vercel no existe public_html/storage: /storage/... sirve lo incluido en el repositorio o redirige al bucket público.
+if (env('VERCEL')) {
+    Route::get('/storage/{path}', function (string $path) {
+        abort_if(str_contains($path, '..'), 404);
+        if ($file = \App\Support\BundledFiles::path($path)) {
+            return response()->file($file);
+        }
+        abort_unless(env('AWS_BUCKET'), 404);
+
+        return redirect()->away(\Illuminate\Support\Facades\Storage::disk('public')->url($path));
+    })->where('path', '.*')->name('vercel.storage');
+}
+
 // Entregas de alumnos: página abierta, sin sesión ni contraseña (no se enlaza ni se indexa).
 Route::get('/entregas', [\App\Http\Controllers\PublicDeliveryController::class, 'index'])->name('entregas');
 Route::get('/entregas/exportar/excel', [\App\Http\Controllers\PublicDeliveryController::class, 'excel'])->name('entregas.excel');

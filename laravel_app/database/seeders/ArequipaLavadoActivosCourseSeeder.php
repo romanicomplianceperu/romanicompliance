@@ -142,6 +142,9 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
     /** La portada se copia a las dos raíces posibles del disco público (storage y public_html/storage). */
     private function copyCover(): void
     {
+        if (env('VERCEL')) {
+            return; // En Vercel la portada se sirve desde database/content (App\Support\BundledFiles).
+        }
         $src = database_path(self::SOURCE.'/portada-arequipa.svg');
         if (! is_file($src)) {
             return;
@@ -203,6 +206,9 @@ class ArequipaLavadoActivosCourseSeeder extends Seeder
     /** Copia los archivos del repositorio al almacenamiento público si todavía no están. */
     private function copyFiles(): void
     {
+        if (env('VERCEL')) {
+            return; // En Vercel los materiales se sirven desde database/content (App\Support\BundledFiles).
+        }
         $from = database_path(self::SOURCE);
         $to = storage_path('app/public/'.self::TARGET);
         if (! is_dir($from)) {

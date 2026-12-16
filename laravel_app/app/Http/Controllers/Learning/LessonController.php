@@ -13,14 +13,25 @@ class LessonController extends Controller
     public function resource(Request $request, Lesson $lesson)
     {
         abort_unless($lesson->file_path && $lesson->module->course->is_published, 404);
-        $path = storage_path('app/public/'.$lesson->file_path);
-        abort_unless(is_file($path), 404);
-        if ($request->boolean('descargar')) {
-            $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $name = \Illuminate\Support\Str::of($lesson->title)->replace('·', '-')->ascii()->replaceMatches('/[\\\\\/:*?"<>|]+/', '')->squish()->toString();
+        $ext = strtolower(pathinfo($lesson->file_path, PATHINFO_EXTENSION));
 
-            return response()->download($path, \Illuminate\Support\Str::of($lesson->title)->replace('·', '-')->ascii()->replaceMatches('/[\\\\\/:*?"<>|]+/', '')->squish()->toString().'.'.$ext);
+        // Archivos incluidos en el repositorio (database/content): se sirven desde allí, sin depender del disco.
+        $bundled = \App\Support\BundledFiles::path($lesson->file_path);
+        if ($bundled) {
+            return $request->boolean('descargar') ? response()->download($bundled, $name.'.'.$ext) : response()->file($bundled);
         }
-        return response()->file($path);
+
+        $path = storage_path('app/public/'.$lesson->file_path);
+        if (is_file($path)) {
+            return $request->boolean('descargar') ? response()->download($path, $name.'.'.$ext) : response()->file($path);
+        }
+
+        // Disco remoto (bucket S3 en Vercel).
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        abort_unless($disk->exists($lesson->file_path), 404);
+
+        return $request->boolean('descargar') ? $disk->download($lesson->file_path, $name.'.'.$ext) : redirect()->away($disk->url($lesson->file_path));
     }
 
     public function show(Request $request, Lesson $lesson)

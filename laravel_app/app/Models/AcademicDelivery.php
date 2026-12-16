@@ -9,7 +9,16 @@ use Illuminate\Support\Facades\Schema;
 /** Archivo que un alumno deja en la «casilla de entregas» de un curso (sin tarea ni cuenta de por medio). */
 class AcademicDelivery extends Model
 {
-    public const MAX_KB = 40960;
+    /** Máximo en KB. En Vercel cada petición admite solo ~4,5 MB; se configura con DELIVERY_MAX_MB. */
+    public static function maxKb(): int
+    {
+        return (int) round((float) env('DELIVERY_MAX_MB', 40) * 1024);
+    }
+
+    public static function maxMb(): int
+    {
+        return (int) round(static::maxKb() / 1024);
+    }
 
     public const EXTENSIONS = ['pdf', 'ppt', 'pptx', 'pps', 'ppsx', 'odp', 'doc', 'docx', 'xls', 'xlsx', 'zip', 'rar', 'jpg', 'jpeg', 'png'];
 

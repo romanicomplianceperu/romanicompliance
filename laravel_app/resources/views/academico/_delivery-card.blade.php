@@ -65,7 +65,7 @@
       <label class="dl-l">Archivo</label>
       <label class="dl-drop" id="dlDrop" for="dlFile">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg>
-        <span><b id="dlFileName">Elegir archivo</b><small id="dlFileInfo">PDF, PowerPoint, Word, Excel, imagen o ZIP · hasta 40 MB</small></span>
+        <span><b id="dlFileName">Elegir archivo</b><small id="dlFileInfo">PDF, PowerPoint, Word, Excel, imagen o ZIP · hasta {{ \App\Models\AcademicDelivery::maxMb() }} MB</small></span>
         <input type="file" id="dlFile" name="file" accept=".pdf,.ppt,.pptx,.pps,.ppsx,.odp,.doc,.docx,.xls,.xlsx,.zip,.rar,.jpg,.jpeg,.png" required>
       </label>
     </div>
@@ -84,7 +84,7 @@
   const f = document.getElementById('dlForm'); if (!f) return;
   const $ = (id) => document.getElementById(id);
   const file = $('dlFile'), err = $('dlErr'), bar = $('dlBar'), send = $('dlSend'), done = $('dlDone');
-  const MAX = {{ \App\Models\AcademicDelivery::MAX_KB }} * 1024;
+  const MAX = {{ \App\Models\AcademicDelivery::maxKb() }} * 1024;
   const OK = @json(\App\Models\AcademicDelivery::EXTENSIONS);
   const fail = (m) => { err.textContent = m; err.hidden = false; err.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   const size = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
@@ -92,7 +92,7 @@
     const x = file.files[0]; err.hidden = true;
     $('dlDrop').classList.toggle('has', !!x);
     $('dlFileName').textContent = x ? x.name : 'Elegir archivo';
-    $('dlFileInfo').textContent = x ? size(x.size) + ' · toque para cambiar' : 'PDF, PowerPoint, Word, Excel, imagen o ZIP · hasta 40 MB';
+    $('dlFileInfo').textContent = x ? size(x.size) + ' · toque para cambiar' : 'PDF, PowerPoint, Word, Excel, imagen o ZIP · hasta {{ \App\Models\AcademicDelivery::maxMb() }} MB';
   });
   $('dlAgain').addEventListener('click', () => { done.hidden = true; f.hidden = false; f.reset(); file.dispatchEvent(new Event('change')); $('dlName').focus(); });
   f.addEventListener('submit', (e) => {
@@ -103,7 +103,7 @@
     if (!x) return fail('Elija el archivo que desea entregar.');
     const ext = x.name.split('.').pop().toLowerCase();
     if (OK.indexOf(ext) < 0) return fail('Formato no permitido. Use PDF, PowerPoint, Word, Excel, imagen o ZIP.');
-    if (x.size > MAX) return fail('El archivo pesa ' + size(x.size) + '. El máximo es 40 MB.');
+    if (x.size > MAX) return fail('El archivo pesa ' + size(x.size) + '. El máximo es {{ \App\Models\AcademicDelivery::maxMb() }} MB.');
     const fd = new FormData(f); fd.set('student_name', name);
     const xhr = new XMLHttpRequest();
     xhr.open('POST', f.action); xhr.setRequestHeader('Accept', 'application/json'); xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');

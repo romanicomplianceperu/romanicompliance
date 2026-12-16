@@ -70,14 +70,14 @@ class AcademicoController extends Controller
         $data = $request->validate([
             'student_name' => ['required', 'string', 'max:160', 'regex:/^\S{2,}(\s+\S{2,})+$/u'],
             'comments' => ['nullable', 'string', 'max:1500'],
-            'file' => ['required', 'file', 'max:'.AcademicDelivery::MAX_KB, 'extensions:'.implode(',', AcademicDelivery::EXTENSIONS)],
+            'file' => ['required', 'file', 'max:'.AcademicDelivery::maxKb(), 'extensions:'.implode(',', AcademicDelivery::EXTENSIONS)],
         ], [
             'student_name.required' => 'Escriba su nombre completo.',
             'student_name.regex' => 'Escriba su nombre y apellido completos.',
-            'file.required' => 'Adjunte el archivo. Si ya lo eligió, puede pesar demasiado (máximo 40 MB).',
-            'file.max' => 'El archivo pesa más de 40 MB.',
+            'file.required' => 'Adjunte el archivo. Si ya lo eligió, puede pesar demasiado (máximo '.AcademicDelivery::maxMb().' MB).',
+            'file.max' => 'El archivo pesa más de '.AcademicDelivery::maxMb().' MB.',
             'file.extensions' => 'Formato no permitido. Use PDF, PowerPoint, Word, Excel, imagen o ZIP.',
-            'file.uploaded' => 'No se pudo subir el archivo. Puede pesar demasiado (máximo 40 MB); inténtelo de nuevo.',
+            'file.uploaded' => 'No se pudo subir el archivo. Puede pesar demasiado (máximo '.AcademicDelivery::maxMb().' MB); inténtelo de nuevo.',
         ]);
 
         abort_unless(AcademicDelivery::ensureTable(), 503);

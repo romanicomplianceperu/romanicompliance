@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
  * Grupo de trabajo de un taller: lo crea un representante y sus compañeros entran con un código corto (p. ej. LA123).
- * Se guarda en un archivo por curso (storage/framework/course-groups/{id}.json), sin depender de tablas ni migraciones.
+ * Se guarda en la caché persistente de la aplicación (tabla cache), sin tablas propias ni archivos: funciona igual en Hostinger y en Vercel.
  */
 class CourseGroup
 {
@@ -18,44 +19,33 @@ class CourseGroup
 
     public array $members = [];
 
-    private static function path(int $courseId): string
+    private static function key(int $courseId): string
     {
-        return storage_path('framework/course-groups/'.$courseId.'.json');
+        return 'course_groups_'.$courseId;
     }
 
-    /** Lee y modifica el archivo con bloqueo para que dos inscripciones a la vez no se pisen. */
+    /** Lee y modifica los grupos del curso con un candado, para que dos inscripciones a la vez no se pisen. */
     private static function mutate(int $courseId, callable $fn)
     {
-        $path = static::path($courseId);
-        if (! is_dir(dirname($path))) {
-            @mkdir(dirname($path), 0775, true);
-        }
-        $h = fopen($path, 'c+');
-        if (! $h) {
-            throw new \RuntimeException('No se pudo abrir el archivo de grupos.');
-        }
+        $lock = Cache::lock('lock_'.static::key($courseId), 10);
+        $lock->block(8);
         try {
-            flock($h, LOCK_EX);
-            $raw = stream_get_contents($h);
-            $data = $raw ? (json_decode($raw, true) ?: []) : [];
+            $data = Cache::get(static::key($courseId), []);
+            $data = is_array($data) ? $data : [];
             $result = $fn($data);
-            ftruncate($h, 0);
-            rewind($h);
-            fwrite($h, json_encode($data, JSON_UNESCAPED_UNICODE));
-            fflush($h);
+            Cache::forever(static::key($courseId), $data);
 
             return $result;
         } finally {
-            flock($h, LOCK_UN);
-            fclose($h);
+            optional($lock)->release();
         }
     }
 
     private static function read(int $courseId): array
     {
-        $path = static::path($courseId);
+        $data = Cache::get(static::key($courseId), []);
 
-        return is_file($path) ? (json_decode((string) file_get_contents($path), true) ?: []) : [];
+        return is_array($data) ? $data : [];
     }
 
     private static function hydrate(int $courseId, string $code, array $row): self

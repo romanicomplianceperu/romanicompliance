@@ -84,8 +84,9 @@ class CertificateService
     {
         $verifyUrl = route('certificates.verify', $certificate->code);
 
+        // Sin la extensión GD (p. ej. en Vercel) el QR se genera como SVG, que Dompdf también dibuja.
         $qrCode = (new Builder(
-            writer: new PngWriter(),
+            writer: extension_loaded('gd') ? new PngWriter() : new \Endroid\QrCode\Writer\SvgWriter(),
             data: $verifyUrl,
             size: 220,
             margin: 6,
