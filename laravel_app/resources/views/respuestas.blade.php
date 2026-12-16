@@ -4,88 +4,92 @@
 @section('robots', 'noindex, nofollow')
 
 @section('styles')
-.rs-hero { padding: clamp(36px, 5vw, 70px) 0 18px; }
+.rs-hero { padding: clamp(36px, 5vw, 70px) 0 12px; }
 .rs-hero .lead { margin-top: 10px; }
-.rs-bar { display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; margin: 20px 0 14px; }
-.rs-bar input, .rs-bar select { min-width: 0; padding: 13px 15px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; color: var(--ink); }
-.rs-bar button { padding: 13px 20px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.rs-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 18px; margin-bottom: 14px; border-radius: 18px; background: linear-gradient(150deg, #2a5ce8, #153aa8); color: #fff; font-weight: 700; }
-.rs-top a { padding: 10px 16px; border-radius: 12px; background: #fff; color: var(--blue); font-weight: 800; }
-.rs-card { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 20px; background: #fff; overflow: hidden; }
-.rs-card > summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, auto); gap: 10px 18px; align-items: center; padding: 16px 18px; cursor: pointer; }
-.rs-card > summary::-webkit-details-marker { display: none; }
-.rs-n { font-weight: 800; line-height: 1.25; } .rs-n small { display: block; color: var(--muted); font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
-.rs-pill { padding: 6px 12px; border-radius: 999px; background: var(--soft); font-weight: 800; font-size: .84rem; white-space: nowrap; }
-.rs-pill.bad { background: #FDE2E2; color: #9A2B2B; } .rs-pill.ok { background: #E6F6EF; color: #0E8A5F; }
-.rs-body { padding: 4px 18px 20px; border-top: 1px solid var(--line); }
-.rs-body h4 { margin: 18px 0 8px; font-size: .95rem; font-weight: 800; }
-.rs-q { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .9rem; line-height: 1.5; }
-.rs-ok { color: #0E8A5F; font-weight: 700; } .rs-no { color: #B3303A; font-weight: 700; }
-.rs-ans { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 12px; margin: 6px 0; border-radius: 12px; background: var(--soft); }
-.rs-ev { max-height: 240px; overflow: auto; font-size: .82rem; border: 1px solid var(--line); border-radius: 12px; }
-.rs-ev table { width: 100%; border-collapse: collapse; } .rs-ev td { padding: 6px 10px; border-bottom: 1px solid var(--line); }
-.rs-gr input[type=number] { width: 84px; padding: 8px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; font-weight: 800; text-align: center; }
-.rs-gr textarea { width: 100%; min-height: 60px; padding: 10px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; }
-.rs-save { margin-top: 10px; padding: 12px 20px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.rs-empty { padding: 34px 20px; text-align: center; border: 1.5px dashed var(--line); border-radius: 20px; color: var(--muted); }
-@media (max-width: 820px) { .rs-bar { grid-template-columns: 1fr; } .rs-card > summary { grid-template-columns: 1fr 1fr; } .rs-n { grid-column: 1 / -1; } }
+.rs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; margin-top: 14px; }
+.rs-c { display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 24px 50px -36px rgba(10,23,48,.6); }
+.rs-ch { padding: 22px 22px 18px; color: #fff; background: linear-gradient(150deg, #2a5ce8 0%, #1F4FD8 50%, #153aa8 100%); }
+.rs-ch small { display: block; font-weight: 700; opacity: .85; }
+.rs-ch h2 { margin: 4px 0 12px; font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: #fff; }
+.rs-big { display: flex; align-items: baseline; gap: 10px; }
+.rs-big b { font-size: 3rem; line-height: 1; font-weight: 800; }
+.rs-big span { font-weight: 700; opacity: .92; }
+.rs-sub { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; font-size: .8rem; font-weight: 700; }
+.rs-sub i { font-style: normal; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.18); }
+.rs-act { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.rs-act button, .rs-act a { padding: 11px 16px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-weight: 800; font-size: .9rem; cursor: pointer; }
+.rs-act button.p { background: var(--blue); border-color: var(--blue); color: #fff; }
+.rs-list { margin: 0; padding: 6px 0; list-style: none; max-height: 520px; overflow: auto; }
+.rs-list li { border-bottom: 1px solid var(--line); }
+.rs-list li:last-child { border-bottom: 0; }
+.rs-list a { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 12px 18px; }
+.rs-list a:hover { background: var(--soft); }
+.rs-list .n { color: var(--muted); font-weight: 800; font-size: .85rem; }
+.rs-list .nm { font-weight: 700; line-height: 1.3; -webkit-user-select: text; user-select: text; }
+.rs-list .nm small { display: block; color: var(--muted); font-weight: 600; }
+.rs-tag { padding: 5px 11px; border-radius: 999px; font-weight: 800; font-size: .78rem; white-space: nowrap; background: #FFF1D6; color: #8A5A00; }
+.rs-tag.ok { background: #E6F6EF; color: #0E8A5F; }
+.rs-empty { padding: 26px 18px; color: var(--muted); text-align: center; }
+.rs-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 13px 20px; border-radius: 14px; background: #0B1730; color: #fff; font-weight: 800; z-index: 200; }
+.rs-ta { position: absolute; left: -9999px; top: 0; }
 @endsection
 
 @section('content')
-<section class="rs-hero">
-  <div class="wrap">
-    <div class="kicker">Examen final</div>
-    <h1 class="display">Respuestas</h1>
-    <p class="lead">Intentos enviados con sus respuestas, incidencias registradas y calificación. Toque un alumno para ver el detalle.</p>
-    <form class="rs-bar" method="GET" action="{{ route('respuestas') }}">
-      <input type="search" name="q" value="{{ $q }}" placeholder="Buscar por alumno, correo o código" aria-label="Buscar">
-      <select name="curso" aria-label="Curso" onchange="this.form.submit()"><option value="">Todos los cursos</option>@foreach($courses as $c)<option value="{{ $c->id }}" @selected($courseId === $c->id)>{{ $c->name }}</option>@endforeach</select>
-      <select name="estado" aria-label="Estado" onchange="this.form.submit()"><option value="">Solo enviados</option><option value="todos" @selected($all)>Todos (incluye en curso)</option></select>
-      <button type="submit">Buscar</button>
-    </form>
-  </div>
-</section>
-<section class="sec" style="padding-top:0"><div class="wrap">
-  @if(session('success'))<div class="rs-top" style="background:#0E8A5F">{{ session('success') }}</div>@endif
-  <div class="rs-top"><span>{{ $attempts->count() }} {{ $attempts->count() === 1 ? 'intento' : 'intentos' }}</span><a href="{{ route('respuestas.excel', request()->only('curso', 'estado', 'q') ? ['course' => $courseId, 'q' => $q] : []) }}" data-no-loader download>Descargar Excel con notas</a></div>
-  @forelse($attempts as $a)
-    @php($max = \App\Support\AcademicExams::openMax(\App\Support\AcademicExams::bank($a->course->slug)))
-    @php($grade = $a->finalGrade($max))
-    <details class="rs-card" id="a{{ $a->id }}" @if(request('abrir') == $a->id) open @endif>
-      <summary>
-        <div class="rs-n">{{ $a->student_name }}<small>{{ $a->student_ref }} · {{ $a->course->name }}</small></div>
-        <span class="rs-pill {{ $a->status === 'enviado' ? 'ok' : '' }}">{{ $a->status }}</span>
-        <span class="rs-pill">{{ $a->submitted_at?->format('d/m H:i') ?? '—' }}</span>
-        <span class="rs-pill {{ $a->infractions ? 'bad' : '' }}">{{ $a->infractions }} incidencias</span>
-        <span class="rs-pill">Nota: {{ $grade ?? '—' }}</span>
-      </summary>
-      <div class="rs-body">
-        <p style="margin:12px 0 0;color:var(--muted)">Inicio {{ $a->started_at?->format('d/m/Y H:i:s') ?? '—' }} · Duración {{ $a->durationLabel() }} · Automático {{ $a->auto_score !== null ? rtrim(rtrim(number_format($a->auto_score, 2), '0'), '.').' / '.(int) $a->auto_max : '—' }}</p>
-        @if($details[$a->id])
-          <form class="rs-gr" method="POST" action="{{ route('respuestas.calificar', $a) }}">@csrf @method('PATCH')
-            <h4>Preguntas abiertas (0 a {{ (int) $openMax }} puntos cada una)</h4>
-            @foreach($details[$a->id]['open'] as $i => $o)
-              <div class="rs-q"><b>{{ $i + 1 }}. {{ $o['q'] }}</b><div class="rs-ans">{{ $o['given'] !== '' ? $o['given'] : '(sin respuesta)' }}</div>
-              Puntaje: <input type="number" name="scores[op{{ $i }}]" min="0" max="{{ (int) $openMax }}" step="0.25" value="{{ $a->open_scores['op'.$i] ?? '' }}"> / {{ (int) $openMax }}</div>
-            @endforeach
-            <textarea name="feedback" placeholder="Comentario general (opcional)">{{ $a->feedback }}</textarea>
-            <button class="rs-save" type="submit">Guardar calificación</button>
-          </form>
-          <h4>Opción múltiple</h4>
-          @foreach($details[$a->id]['mc'] as $i => $m)<div class="rs-q"><b>{{ $i + 1 }}. {{ $m['q'] }}</b><div class="{{ $m['ok'] ? 'rs-ok' : 'rs-no' }}">{{ $m['ok'] ? '✓' : '✗' }} {{ $m['given'] ?? '(sin responder)' }}</div></div>@endforeach
-          <h4>Verdadero o falso</h4>
-          @foreach($details[$a->id]['tf'] as $i => $m)<div class="rs-q"><b>{{ $i + 1 }}. {{ $m['q'] }}</b><div class="{{ $m['ok'] ? 'rs-ok' : 'rs-no' }}">{{ $m['ok'] ? '✓' : '✗' }} {{ $m['given'] ?? '(sin responder)' }}</div></div>@endforeach
-          <h4>Completar con selectores</h4>
-          @foreach($details[$a->id]['cloze'] as $i => $m)<div class="rs-q"><b>{{ $i + 1 }}. {{ $m['t'] }}</b>@foreach($m['parts'] as $k => $p)<div class="{{ $p['ok'] ? 'rs-ok' : 'rs-no' }}">Espacio {{ $k + 1 }}: {{ $p['ok'] ? '✓' : '✗' }} {{ $p['given'] ?? '(sin responder)' }}</div>@endforeach</div>@endforeach
-        @else
-          <p>Este alumno todavía no comenzó el examen.</p>
-        @endif
-        <h4>Registro de incidencias ({{ count($a->events ?? []) }})</h4>
-        <div class="rs-ev"><table>@forelse($a->events ?? [] as $e)<tr><td>{{ $e['at'] ?? '' }}</td><td><b>{{ $e['type'] ?? '' }}</b></td><td>{{ $e['d'] ?? '' }}</td></tr>@empty<tr><td>Sin incidencias.</td></tr>@endforelse</table></div>
-      </div>
-    </details>
-  @empty
-    <div class="rs-empty">Todavía no hay intentos{{ $all ? '' : ' enviados' }}{{ $q || $courseId ? ' con ese filtro' : '' }}.</div>
-  @endforelse
+<section class="rs-hero"><div class="wrap">
+  <div class="kicker">Examen final</div>
+  <h1 class="display">Respuestas</h1>
+  <p class="lead">Alumnos que rindieron el examen en cada curso, con el número de registros. Toque un alumno para ver sus respuestas y calificar las preguntas abiertas.</p>
 </div></section>
+
+<section class="sec" style="padding-top:8px"><div class="wrap">
+  @if(session('success'))<div class="rs-toast" id="flash">{{ session('success') }}</div><script>setTimeout(function(){var f=document.getElementById('flash');if(f)f.remove();},4500)</script>@endif
+  <div class="rs-grid">
+  @foreach($groups as $g)
+    @php($c = $g['course'])
+    @php($lista = "Relación de alumnos que rindieron el examen final — ".$c->name." (".($c->university->short_name ?? 'UNP').")\nTotal registrados: ".$g['done']->count()."\n\n".$g['done']->values()->map(fn ($a, $i) => ($i + 1).'. '.$a->student_name.' — '.$a->student_ref)->implode("\n"))
+    <article class="rs-c">
+      <div class="rs-ch">
+        <small>{{ $c->university->short_name ?? '' }} · Examen final</small>
+        <h2>{{ $c->name }}</h2>
+        <div class="rs-big"><b>{{ $g['done']->count() }}</b><span>{{ $g['done']->count() === 1 ? 'registro' : 'registros' }}</span></div>
+        <div class="rs-sub">
+          <i>{{ $g['pending'] }} por calificar</i>
+          @if($g['running'])<i>{{ $g['running'] }} rindiendo ahora</i>@endif
+        </div>
+      </div>
+      <div class="rs-act">
+        <button type="button" class="p" data-copy="c{{ $c->id }}">Copiar relación de alumnos</button>
+        <a href="{{ route('respuestas.excel', ['course' => $c->id]) }}" data-no-loader download>Excel con notas</a>
+      </div>
+      <textarea class="rs-ta" id="c{{ $c->id }}" readonly tabindex="-1">{{ $lista }}</textarea>
+      @if($g['done']->isEmpty())
+        <div class="rs-empty">Todavía no hay exámenes enviados en este curso.</div>
+      @else
+        <ol class="rs-list" style="padding:6px 0">
+          @foreach($g['done'] as $i => $a)
+            @php($falta = count($a->open_scores ?? []) < count(\App\Support\AcademicExams::bank($c->slug)['open']))
+            <li><a href="{{ route('respuestas.alumno', $a) }}">
+              <span class="n">{{ $i + 1 }}</span>
+              <span class="nm">{{ $a->student_name }}<small>{{ $a->student_ref }}</small></span>
+              <span class="rs-tag {{ $falta ? '' : 'ok' }}">{{ $falta ? 'Por calificar' : 'Nota '.$a->finalGrade($g['max']) }}</span>
+            </a></li>
+          @endforeach
+        </ol>
+      @endif
+    </article>
+  @endforeach
+  </div>
+</div></section>
+<script>
+(function () {
+  function flash(t) { var d = document.createElement('div'); d.className = 'rs-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var ta = document.getElementById(b.dataset.copy), text = ta.value;
+      function fallback() { ta.style.position = 'fixed'; ta.style.left = '0'; ta.select(); ta.setSelectionRange(0, text.length); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.style.position = ''; ta.style.left = ''; flash(ok ? 'Relación copiada. Ya puede pegarla en un mensaje.' : 'No se pudo copiar automáticamente.'); }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { flash('Relación copiada. Ya puede pegarla en un mensaje.'); }, fallback); else fallback();
+    });
+  });
+})();
+</script>
 @endsection

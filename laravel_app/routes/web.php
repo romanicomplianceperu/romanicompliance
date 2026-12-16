@@ -138,7 +138,7 @@ if (env('VERCEL')) {
 if (env('VERCEL') && env('PROVISION_TOKEN')) {
     Route::get('/_setup/{token}/{step}', function (string $token, string $step) {
         abort_unless(hash_equals((string) env('PROVISION_TOKEN'), $token), 404);
-        $seeders = ['TeamSeeder', 'AcademicoSeeder', 'AcademicoDerechoInformaticoSeeder', 'AcademicoDerechoProcesalAdministrativoSeeder', 'AcademicoSemana2Seeder', 'AcademicoInformaticoSemana3Seeder', 'AcademicoMercantilSemana3Seeder', 'AcademicoInformaticoSemana6Seeder', 'AcademicoSemana7Seeder', 'AcademicoProcesalSemana8Seeder', 'SplaftDemoCourseSeeder', 'AdditionalDemoCoursesSeeder', 'InteractiveCourseSeeder', 'EmbajadaLavadoActivosCourseSeeder', 'ArticlesDemoSeeder', 'MatrizRiesgosLaftFintechSeeder', 'ListasInternacionalesFtFpadmSeeder', 'RedDigitalProjectSeeder'];
+        $seeders = ['TeamSeeder', 'AcademicoSeeder', 'AcademicoDerechoInformaticoSeeder', 'AcademicoDerechoProcesalAdministrativoSeeder', 'AcademicoSemana2Seeder', 'AcademicoInformaticoSemana3Seeder', 'AcademicoMercantilSemana3Seeder', 'AcademicoInformaticoSemana6Seeder', 'AcademicoSemana7Seeder', 'AcademicoProcesalSemana8Seeder', 'SplaftDemoCourseSeeder', 'AdditionalDemoCoursesSeeder', 'EmbajadaLavadoActivosCourseSeeder', 'ArticlesDemoSeeder', 'MatrizRiesgosLaftFintechSeeder', 'ListasInternacionalesFtFpadmSeeder', 'RedDigitalProjectSeeder'];
         set_time_limit(55);
         // Migraciones y seeders por la conexión directa (sin pool): el pool de Neon no admite bien las transacciones de DDL.
         if ($direct = env('DATABASE_URL_UNPOOLED')) {
@@ -212,6 +212,7 @@ Route::prefix('examen')->name('academico.exam.')->group(function () {
 
 // Respuestas del examen final: página abierta (sin sesión), para revisar intentos enviados y calificar las abiertas.
 Route::get('/respuestas', [\App\Http\Controllers\PublicExamResultsController::class, 'index'])->name('respuestas');
+Route::get('/respuestas/alumno/{attempt}', [\App\Http\Controllers\PublicExamResultsController::class, 'alumno'])->name('respuestas.alumno');
 Route::get('/respuestas/exportar/excel', [\App\Http\Controllers\PublicExamResultsController::class, 'excelPublic'])->name('respuestas.excel');
 Route::patch('/respuestas/{attempt}', [\App\Http\Controllers\PublicExamResultsController::class, 'gradePublic'])->middleware('throttle:120,1')->name('respuestas.calificar');
 

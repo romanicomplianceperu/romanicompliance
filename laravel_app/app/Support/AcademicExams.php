@@ -12,16 +12,19 @@ class AcademicExams
 {
     public const MINUTES = 90;
 
-    public const OPEN_MAX = 3.0;
+    /** Puntaje máximo de cada pregunta abierta (5 abiertas = 10 puntos). */
+    public const OPEN_MAX = 2.0;
+
+    /** Puntos por pregunta de cada parte; el examen suma 20: 5 + 2,5 + 2,5 automáticos y 10 por las abiertas. */
+    public const POINTS = ['mc' => 0.5, 'tf' => 0.25, 'cloze' => 0.5];
 
     /** Slugs de curso con examen final -> archivo del banco. */
     public const COURSES = [
         'derecho-mercantil-ii' => 'derecho-mercantil-ii',
         'derecho-informatico' => 'derecho-informatico',
-        'derecho-procesal-administrativo' => 'derecho-procesal-administrativo',
     ];
 
-    /** Cursos donde la tarjeta del examen reemplaza a la casilla de entregas (en Procesal Administrativo conviven). */
+    /** Cursos donde la tarjeta del examen reemplaza a la casilla de entregas (Procesal Administrativo no tiene examen y conserva su casilla). */
     public const REPLACES_DELIVERY = ['derecho-mercantil-ii', 'derecho-informatico'];
 
     public static function has(string $courseSlug): bool
@@ -101,21 +104,21 @@ class AcademicExams
         $score = 0.0;
         $max = 0.0;
         foreach ($bank['mc'] as $i => $q) {
-            $max += 1;
+            $max += self::POINTS['mc'];
             $pos = $answers['mc'.$i] ?? null;
             if (is_numeric($pos) && isset($layout['perm']['mc'.$i][(int) $pos]) && $layout['perm']['mc'.$i][(int) $pos] === $q['c']) {
-                $score += 1;
+                $score += self::POINTS['mc'];
             }
         }
         foreach ($bank['tf'] as $i => $q) {
-            $max += 1;
+            $max += self::POINTS['tf'];
             $a = $answers['tf'.$i] ?? null;
             if (is_bool($a) && $a === $q['a']) {
-                $score += 1;
+                $score += self::POINTS['tf'];
             }
         }
         foreach ($bank['cloze'] as $i => $q) {
-            $max += 1;
+            $max += self::POINTS['cloze'];
             $given = $answers['cl'.$i] ?? [];
             $ok = 0;
             foreach ($q['b'] as $b => $blank) {
@@ -124,10 +127,43 @@ class AcademicExams
                     $ok++;
                 }
             }
-            $score += $ok / count($q['b']);
+            $score += self::POINTS['cloze'] * $ok / count($q['b']);
         }
 
         return [round($score, 2), $max];
+    }
+
+    /** Sugerencia automática (0 a OPEN_MAX) para una respuesta abierta, según cuánto cubre los conceptos clave del criterio. Es solo una ayuda: el docente decide. */
+    public static function suggest(string $hint, string $answer): float
+    {
+        $norm = fn (string $t) => preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(\Illuminate\Support\Str::ascii($t)));
+        $answer = $norm($answer);
+        if (mb_strlen(trim($answer)) < 40) {
+            return 0.0;
+        }
+        $stems = [];
+        foreach (preg_split('/\s+/', $norm($hint)) as $w) {
+            if (strlen($w) >= 5 || ctype_digit($w) && strlen($w) >= 2) {
+                $stems[substr($w, 0, 6)] = true;
+            }
+        }
+        if (! $stems) {
+            return 0.0;
+        }
+        $hits = 0;
+        foreach (array_keys($stems) as $st) {
+            if (str_contains(' '.$answer, ' '.$st)) {
+                $hits++;
+            }
+        }
+        $ratio = $hits / count($stems);
+        $words = str_word_count($answer);
+        $score = $ratio >= .55 ? self::OPEN_MAX : ($ratio >= .4 ? self::OPEN_MAX * .75 : ($ratio >= .25 ? self::OPEN_MAX * .5 : ($ratio >= .1 ? self::OPEN_MAX * .25 : 0)));
+        if ($words < 25) {
+            $score = min($score, self::OPEN_MAX * .5);
+        }
+
+        return round($score * 4) / 4;
     }
 
     public static function openMax(array $bank): float

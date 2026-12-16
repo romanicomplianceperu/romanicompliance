@@ -17,6 +17,17 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 body.veil #exam, body.veil #bar { visibility: hidden; }
 @media print { body * { display: none !important; } body::before { content: 'Impresión no permitida'; display: block; font-size: 24px; } }
 #wm { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: .09; }
+/* Aviso antifoto: texto rojo con el nombre del alumno, siempre visible, para que cualquier foto o captura lo incluya. */
+#pw { position: fixed; inset: 0; z-index: 41; pointer-events: none; }
+#pwTile { position: absolute; inset: 0; opacity: .2; }
+#pwBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; pointer-events: none; padding: 7px 10px; background: rgba(200,28,28,.94); color: #fff; font-weight: 800; font-size: .8rem; letter-spacing: .04em; text-align: center; text-transform: uppercase; line-height: 1.25; }
+#pwTop { position: fixed; left: 0; right: 0; top: 0; z-index: 45; pointer-events: none; height: 4px; background: #C81C1C; }
+#pwBig { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: none; place-items: center; background: rgba(214,40,40,.14); text-align: center; }
+#pwBig.on { display: grid; }
+#pwBig b { display: block; font-size: clamp(2.2rem, 11vw, 6.5rem); line-height: 1; font-weight: 800; letter-spacing: .02em; color: rgba(200,28,28,.88); transform: rotate(-12deg); text-shadow: 0 2px 0 rgba(255,255,255,.7); }
+#pwBig span { display: inline-block; margin-top: 14px; padding: 8px 18px; border-radius: 12px; background: rgba(200,28,28,.92); color: #fff; font-weight: 800; font-size: clamp(1rem, 4vw, 1.6rem); transform: rotate(-12deg); }
+body.veil #pw, body.veil #pwBar { display: none; }
+main { padding-bottom: 150px; }
 /* Texto protegido: vive en atributos, no en el DOM, así no se puede copiar ni arrastrar a otra aplicación. */
 .w::before { content: attr(data-t); }
 .w { white-space: normal; }
@@ -96,6 +107,8 @@ textarea.op:focus { outline: none; border-color: var(--blue); }
 </head>
 <body>
 <div id="wm" aria-hidden="true"></div>
+<div id="pw" aria-hidden="true"><div id="pwTile"></div></div><div id="pwTop" aria-hidden="true"></div><div id="pwBar" aria-hidden="true"></div>
+<div id="pwBig" aria-hidden="true"><div><b>PROHIBIDO FOTOGRAFIAR</b><span id="pwName"></span></div></div>
 
 <header class="bar" id="bar" hidden>
   <div class="tt">{{ $title }}<small id="who"></small></div>
@@ -143,6 +156,17 @@ $cfg = [
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200"><text x="20" y="110" transform="rotate(-24 180 100)" font-family="Arial" font-size="17" font-weight="700" fill="#0B1730">' + txt.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text></svg>';
     $('wm').style.backgroundImage = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
   })();
+
+  /* ---------- Aviso rojo antifoto con el nombre del alumno ---------- */
+  (function () {
+    const nm = String(C.name).toUpperCase();
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="230"><text x="20" y="120" transform="rotate(-24 230 115)" font-family="Arial" font-size="20" font-weight="800" fill="#C81C1C">PROHIBIDO FOTOGRAFIAR · ' + nm.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text></svg>';
+    $('pwTile').style.backgroundImage = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
+    $('pwBar').textContent = 'PROHIBIDO FOTOGRAFIAR · ' + nm + ' · ' + String(C.ref).toUpperCase() + (mobile ? ' · NO SE PUEDE TOMAR CAPTURA DE PANTALLA' : '');
+    $('pwName').textContent = nm;
+  })();
+  function antiPhoto(on) { $('pwBig').classList.toggle('on', !!on); }
 
   /* ---------- Registro de incidencias ---------- */
   const queue = [];
@@ -240,6 +264,9 @@ $cfg = [
     el.textContent = 'Inactividad: ' + idle + ' s';
     el.classList.toggle('warn', idle >= 30 && idle < 60); el.classList.toggle('bad', idle >= 60);
     $('idleBanner').hidden = idle < 60;
+    antiPhoto(idle >= 12 && !S.away);
+    if (idle >= 12 && !S.photoLogged) { S.photoLogged = true; quiet('inactividad_antifoto', 'Inactividad de ' + idle + ' s: se mostró el aviso PROHIBIDO FOTOGRAFIAR'); }
+    if (idle < 12) S.photoLogged = false;
   }, 1000);
 
   /* ---------- Reglas, una por una ---------- */
@@ -283,6 +310,7 @@ $cfg = [
     S.skew = d.now - Date.now(); S.expires = d.expires; S.q = d.questions; S.ans = d.answers && !Array.isArray(d.answers) ? d.answers : {};
     $('rules').hidden = true; S.started = true; S.lastActive = Date.now();
     $('who').textContent = C.name + ' · ' + C.ref;
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) toast('No se puede tomar captura de pantalla. Cada captura o foto lleva su nombre en rojo.');
     renderExam(); tick(); setInterval(tick, 250); setInterval(autosave, 15000);
     $('intro').hidden = false; $('bigTimer').textContent = fmt(S.expires - (Date.now() + S.skew));
     setTimeout(() => { $('intro').classList.add('out'); $('bar').hidden = false; $('exam').hidden = false; setTimeout(() => { $('intro').hidden = true; }, 900); }, 5200);

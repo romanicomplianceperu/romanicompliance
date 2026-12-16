@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\AcademicActivity;
+use App\Models\AcademicCourse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class BundledSeeders
 {
-    private const VERSION = 'v3';
+    private const VERSION = 'v4';
 
     private const SEEDERS = [
         \Database\Seeders\AcademicoProcesalSemana8Seeder::SLUG => \Database\Seeders\AcademicoProcesalSemana8Seeder::class,
@@ -52,6 +53,18 @@ class BundledSeeders
         }
     }
 
+    /**
+     * «Cuestiones problemáticas del delito de lavado de activos» es un programa de la Embajada (curso normal), no una
+     * asignatura de la UNP: se retira del Espacio Académico si alguna carga anterior la creó allí.
+     */
+    private static function retireNonUnpCourses(): void
+    {
+        foreach (AcademicCourse::where('slug', 'cuestiones-problematicas-lavado-activos')->get() as $course) {
+            $course->activities()->get()->each->delete();
+            $course->delete();
+        }
+    }
+
     public static function ensure(): void
     {
         $key = 'bundled_seeders_'.self::VERSION;
@@ -72,6 +85,7 @@ class BundledSeeders
                 }
             }
             self::fixProcesalSemana8();
+            self::retireNonUnpCourses();
             rescue(fn () => Cache::forever($key, true), null, false);
         } catch (\Throwable $e) {
             Log::warning('No se pudo publicar una actividad incluida: '.$e->getMessage());

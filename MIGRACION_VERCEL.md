@@ -63,7 +63,7 @@ DB_CONNECTION=pgsql DB_URL="<URL sin pool de Neon>" DB_SSLMODE=require php artis
 for s in TeamSeeder AcademicoSeeder AcademicoDerechoInformaticoSeeder AcademicoDerechoProcesalAdministrativoSeeder \
          AcademicoSemana2Seeder AcademicoInformaticoSemana3Seeder AcademicoMercantilSemana3Seeder \
          AcademicoInformaticoSemana6Seeder AcademicoSemana7Seeder AcademicoProcesalSemana8Seeder \
-         SplaftDemoCourseSeeder AdditionalDemoCoursesSeeder InteractiveCourseSeeder EmbajadaLavadoActivosCourseSeeder \
+         SplaftDemoCourseSeeder AdditionalDemoCoursesSeeder EmbajadaLavadoActivosCourseSeeder \
          ArticlesDemoSeeder MatrizRiesgosLaftFintechSeeder ListasInternacionalesFtFpadmSeeder RedDigitalProjectSeeder; do
   DB_CONNECTION=pgsql DB_URL="<URL>" DB_SSLMODE=require php artisan db:seed --class=$s --force
 done

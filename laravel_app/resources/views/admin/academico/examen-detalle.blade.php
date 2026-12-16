@@ -24,19 +24,9 @@
 </tbody></table></div></div>
 
 @if($readable)
-<form method="POST" action="{{ route('admin.exams.grade', $a) }}">@csrf @method('PATCH')
-<div class="card ed-sec"><h3 style="font-size:1rem;margin:0 0 8px;">Preguntas abiertas — califique de 0 a {{ (int) $openMax }} cada una</h3>
-@foreach($readable['open'] as $i => $o)
-  <div class="ed-q"><b>{{ $i + 1 }}. {{ $o['q'] }}</b>
-    <div class="ed-ans">{{ $o['given'] !== '' ? $o['given'] : '(sin respuesta)' }}</div>
-    <div class="form-hint">Criterios sugeridos: {{ $o['hint'] }}</div>
-    @php($qid = 'op'.$i)
-    <label class="form-hint">Puntaje:</label> <input type="number" name="scores[{{ 'op'.$i }}]" min="0" max="{{ (int) $openMax }}" step="0.25" value="{{ $a->open_scores[$qid] ?? '' }}" style="width:90px"> / {{ (int) $openMax }}
-  </div>
-@endforeach
-<div style="margin-top:12px"><label class="form-hint">Comentario general (opcional)</label><textarea name="feedback" style="width:100%;min-height:70px">{{ $a->feedback }}</textarea></div>
-<button class="btn btn-gold btn-sm" style="margin-top:10px" type="submit">Guardar calificación</button></div>
-</form>
+<div class="card ed-sec"><h3 style="font-size:1rem;margin:0">Calificar preguntas abiertas</h3>
+@include('academico.exam._grading', ['a' => $a, 'open' => $readable['open'], 'action' => route('admin.exams.grade', $a), 'openMax' => $openMax, 'showHint' => true, 'nextUrl' => $nextUrl])
+</div>
 
 <div class="card ed-sec"><h3 style="font-size:1rem;margin:0 0 8px;">Opción múltiple</h3>
 @foreach($readable['mc'] as $i => $m)<div class="ed-q"><b>{{ $i + 1 }}. {{ $m['q'] }}</b><div class="{{ $m['ok'] ? 'ok' : 'no' }}">{{ $m['ok'] ? '✓ Correcta' : '✗ Incorrecta' }} · respondió: {{ $m['given'] ?? '(sin responder)' }}</div>@unless($m['ok'])<div class="form-hint">Correcta: {{ $m['correct'] }}</div>@endunless</div>@endforeach</div>

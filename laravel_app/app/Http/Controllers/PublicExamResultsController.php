@@ -9,35 +9,52 @@ use App\Support\AcademicExams;
 use Illuminate\Http\Request;
 
 /**
- * Página abierta (sin sesión) en /respuestas: intentos de examen enviados con sus respuestas, incidencias y calificación
- * de las abiertas. No muestra las respuestas correctas ni los criterios, para no filtrar la clave del examen. No se indexa.
+ * Páginas abiertas (sin sesión) en /respuestas: resumen por curso con la relación de alumnos que rindieron el examen,
+ * y el detalle de cada intento para revisar respuestas y calificar las abiertas. No muestra las respuestas correctas
+ * ni los criterios de corrección, para no filtrar la clave. No se indexa.
  */
 class PublicExamResultsController extends AcademicExamAdminController
 {
+    private function noIndex($response)
+    {
+        return $response->header('X-Robots-Tag', 'noindex, nofollow, noarchive')->header('Cache-Control', 'no-store');
+    }
+
     public function index(Request $request)
     {
         AcademicExamAttempt::ensureTable();
-        $all = $request->query('estado') === 'todos';
-        $courseId = (int) $request->query('curso');
-        $q = trim((string) $request->query('q'));
-
-        $attempts = AcademicExamAttempt::with('course.university')
-            ->when(! $all, fn ($b) => $b->where('status', 'enviado'))
-            ->when($courseId, fn ($b) => $b->where('academic_course_id', $courseId))
-            ->when($q !== '', fn ($b) => $b->where(fn ($w) => $w->where('student_name', 'like', "%$q%")->orWhere('student_ref', 'like', "%$q%")))
-            ->orderBy('student_name')->get();
-
-        $details = [];
-        foreach ($attempts as $a) {
-            $bank = AcademicExams::bank($a->course->slug);
-            $details[$a->id] = $a->layout ? AcademicExams::readable($bank, $a->layout, $a->answers ?? []) : null;
+        $courses = AcademicCourse::with('university')->whereIn('slug', array_keys(AcademicExams::COURSES))->orderBy('name')->get();
+        $groups = [];
+        foreach ($courses as $c) {
+            $done = AcademicExamAttempt::where('academic_course_id', $c->id)->where('status', 'enviado')->orderBy('student_name')->get();
+            $max = AcademicExams::openMax(AcademicExams::bank($c->slug));
+            $groups[] = [
+                'course' => $c,
+                'done' => $done,
+                'running' => AcademicExamAttempt::where('academic_course_id', $c->id)->where('status', 'en_curso')->count(),
+                'pending' => $done->filter(fn ($a) => count($a->open_scores ?? []) < count(AcademicExams::bank($c->slug)['open']))->count(),
+                'max' => $max,
+            ];
         }
-        $courses = AcademicCourse::whereIn('slug', array_keys(AcademicExams::COURSES))->orderBy('name')->get();
 
-        return response()->view('respuestas', [
-            'attempts' => $attempts, 'details' => $details, 'courses' => $courses, 'courseId' => $courseId, 'q' => $q, 'all' => $all,
-            'openMax' => AcademicExams::OPEN_MAX,
-        ])->header('X-Robots-Tag', 'noindex, nofollow, noarchive')->header('Cache-Control', 'no-store');
+        return $this->noIndex(response()->view('respuestas', ['groups' => $groups]));
+    }
+
+    public function alumno(AcademicExamAttempt $attempt)
+    {
+        $attempt->load('course.university');
+        $bank = AcademicExams::bank($attempt->course->slug);
+        $readable = $attempt->layout ? AcademicExams::readable($bank, $attempt->layout, $attempt->answers ?? []) : null;
+
+        return $this->noIndex(response()->view('respuestas-alumno', [
+            'a' => $attempt, 'readable' => $readable, 'openMax' => AcademicExams::OPEN_MAX,
+            'grade' => $attempt->finalGrade(AcademicExams::openMax($bank)), 'nextUrl' => $this->nextPending($attempt) ? '1' : null,
+        ]));
+    }
+
+    protected function detailUrl(AcademicExamAttempt $a): string
+    {
+        return route('respuestas.alumno', $a);
     }
 
     public function excelPublic(Request $request)
@@ -47,8 +64,6 @@ class PublicExamResultsController extends AcademicExamAdminController
 
     public function gradePublic(Request $request, AcademicExamAttempt $attempt)
     {
-        $this->grade($request, $attempt);
-
-        return redirect()->to(route('respuestas', request()->only('curso', 'estado', 'q')).'#a'.$attempt->id)->with('success', 'Calificación guardada.');
+        return $this->grade($request, $attempt);
     }
 }

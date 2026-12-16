@@ -24,6 +24,7 @@ class AcademicExamAdminController extends Controller
         $q = trim((string) $r->query('q'));
 
         return AcademicExamAttempt::with('course.university')
+            ->whereHas('course', fn ($c) => $c->whereIn('slug', array_keys(AcademicExams::COURSES)))
             ->when($courseId, fn ($b) => $b->where('academic_course_id', $courseId))
             ->when($q !== '', fn ($b) => $b->where(fn ($w) => $w->where('student_name', 'like', "%$q%")->orWhere('student_ref', 'like', "%$q%")))
             ->orderByRaw("case status when 'enviado' then 0 when 'en_curso' then 1 else 2 end")
@@ -48,6 +49,7 @@ class AcademicExamAdminController extends Controller
 
         return view('admin.academico.examen-detalle', [
             'a' => $attempt, 'readable' => $readable, 'openMax' => AcademicExams::OPEN_MAX, 'grade' => $attempt->finalGrade($this->openMax($attempt)),
+            'nextUrl' => $this->nextPending($attempt) ? '1' : null,
         ]);
     }
 
@@ -55,6 +57,7 @@ class AcademicExamAdminController extends Controller
     {
         $max = AcademicExams::OPEN_MAX;
         $scores = [];
+        $wantsNext = $request->boolean('siguiente');
         foreach ((array) $request->input('scores', []) as $k => $v) {
             if (preg_match('/^op\d{1,2}$/', (string) $k) && $v !== null && $v !== '' && is_numeric($v)) {
                 $scores[$k] = max(0, min($max, round((float) $v, 2)));
@@ -64,7 +67,25 @@ class AcademicExamAdminController extends Controller
         $attempt->feedback = filled($request->input('feedback')) ? Str::limit(trim((string) $request->input('feedback')), 1500, '') : null;
         $attempt->save();
 
-        return back()->with('success', 'Calificación guardada.');
+        if ($wantsNext && ($next = $this->nextPending($attempt))) {
+            return redirect($this->detailUrl($next))->with('success', 'Calificación guardada. Este es el siguiente alumno por calificar.');
+        }
+
+        return back()->with('success', $wantsNext ? 'Calificación guardada. No quedan más alumnos por calificar.' : 'Calificación guardada.');
+    }
+
+    /** Siguiente intento enviado del mismo curso al que todavía le faltan abiertas por calificar. */
+    protected function nextPending(AcademicExamAttempt $current): ?AcademicExamAttempt
+    {
+        return AcademicExamAttempt::where('academic_course_id', $current->academic_course_id)
+            ->where('status', 'enviado')->where('id', '!=', $current->id)
+            ->orderBy('student_name')->get()
+            ->first(fn ($a) => count($a->open_scores ?? []) < count(AcademicExams::bank($a->course->slug)['open']));
+    }
+
+    protected function detailUrl(AcademicExamAttempt $a): string
+    {
+        return route('admin.exams.show', $a);
     }
 
     public function destroy(AcademicExamAttempt $attempt)
