@@ -35,6 +35,20 @@ class AcademicDelivery extends Model
         return $this->belongsTo(AcademicCourse::class, 'academic_course_id');
     }
 
+    public static ?string $lastError = null;
+
+    /** Comprueba una columna con un SELECT: Schema::hasColumn usa funciones de SQLite que el runtime de Vercel no tiene. */
+    private static function columnExists(string $col): bool
+    {
+        try {
+            \Illuminate\Support\Facades\DB::table('academic_deliveries')->select($col)->limit(1)->get();
+
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
     /** La tabla (y sus columnas nuevas) se crean solas si faltan: en producción las migraciones no corren solas. */
     public static function ensureTable(): bool
     {
@@ -58,7 +72,7 @@ class AcademicDelivery extends Model
 
                 return true;
             }
-            $missing = array_filter(['surnames' => 'string', 'names' => 'string', 'grade' => 'decimal', 'feedback' => 'text', 'graded_at' => 'timestamp'], fn ($type, $col) => ! Schema::hasColumn('academic_deliveries', $col), ARRAY_FILTER_USE_BOTH);
+            $missing = array_filter(['surnames' => 'string', 'names' => 'string', 'grade' => 'decimal', 'feedback' => 'text', 'graded_at' => 'timestamp'], fn ($type, $col) => ! static::columnExists($col), ARRAY_FILTER_USE_BOTH);
             if ($missing) {
                 Schema::table('academic_deliveries', function ($t) use ($missing) {
                     foreach ($missing as $col => $type) {
@@ -78,6 +92,7 @@ class AcademicDelivery extends Model
 
             return true;
         } catch (\Throwable $e) {
+            static::$lastError = class_basename($e).': '.$e->getMessage();
             report($e);
 
             return false;

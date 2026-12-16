@@ -80,7 +80,7 @@ class AcademicoController extends Controller
             'file.uploaded' => 'No se pudo subir el archivo. Puede pesar demasiado (máximo '.AcademicDelivery::maxMb().' MB); inténtelo de nuevo.',
         ]);
 
-        abort_unless(AcademicDelivery::ensureTable(), 503);
+        abort_unless(AcademicDelivery::ensureTable(), 503, config('app.debug') ? (string) AcademicDelivery::$lastError : 'La casilla no está disponible por ahora.');
 
         $file = $request->file('file');
         $ext = strtolower($file->getClientOriginalExtension());
