@@ -28,7 +28,7 @@
   <div class="ra-sub">{{ $a->student_ref }} · {{ $a->course->name }} · {{ $a->status }}</div>
   <div class="ra-st">
     <div><b>{{ $grade ?? '—' }}</b><span>Nota final sobre 20</span></div>
-    <div><b>{{ $a->auto_score !== null ? rtrim(rtrim(number_format($a->auto_score, 2), '0'), '.') : '—' }}</b><span>Automático (de 10)</span></div>
+    <div><b>{{ $a->auto_score !== null ? rtrim(rtrim(number_format($a->auto_score, 2), '0'), '.') : '—' }}</b><span>Automático (de {{ $rep['autoMax'] }})</span></div>
     <div class="{{ $a->infractions ? 'bad' : '' }}"><b>{{ $a->infractions }}</b><span>Incidentes</span></div>
     <div><b>{{ $a->durationLabel() }}</b><span>Duración</span></div>
   </div>
