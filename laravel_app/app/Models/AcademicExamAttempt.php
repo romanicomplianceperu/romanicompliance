@@ -112,6 +112,54 @@ class AcademicExamAttempt extends Model
         }
     }
 
+    /** Dispositivo, sistema y navegador a partir del user-agent: ['kind' => movil|tablet|pc|desconocido, 'os', 'browser', 'label']. */
+    public function device(): array
+    {
+        $ua = (string) $this->user_agent;
+        if ($ua === '') {
+            return ['kind' => 'desconocido', 'os' => '', 'browser' => '', 'label' => 'Dispositivo desconocido'];
+        }
+        $kind = 'pc';
+        if (preg_match('/Android/i', $ua)) {
+            $os = 'Android';
+            $kind = preg_match('/Mobile/i', $ua) ? 'movil' : 'tablet';
+        } elseif (preg_match('/iPhone|iPod/i', $ua)) {
+            $os = 'iPhone (iOS)';
+            $kind = 'movil';
+        } elseif (preg_match('/iPad/i', $ua)) {
+            $os = 'iPad (iOS)';
+            $kind = 'tablet';
+        } elseif (preg_match('/Windows/i', $ua)) {
+            $os = 'Windows';
+        } elseif (preg_match('/Macintosh|Mac OS X/i', $ua)) {
+            $os = 'macOS';
+        } elseif (preg_match('/CrOS/i', $ua)) {
+            $os = 'ChromeOS';
+        } elseif (preg_match('/Linux|X11/i', $ua)) {
+            $os = 'Linux';
+        } else {
+            $os = 'Otro sistema';
+        }
+        if (preg_match('/Edg(e|A|iOS)?\//i', $ua)) {
+            $br = 'Edge';
+        } elseif (preg_match('/OPR\/|Opera/i', $ua)) {
+            $br = 'Opera';
+        } elseif (preg_match('/SamsungBrowser/i', $ua)) {
+            $br = 'Samsung Internet';
+        } elseif (preg_match('/Firefox|FxiOS/i', $ua)) {
+            $br = 'Firefox';
+        } elseif (preg_match('/Chrome|CriOS/i', $ua)) {
+            $br = 'Chrome';
+        } elseif (preg_match('/Safari/i', $ua)) {
+            $br = 'Safari';
+        } else {
+            $br = 'Navegador desconocido';
+        }
+        $type = ['movil' => 'Celular', 'tablet' => 'Tableta', 'pc' => 'PC'][$kind];
+
+        return ['kind' => $kind, 'os' => $os, 'browser' => $br, 'label' => $type.' · '.$os.' · '.$br];
+    }
+
     public function isExpired(): bool
     {
         return $this->expires_at && now()->greaterThan($this->expires_at);

@@ -165,6 +165,7 @@ class AcademicExamController extends Controller
                 return response()->json(['ok' => false, 'state' => 'cerrado', 'label' => AcademicExams::window($course->slug)['label']], 403);
             }
             $a->status = 'en_curso';
+            $a->user_agent = Str::limit((string) $request->userAgent(), 250, '');
             $a->started_at = now();
             $a->expires_at = now()->addMinutes(AcademicExams::MINUTES);
             $a->layout = AcademicExams::makeLayout($bank);

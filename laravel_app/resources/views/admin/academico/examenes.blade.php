@@ -41,7 +41,7 @@
   @forelse($attempts as $a)
     @php($max = \App\Support\AcademicExams::openMax(\App\Support\AcademicExams::bank($a->course->slug)))
     <tr>
-      <td><b>{{ $a->student_name }}</b><br><span class="form-hint">{{ $a->student_ref }}</span></td>
+      <td><b>{{ $a->student_name }}</b> @include('academico.exam._device', ['a' => $a])<br><span class="form-hint">{{ $a->student_ref }}</span></td>
       <td>{{ $a->course->name }}</td>
       <td><span class="badge {{ $a->status === 'enviado' ? 'badge-gold' : 'badge-gray' }}">{{ $a->status }}</span></td>
       <td>{{ $a->submitted_at?->format('d/m H:i') ?? '—' }}</td>

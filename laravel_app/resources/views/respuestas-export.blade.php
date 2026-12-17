@@ -11,7 +11,7 @@ th { background: #E8EDF7; } .ok { color: #0E7A55; font-weight: bold; } .no { col
 <h1>{{ $a->student_name }}</h1>
 <table class="meta"><tr><td><b>Código / correo:</b> {{ $a->student_ref }}</td><td><b>Curso:</b> {{ $course->name }} · {{ $course->university->short_name ?? '' }}</td></tr>
 <tr><td><b>Inicio:</b> {{ $start }}</td><td><b>Envío:</b> {{ $end }} · <b>Duración:</b> {{ $duration }}</td></tr>
-<tr><td><b>Incidencias:</b> {{ $inc }}</td><td><b>Estado:</b> {{ $status }}</td></tr></table>
+<tr><td><b>Dispositivo:</b> {{ $a->device()['label'] }}</td><td><b>Incidentes:</b> {{ $inc }} · <b>Estado:</b> {{ $status }}</td></tr></table>
 
 <h2>Resumen autocalificado</h2>
 <table><tr><th>Opción múltiple</th><th>Espacios con listas desplegables</th><th>Incorrectas (−{{ str_replace('.', ',', $penalty) }} c/u)</th><th>Puntaje automático</th><th>Nota final (sobre 20)</th></tr>

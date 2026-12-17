@@ -117,7 +117,7 @@ class PublicExamResultsController extends AcademicExamAdminController
             $rows[] = ['Pregunta abierta', $i + 1, $o['q'], $o['given'] !== '' ? $o['given'] : '(sin responder)', '', $o['score'] === null ? 'Sin calificar' : $o['score']];
         }
         $rows[] = [];
-        $rows[] = ['Alumno', '', $attempt->student_name.' · '.$attempt->student_ref];
+        $rows[] = ['Alumno', '', $attempt->student_name.' · '.$attempt->student_ref.' · '.$attempt->device()['label']];
         $rows[] = ['Resumen', '', 'Opción múltiple: '.$d['mcOk'].'/'.$d['mcN'].' · Espacios desplegables: '.$d['clOk'].'/'.$d['clN'].' · Automático: '.$d['auto'].'/'.$d['autoMax'].' · Nota final: '.($d['grade'] ?? 'pendiente').'/20'];
         $bin = SimpleXlsx::build('Respuestas', $rows, [18, 8, 60, 50, 50, 18]);
 

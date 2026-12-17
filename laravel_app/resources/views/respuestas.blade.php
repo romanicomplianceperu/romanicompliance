@@ -70,7 +70,7 @@
             @php($falta = count($a->open_scores ?? []) < count(\App\Support\AcademicExams::bank($c->slug)['open']))
             <li><a href="{{ route('respuestas.alumno', $a) }}">
               <span class="n">{{ $i + 1 }}</span>
-              <span class="nm">{{ $a->student_name }}<small>{{ $a->student_ref }}</small></span>
+              <span class="nm">{{ $a->student_name }} @include('academico.exam._device', ['a' => $a])<small>{{ $a->student_ref }}</small></span>
               <span class="rs-tag {{ $falta ? '' : 'ok' }}">{{ $falta ? 'Por calificar' : 'Nota '.$a->finalGrade($g['max']) }}</span>
             </a></li>
           @endforeach

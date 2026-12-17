@@ -24,7 +24,7 @@
 <section class="ra"><div class="wrap" style="max-width:900px">
   @if(session('success'))<div class="rs-toast" id="flash">{{ session('success') }}</div><script>setTimeout(function(){var f=document.getElementById('flash');if(f)f.remove();},4500)</script>@endif
   <a class="ra-back" href="{{ route('respuestas') }}">&larr; Volver a la relación de alumnos</a>
-  <h1>{{ $a->student_name }}</h1>
+  <h1>{{ $a->student_name }} @include('academico.exam._device', ['a' => $a])</h1>
   <div class="ra-sub">{{ $a->student_ref }} · {{ $a->course->name }} · {{ $a->status }}</div>
   <div class="ra-st">
     <div><b>{{ $grade ?? '—' }}</b><span>Nota final sobre 20</span></div>

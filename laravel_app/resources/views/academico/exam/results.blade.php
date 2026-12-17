@@ -24,7 +24,7 @@
 @section('content')
 <section class="rs"><div class="wrap" style="max-width:900px">
   <a class="rs-back" href="{{ route('academico.course', [$university->slug, $course->slug]) }}">&larr; Volver al curso</a>
-  <h1>{{ $a->student_name }}</h1>
+  <h1>{{ $a->student_name }} @include('academico.exam._device', ['a' => $a])</h1>
   <div class="rs-sub">{{ $a->student_ref }} · {{ $course->name }}</div>
 
   @if(! $finished)

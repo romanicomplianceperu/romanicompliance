@@ -9,7 +9,7 @@
 .ed-ans { white-space: pre-wrap; padding: 10px 12px; border-radius: 10px; background: #F6F8FD; margin: 6px 0; overflow-wrap: anywhere; }
 .ev { font-size: .8rem; } .ev td { padding: 5px 8px; }
 </style>
-<div class="page-head"><div><a href="{{ route('admin.exams.index') }}" class="form-hint">← Volver a los exámenes</a><h2 style="font-size:1.15rem;margin-top:4px;">{{ $a->student_name }}</h2>
+<div class="page-head"><div><a href="{{ route('admin.exams.index') }}" class="form-hint">← Volver a los exámenes</a><h2 style="font-size:1.15rem;margin-top:4px;">{{ $a->student_name }} @include('academico.exam._device', ['a' => $a])</h2>
 <div class="form-hint">{{ $a->student_ref }} · {{ $a->course->name }} · {{ $a->status }}</div></div></div>
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 <div class="card">
