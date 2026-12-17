@@ -75,7 +75,7 @@ h1 small{{display:block;font-size:34px;font-weight:600;letter-spacing:-.02em;col
 </style><body>
 <div class="top"><div><div class="tag">Examen final · Universidad Nacional de Piura</div><h1>{c['name']}{('<small>'+c['sub']+'</small>') if c['sub'] else ''}</h1></div>
 <div class="when"><b>{c['win']}</b><span>45 minutos · 20 puntos</span></div></div>
-<p class="lead">Lee esto antes de entrar. Así se ve el examen y estas son las cosas que la plataforma anota mientras lo rindes. Las preguntas de la imagen están tapadas a propósito.</p>
+<p class="lead">Indicaciones para rendir el examen final en la plataforma.</p>
 <svg class="mock" width="900" height="640" viewBox="0 0 900 640" font-family="Inter,DejaVu Sans,sans-serif">{mock()}</svg>
 <svg style="position:absolute;left:0;top:0;overflow:visible" width="1080" height="1527" viewBox="0 0 1080 1527">
  <ellipse cx="667" cy="360" rx="58" ry="25" fill="#FFE75C" opacity=".45" transform="rotate(-2 669 377)"/>
@@ -83,16 +83,16 @@ h1 small{{display:block;font-size:34px;font-weight:600;letter-spacing:-.02em;col
  <path d="M838 452 C 800 440, 760 405, 722 372" fill="none" stroke="#C81C1C" stroke-width="3" stroke-linecap="round"/>
  <path d="M734 366 L721 372 L732 384" fill="none" stroke="#C81C1C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<div class="note" style="left:838px;top:440px;width:190px">Aquí arriba se cuenta el número de incidencias. Míralo durante todo el examen.</div>
+<div class="note" style="left:838px;top:440px;width:190px">En la parte superior derecha aparecerá un contador llamado «Incidencias».</div>
 <div class="note" style="left:90px;top:752px;color:#44506B;width:150px;display:none"></div>
-<div class="cap">Parte I: 5 de marcar (1 punto cada una) · Parte II: 5 con listas desplegables (0,5 cada una) · Parte III: 5 abiertas, las que más valen (2,5 cada una)</div>
-<div class="sec"><h2>Cómo funciona</h2><div class="cols">
-<div><ol class="steps" style="padding:0"><li>Entra con tu nombre completo y tu correo o código de estudiante. Solo hay un intento.</li><li>Lee las reglas una por una y acéptalas. Después empieza a correr tu tiempo.</li><li>Tienes 45 minutos desde que empiezas, aunque llegues tarde. Si llegas tarde te lo indicamos.</li><li>Pulsa «Enviar examen» antes de que el cronómetro llegue a 0:00. Si no lo envías, tu intento no se cuenta.</li><li>Tu nombre aparece en pantalla en todo momento, en rojo y en marca de agua.</li></ol></div>
-<div><div class="inc"><h3>Las incidencias</h3><p>La plataforma cuenta cada cosa sospechosa y la muestra arriba, en «Incidencias». Se anota la hora de cada una:</p>
-<ul style="margin:8px 0 0"><li>copiar o pegar texto</li><li>tomar captura de pantalla o fotografiar</li><li>quedarte inactivo un tiempo sospechoso</li><li>salir de la página o de la pestaña</li></ul>
+<div class="cap">Parte I: 5 preguntas, 1 punto cada una · Parte II: 5 preguntas, 0,5 cada una · Parte III: 5 preguntas abiertas, 2,5 cada una</div>
+<div class="sec"><h2>Indicaciones</h2><div class="cols">
+<div><ol class="steps" style="padding:0"><li>Ingrese con su nombre completo y su correo o código de estudiante. Solo hay un intento.</li><li>Lea y acepte las reglas, una por una.</li><li>Dispone de 45 minutos desde que comienza. Si ingresa tarde, la plataforma se lo indicará.</li><li>Envíe el examen antes de que el cronómetro llegue a 0:00. Un examen no enviado a tiempo no se registra.</li><li>Su nombre aparece en pantalla durante todo el examen.</li></ol></div>
+<div><div class="inc"><h3>Las incidencias</h3><p>El contador aumenta cuando la plataforma detecta:</p>
+<ul style="margin:8px 0 0"><li>copiar o pegar texto</li><li>tomar capturas de pantalla o fotografiar</li><li>inactividad sospechosa</li><li>salir de la página o de la pestaña</li></ul>
 <div class="chips"><span class="chip z">0</span><span class="chip">1</span><span class="chip">2</span><span class="chip x">3</span></div>
-<p><b>Al llegar a 3 incidencias se reduce el puntaje de tu examen.</b> Y todo queda registrado: a qué hora entraste, cuándo aceptaste las reglas, cuándo empezaste y cuándo saliste.</p></div></div>
+<p><b>Al llegar a 3 incidencias se reducirá el puntaje del examen.</b> Cada incidencia queda registrada con su hora.</p></div></div>
 </div></div>
-<div class="foot">Dudas antes del examen: escribe a tu docente. Durante el examen no se atienden consultas.</div>
+<div class="foot">Las consultas se realizan antes del examen, con el docente.</div>
 </body></html>'''
 for k in COURSES: open(f'flyer-{k}.html','w').write(page(k))
