@@ -49,6 +49,9 @@
         <div class="{{ $rep['wrong'] ? 'bad' : '' }}"><b>−{{ str_replace('.', ',', $rep['wrong'] * $rep['penalty']) }}</b><span>Descuento por {{ $rep['wrong'] }} incorrecta(s)</span></div>
       @endif
     </div>
+    @if($reveal && trim($rep['feedback']) !== '')
+      <div class="rs-banner" style="background:#EAF0FB;border:1px solid #BCD0F5;color:#0B1730"><b style="display:block;margin-bottom:4px;color:#1F4FD8">Comentario del docente</b><span style="white-space:pre-wrap;font-weight:600">{{ $rep['feedback'] }}</span></div>
+    @endif
     @if($reveal && $graded)<a class="rs-dl" data-no-loader href="{{ route('academico.results.download', $a->token) }}">Descargar mi nota (PDF)</a>@endif
 
     @include('academico.exam._events', ['timeline' => $rep['timeline']])

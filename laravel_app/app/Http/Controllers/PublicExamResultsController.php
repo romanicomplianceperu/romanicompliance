@@ -83,7 +83,7 @@ class PublicExamResultsController extends AcademicExamAdminController
         }
 
         return [
-            'timeline' => $a->timeline(), 'a' => $a, 'course' => $a->course, 'status' => $a->status, 'start' => $lima($a->started_at), 'end' => $lima($a->submitted_at),
+            'feedback' => (string) $a->feedback, 'timeline' => $a->timeline(), 'a' => $a, 'course' => $a->course, 'status' => $a->status, 'start' => $lima($a->started_at), 'end' => $lima($a->submitted_at),
             'mc' => $r['mc'], 'cloze' => $cloze, 'open' => $open, 'mcOk' => count(array_filter($r['mc'], fn ($m) => $m['ok'])), 'mcN' => count($r['mc']),
             'wrong' => $wrong, 'penalty' => AcademicExams::PENALTY, 'clOk' => $clozeOk, 'clN' => $clozeSpaces, 'auto' => $num($a->auto_score), 'autoMax' => $num($a->auto_max), 'grade' => $grade === null ? null : $num($grade),
             'duration' => $a->durationLabel(), 'inc' => count(array_filter($a->timeline(), fn ($e) => $e['incident'])), 'num' => $num,

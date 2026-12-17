@@ -13,6 +13,8 @@ th { background: #E8EDF7; } .ok { color: #0E7A55; font-weight: bold; } .no { col
 <tr><td><b>Inicio:</b> {{ $start }}</td><td><b>Envío:</b> {{ $end }} · <b>Duración:</b> {{ $duration }}</td></tr>
 <tr><td><b>Dispositivo:</b> {{ $a->device()['label'] }}</td><td><b>Incidentes:</b> {{ $inc }} · <b>Estado:</b> {{ $status }}</td></tr></table>
 
+@if(trim($feedback) !== '')<h2>Comentario del docente</h2><div class="ans">{{ $feedback }}</div>@endif
+
 <h2>Resumen autocalificado</h2>
 <table><tr><th>Opción múltiple</th><th>Espacios con listas desplegables</th><th>Incorrectas (−{{ str_replace('.', ',', $penalty) }} c/u)</th><th>Puntaje automático</th><th>Nota final (sobre 20)</th></tr>
 <tr><td>{{ $mcOk }} de {{ $mcN }} correctas</td><td>{{ $clOk }} de {{ $clN }} correctos</td><td>{{ $wrong }} → −{{ str_replace('.', ',', $wrong * $penalty) }}</td><td>{{ $auto }} de {{ $autoMax }} (ya con el descuento)</td><td>{{ $grade ?? 'pendiente de calificar las abiertas' }}</td></tr></table>
