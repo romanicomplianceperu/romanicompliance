@@ -10,6 +10,23 @@
   </div>
 </div>
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+<div class="card" style="margin-bottom:1.2rem;">
+  <h3 style="font-size:1rem;margin:0 0 4px;">Horario del examen (hora de Lima)</h3>
+  <div class="form-hint" style="margin-bottom:10px">«Según horario» solo permite iniciar entre la hora de inicio y la de fin (con fecha, solo ese día). «Abierto» lo habilita sin restricción; «Cerrado» lo bloquea. Quien ya empezó conserva sus 45 minutos.</div>
+  @foreach($courses as $c)
+    @php($w = $windows[$c->slug])
+    <form method="POST" action="{{ route('admin.exams.schedule', $c->slug) }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:10px 0;border-top:1px solid var(--line);">
+      @csrf @method('PATCH')
+      <div style="min-width:170px;flex:1"><b>{{ $c->name }}</b><div class="form-hint">Ahora: {{ $w['open'] ? 'habilitado' : 'bloqueado' }} · {{ $w['label'] }}</div></div>
+      <div><label class="form-hint" style="display:block">Modo</label><select name="mode">@foreach(['horario' => 'Según horario', 'abierto' => 'Abierto', 'cerrado' => 'Cerrado'] as $k => $l)<option value="{{ $k }}" @selected($w['mode'] === $k)>{{ $l }}</option>@endforeach</select></div>
+      <div><label class="form-hint" style="display:block">Inicio</label><input type="time" name="start" value="{{ $w['cfg']['start'] }}" required></div>
+      <div><label class="form-hint" style="display:block">Fin</label><input type="time" name="end" value="{{ $w['cfg']['end'] }}" required></div>
+      <div><label class="form-hint" style="display:block">Fecha (opcional)</label><input type="date" name="date" value="{{ $w['cfg']['date'] }}"></div>
+      <button class="btn btn-gold btn-sm" type="submit">Guardar</button>
+    </form>
+  @endforeach
+  @if($errors->any())<div class="alert alert-error" style="margin-top:8px">{{ $errors->first() }}</div>@endif
+</div>
 <div class="card" style="margin-bottom:1.2rem;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
   <form method="GET" action="{{ route('admin.exams.index') }}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;flex:1;">
     <div style="flex:1;min-width:200px;"><label class="form-hint" style="display:block;margin-bottom:4px;">Buscar alumno, correo o código</label><input type="search" name="q" value="{{ $q }}" style="width:100%;"></div>

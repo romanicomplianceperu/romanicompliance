@@ -46,6 +46,13 @@ class AcademicExamController extends Controller
         }
     }
 
+    private function lateMinutes(string $slug, $at): int
+    {
+        $w = AcademicExams::window($slug);
+
+        return $w['mode'] === 'horario' ? max(0, (int) floor($w['start']->diffInSeconds($at, false) / 60)) : 0;
+    }
+
     public function landing(string $universitySlug, string $courseSlug)
     {
         [$university, $course] = $this->resolve($universitySlug, $courseSlug);
@@ -161,7 +168,7 @@ class AcademicExamController extends Controller
             $a->started_at = now();
             $a->expires_at = now()->addMinutes(AcademicExams::MINUTES);
             $a->layout = AcademicExams::makeLayout($bank);
-            $late = max(0, (int) floor(AcademicExams::window($course->slug)['start']->diffInSeconds(now(), false) / 60));
+            $late = $this->lateMinutes($course->slug, now());
             $this->log($a, 'inicio', 'Aceptó las reglas y comenzó'.($late > 0 ? ' · con '.$late.' min de retraso' : ''));
             if ($late > 0) {
                 $this->log($a, 'retraso', 'Ingresó con '.$late.' min de retraso respecto al inicio del horario');
@@ -175,7 +182,7 @@ class AcademicExamController extends Controller
             'ok' => true,
             'now' => now()->getTimestampMs(),
             'expires' => $a->expires_at->getTimestampMs(),
-            'late' => max(0, (int) floor(AcademicExams::window($course->slug)['start']->diffInSeconds($a->started_at, false) / 60)),
+            'late' => $this->lateMinutes($course->slug, $a->started_at),
             'deadline' => $a->expires_at->copy()->setTimezone('America/Lima')->format('H:i:s'),
             'questions' => AcademicExams::clientPayload($bank, $a->layout),
             'answers' => (object) ($a->answers ?? []),

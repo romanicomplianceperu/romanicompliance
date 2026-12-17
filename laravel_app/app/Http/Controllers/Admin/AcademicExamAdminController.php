@@ -38,7 +38,21 @@ class AcademicExamAdminController extends Controller
 
         return view('admin.academico.examenes', [
             'attempts' => $attempts, 'courses' => $courses, 'courseId' => (int) $request->query('course'), 'q' => trim((string) $request->query('q')),
+            'windows' => $courses->mapWithKeys(fn ($c) => [$c->slug => AcademicExams::window($c->slug)]),
         ]);
+    }
+
+    public function schedule(Request $request, string $slug)
+    {
+        abort_unless(AcademicExams::has($slug), 404);
+        $d = $request->validate([
+            'mode' => ['required', 'in:horario,abierto,cerrado'],
+            'start' => ['required', 'date_format:H:i'], 'end' => ['required', 'date_format:H:i', 'after:start'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        AcademicExams::saveSettings($slug, ['mode' => $d['mode'], 'start' => $d['start'], 'end' => $d['end'], 'date' => $d['date'] ?? '']);
+
+        return back()->with('success', 'Horario del examen guardado.');
     }
 
     public function show(AcademicExamAttempt $attempt)

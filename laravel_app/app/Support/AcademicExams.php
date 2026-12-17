@@ -60,22 +60,50 @@ class AcademicExams
         return $bank;
     }
 
+    /** Modo por defecto mientras no se guarde otro en el panel: horario | abierto | cerrado. TEMPORAL: abierto para pruebas. */
+    public const DEFAULT_MODE = 'abierto';
+
+    /** Configuración guardada desde el panel (modo, horas y fecha opcional) mezclada con los valores por defecto. */
+    public static function settings(string $courseSlug): array
+    {
+        $def = self::SCHEDULE[$courseSlug] + ['mode' => self::DEFAULT_MODE, 'date' => ''];
+        try {
+            $all = \Illuminate\Support\Facades\Cache::get('exam_schedule_v1', []);
+        } catch (\Throwable $e) {
+            $all = [];
+        }
+        $mine = is_array($all[$courseSlug] ?? null) ? $all[$courseSlug] : [];
+
+        return array_merge($def, array_filter($mine, fn ($v) => $v !== null));
+    }
+
+    public static function saveSettings(string $courseSlug, array $data): void
+    {
+        $all = \Illuminate\Support\Facades\Cache::get('exam_schedule_v1', []);
+        $all[$courseSlug] = $data;
+        \Illuminate\Support\Facades\Cache::forever('exam_schedule_v1', $all);
+    }
+
     /** Estado de la ventana horaria: open / before / after, con horas de inicio y fin. */
     public static function window(string $courseSlug): array
     {
         $tz = 'America/Lima';
-        $sch = self::SCHEDULE[$courseSlug];
+        $cfg = self::settings($courseSlug);
         $now = now($tz);
-        $date = env('EXAM_DATE') ?: $now->format('Y-m-d');
-        $start = \Illuminate\Support\Carbon::parse($date.' '.$sch['start'], $tz);
-        $end = \Illuminate\Support\Carbon::parse($date.' '.$sch['end'], $tz);
+        $date = $cfg['date'] ?: $now->format('Y-m-d');
+        $start = \Illuminate\Support\Carbon::parse($date.' '.$cfg['start'], $tz);
+        $end = \Illuminate\Support\Carbon::parse($date.' '.$cfg['end'], $tz);
+        $mode = $cfg['mode'];
         $state = $now->lt($start) ? 'before' : ($now->gte($end) ? 'after' : 'open');
-        if ($state === 'after' && ! env('EXAM_DATE')) {
+        if ($mode === 'abierto') {
+            $state = 'open';
+        } elseif ($mode === 'cerrado') {
             $state = 'after';
         }
+        $label = $mode === 'abierto' ? 'sin restricción de horario (habilitado por el docente)'
+            : ($mode === 'cerrado' ? 'cerrado por el docente' : $start->format('H:i').' a '.$end->format('H:i').' (hora de Lima)'.($cfg['date'] ? ', '.$start->format('d/m/Y') : ''));
 
-        return ['state' => $state, 'open' => $state === 'open', 'start' => $start, 'end' => $end,
-            'label' => $start->format('H:i').' a '.$end->format('H:i').' (hora de Lima)'.(env('EXAM_DATE') ? ', '.$start->format('d/m/Y') : '')];
+        return ['state' => $state, 'open' => $state === 'open', 'mode' => $mode, 'start' => $start, 'end' => $end, 'label' => $label, 'cfg' => $cfg];
     }
 
     public static function counts(array $bank): array

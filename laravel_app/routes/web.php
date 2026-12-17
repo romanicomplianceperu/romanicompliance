@@ -371,6 +371,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::patch('/entregas/{delivery}', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'update'])->name('deliveries.update');
     Route::delete('/entregas/{delivery}', [\App\Http\Controllers\Admin\AcademicDeliveryController::class, 'destroy'])->name('deliveries.destroy');
     Route::get('/examenes', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'index'])->name('exams.index');
+    Route::patch('/examenes-horario/{slug}', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'schedule'])->name('exams.schedule');
     Route::get('/examenes/exportar/excel', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'excel'])->name('exams.excel');
     Route::get('/examenes/{attempt}', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'show'])->name('exams.show');
     Route::patch('/examenes/{attempt}', [\App\Http\Controllers\Admin\AcademicExamAdminController::class, 'grade'])->name('exams.grade');
