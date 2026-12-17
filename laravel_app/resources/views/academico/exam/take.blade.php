@@ -25,6 +25,7 @@ body.veil #exam, body.veil #bar { visibility: hidden; }
 #pwTop { position: fixed; left: 0; right: 0; top: 0; z-index: 45; pointer-events: none; height: 4px; background: #C81C1C; }
 #pwBig { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: none; place-items: center; background: rgba(214,40,40,.14); text-align: center; }
 #pwBig.on { display: grid; }
+#pwBig p { margin: 22px auto 0; max-width: 640px; padding: 14px 20px; border-radius: 14px; background: #fff; color: #8A1212; font-weight: 800; font-size: clamp(.95rem, 3.6vw, 1.25rem); line-height: 1.4; border: 3px solid #C81C1C; }
 #pwBig b { display: block; font-size: clamp(2.2rem, 11vw, 6.5rem); line-height: 1; font-weight: 800; letter-spacing: .02em; color: rgba(200,28,28,.88); transform: rotate(-12deg); text-shadow: 0 2px 0 rgba(255,255,255,.7); }
 #pwBig span { display: inline-block; margin-top: 14px; padding: 8px 18px; border-radius: 12px; background: rgba(200,28,28,.92); color: #fff; font-weight: 800; font-size: clamp(1rem, 4vw, 1.6rem); transform: rotate(-12deg); }
 body.veil #pw, body.veil #pwBar { display: none; }
@@ -110,7 +111,7 @@ textarea.op:focus { outline: none; border-color: var(--blue); }
 <div id="wm" aria-hidden="true"></div>
 <div id="wmAi" aria-hidden="true"></div>
 <div id="pw" aria-hidden="true"><div id="pwTile"></div></div><div id="pwTop" aria-hidden="true"></div><div id="pwBar" aria-hidden="true"></div>
-<div id="pwBig" aria-hidden="true"><div><b>PROHIBIDO FOTOGRAFIAR</b><span id="pwName"></span></div></div>
+<div id="pwBig" aria-hidden="true"><div><b>PROHIBIDO FOTOGRAFIAR</b><span id="pwName"></span><p id="pwMsg">No ha tenido actividad por 20 segundos. Se sospecha que está tomando una fotografía de la pantalla y esto queda registrado como un incidente.</p></div></div>
 
 <header class="bar" id="bar" hidden>
   <div class="tt">{{ $title }}<small id="who"></small></div>
@@ -120,12 +121,13 @@ textarea.op:focus { outline: none; border-color: var(--blue); }
   <span class="chip timer" id="timer">--:--:--</span>
   <button class="send" id="sendBtn" type="button">Enviar examen</button>
 </header>
-<div class="banner" id="idleBanner" hidden>Se detecta inactividad. Está prohibido fotografiar la pantalla con otro dispositivo; la plataforma registra los periodos sin actividad.</div>
+<div class="banner" id="idleBanner" hidden>Sin actividad por 20 segundos o más: se asume que se está fotografiando la pantalla y se registra como incidente.</div>
 <main id="exam" hidden></main>
 
 <div class="ov solid" id="rules" hidden></div>
 <div class="ov" id="intro" hidden><div><p>Tiene para resolver el examen</p><div class="big" id="bigTimer">45:00</div><p>El cronómetro ya está corriendo. Las preguntas aparecerán en unos segundos.</p></div></div>
 <div class="ov" id="away" hidden style="z-index:150"><div class="box"><h2 style="color:#9A2B2B">Atención</h2><p style="color:#0B1730;font-weight:700;font-size:1.1rem">Estimado alumno, se ha detectado que está saliendo de la página y se va a registrar tu intento.</p><p id="awayInfo"></p><button class="btn red" id="awayBtn" type="button">Volver al examen</button></div></div>
+<div class="ov" id="idleWarn" hidden style="z-index:170"><div class="box"><h2 style="color:#9A2B2B">Importante antes de comenzar</h2><p style="color:#0B1730;font-weight:700;font-size:1.1rem;line-height:1.55">Si durante <u>20 segundos</u> no hay ningún tipo de actividad (no mueve el cursor ni el dedo, no escribe y no desliza la página), se asumirá que está <u>tomando una fotografía</u> de la pantalla.</p><p style="color:#0B1730;font-weight:700">Aparecerá el aviso «PROHIBIDO FOTOGRAFIAR» y quedará registrado como <span style="color:#B3262E">incidente</span>, con la fecha y la hora. Piense con calma, pero mueva el cursor o deslice la página al menos cada 20 segundos.</p><button class="btn" id="idleWarnOk" type="button">Lo entiendo, comenzar el examen</button></div></div>
 <div class="ov" id="tw" hidden style="z-index:145"><div class="box"><h2 id="twT" style="color:#9A2B2B">Atención</h2><p id="twM" style="color:#0B1730;font-weight:700;font-size:1.08rem;line-height:1.55"></p><button class="btn" id="twOk" type="button">Entendido, continuar</button></div></div>
 <div class="ov" id="confirm" hidden style="z-index:140"><div class="box"><h2>¿Enviar el examen?</h2><p id="confirmInfo"></p><button class="btn" id="confirmYes" type="button">Sí, enviar definitivamente</button><button class="btn alt" id="confirmNo" type="button">Volver al examen</button></div></div>
 <div class="ov solid" id="final" hidden style="z-index:160"><div class="box final" id="finalBox"></div></div>
@@ -265,20 +267,17 @@ $cfg = [
   }, 2500);
 
   /* ---------- Actividad e inactividad ---------- */
-  ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'input', 'click'].forEach((ev) => document.addEventListener(ev, () => {
-    const idle = Math.floor((Date.now() - S.lastActive) / 1000);
-    if (S.started && !S.finished && idle >= 90 && !S.away) note('inactividad', 'Estuvo ' + idle + ' s sin actividad en la página');
-    S.lastActive = Date.now();
-  }, { passive: true, capture: true }));
+  const IDLE_LIMIT = 20;
+  ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'input', 'click', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, () => { S.lastActive = Date.now(); }, { passive: true, capture: true }));
   setInterval(() => {
     if (!S.started || S.finished) return;
     const idle = Math.floor((Date.now() - S.lastActive) / 1000), el = $('idle');
     el.textContent = 'Inactividad: ' + idle + ' s';
-    el.classList.toggle('warn', idle >= 30 && idle < 60); el.classList.toggle('bad', idle >= 60);
-    $('idleBanner').hidden = idle < 60;
-    antiPhoto(idle >= 12 && !S.away);
-    if (idle >= 12 && !S.photoLogged) { S.photoLogged = true; quiet('inactividad_antifoto', 'Inactividad de ' + idle + ' s: se mostró el aviso PROHIBIDO FOTOGRAFIAR'); }
-    if (idle < 12) S.photoLogged = false;
+    el.classList.toggle('warn', idle >= 10 && idle < IDLE_LIMIT); el.classList.toggle('bad', idle >= IDLE_LIMIT);
+    $('idleBanner').hidden = idle < IDLE_LIMIT;
+    antiPhoto(idle >= IDLE_LIMIT && !S.away);
+    if (idle >= IDLE_LIMIT && !S.photoLogged && !S.away) { S.photoLogged = true; note('inactividad', 'Estuvo ' + IDLE_LIMIT + ' segundos sin ninguna actividad (sin mover, escribir ni deslizar la pantalla): se asume que se estaba fotografiando la pantalla'); }
+    if (idle < IDLE_LIMIT) S.photoLogged = false;
   }, 1000);
 
   /* ---------- Reglas, una por una ---------- */
@@ -288,7 +287,7 @@ $cfg = [
     ['Prohibido copiar y pegar texto', 'Está terminantemente prohibido copiar y pegar texto. La plataforma detecta cuando alguien intenta hacerlo, aunque la opción esté desactivada, y muestra una advertencia. Cada intento queda en el registro del examen.', 'Las opciones de copiar, cortar y pegar se encuentran desactivadas.', 'Entiendo que copiar y pegar está prohibido y que la plataforma detecta los intentos.'],
     ['Prohibido usar inteligencia artificial', 'Está terminantemente prohibido copiar las preguntas o utilizar inteligencia artificial. Las respuestas deben ser orgánicas: no se aceptarán respuestas generadas por IA, ya que además se pasarán por detectores de texto generado por IA.', 'Las preguntas están diseñadas para no poder copiarse como texto.', 'Entiendo que no puedo usar inteligencia artificial y que mis respuestas serán revisadas con detectores.'],
     ['Pantalla completa obligatoria', 'El examen se rinde en pantalla completa y la página debe permanecer abierta durante todo el tiempo. Si sale de la pantalla completa, la plataforma lo detecta, oculta las preguntas y registra el intento.', 'En algunos celulares la pantalla completa no está disponible: aun así rige la regla de no abandonar la página.', 'Entiendo que debo mantener la pantalla completa y la página abierta.'],
-    ['Inactividad y fotografías con otro dispositivo', 'También está prohibido tomar fotos de la pantalla con otro celular o cámara. La página mide en tiempo real los segundos de inactividad y registra los periodos en que no hay actividad, por ejemplo cuando se deja de hacer clic para fotografiar o responder un mensaje.', 'Verá el contador de inactividad en la parte superior del examen.', 'Entiendo que la inactividad se mide y se registra.'],
+    ['Inactividad: 20 segundos', 'Está prohibido tomar fotos de la pantalla con otro celular o cámara. La página mide los segundos sin actividad. Si durante 20 segundos no hay ningún tipo de actividad (no mueve el cursor ni el dedo, no escribe y no desliza la página), se asumirá que está fotografiando la pantalla: aparecerá el aviso «PROHIBIDO FOTOGRAFIAR» y se registrará un incidente con la fecha y la hora.', 'Verá el contador de inactividad en la parte superior del examen. Piense con calma, pero mueva el cursor o deslice la página al menos cada 20 segundos.', 'Entiendo que 20 segundos sin actividad se registran como un incidente por sospecha de fotografía.'],
     ['Calificación y descuento', 'El examen vale 20 puntos. Por cada respuesta incorrecta se resta 0,25 puntos del total. Las preguntas que deje sin responder no restan, pero tampoco suman. Las preguntas abiertas no tienen descuento por este motivo y las califica el docente.', 'Si no está seguro de una respuesta, puede dejarla en blanco.', 'Entiendo que cada respuesta incorrecta resta 0,25 puntos del total.'],
     ['Tiempo: ' + C.minutes + ' minutos', 'Dispone de ' + C.minutes + ' minutos desde que comience. Cuando se termine el tiempo, si usted no envió el examen, NO quedará registrado su envío. Envíelo antes de que el cronómetro llegue a cero. El examen se rinde una sola vez.', 'Los examenes no enviados a tiempo no se registran.', 'Entiendo el tiempo disponible y que, si no envío el examen antes de que termine, no quedará registrado.'],
   ];
@@ -310,8 +309,10 @@ $cfg = [
     const box = $('ackBox');
     box.addEventListener('change', () => { const b = $('nextRule') || $('startBtn'); b.disabled = !box.checked; });
     if ($('nextRule')) $('nextRule').addEventListener('click', () => { note('regla', 'Aceptó la regla ' + (step + 1) + ' de ' + RULES.length + ': ' + RULES[step][0], false); step++; rulesView(); });
-    if ($('startBtn')) $('startBtn').addEventListener('click', begin);
+    if ($('startBtn')) $('startBtn').addEventListener('click', () => { $('idleWarn').hidden = false; });
   }
+
+  $('idleWarnOk').addEventListener('click', () => { $('idleWarn').hidden = true; begin(); });
 
   /* ---------- Inicio ---------- */
   async function begin() {
@@ -435,7 +436,7 @@ $cfg = [
     const r = $('rules'); r.hidden = false;
     r.innerHTML = '<div class="box"><h2>Examen en curso</h2><p>Usted ya había comenzado este examen. El cronómetro siguió corriendo mientras estuvo fuera. Su reingreso quedó registrado.</p><label class="ack"><input type="checkbox" id="ackBox"><span>Reafirmo que acepto todas las reglas del examen: no salir de la página, no copiar ni pegar, no tomar capturas y no usar inteligencia artificial.</span></label><button class="btn" id="startBtn" type="button" disabled>Continuar el examen</button></div>';
     $('ackBox').addEventListener('change', () => { $('startBtn').disabled = !$('ackBox').checked; });
-    $('startBtn').addEventListener('click', begin);
+    $('startBtn').addEventListener('click', () => { $('idleWarn').hidden = false; });
   } else rulesView();
 })();
 </script>
