@@ -14,8 +14,8 @@ th { background: #E8EDF7; } .ok { color: #0E7A55; font-weight: bold; } .no { col
 <tr><td><b>Incidencias:</b> {{ $inc }}</td><td><b>Estado:</b> {{ $status }}</td></tr></table>
 
 <h2>Resumen autocalificado</h2>
-<table><tr><th>Opción múltiple</th><th>Espacios con listas desplegables</th><th>Puntaje automático</th><th>Nota final (sobre 20)</th></tr>
-<tr><td>{{ $mcOk }} de {{ $mcN }} correctas</td><td>{{ $clOk }} de {{ $clN }} correctos</td><td>{{ $auto }} de {{ $autoMax }}</td><td>{{ $grade ?? 'pendiente de calificar las abiertas' }}</td></tr></table>
+<table><tr><th>Opción múltiple</th><th>Espacios con listas desplegables</th><th>Incorrectas (−{{ str_replace('.', ',', $penalty) }} c/u)</th><th>Puntaje automático</th><th>Nota final (sobre 20)</th></tr>
+<tr><td>{{ $mcOk }} de {{ $mcN }} correctas</td><td>{{ $clOk }} de {{ $clN }} correctos</td><td>{{ $wrong }} → −{{ str_replace('.', ',', $wrong * $penalty) }}</td><td>{{ $auto }} de {{ $autoMax }} (ya con el descuento)</td><td>{{ $grade ?? 'pendiente de calificar las abiertas' }}</td></tr></table>
 
 <h2>Parte I · Opción múltiple (respuesta del alumno y respuesta correcta)</h2>
 <table><tr><th>N.º</th><th>Pregunta</th><th>Respuesta del alumno</th><th>Respuesta correcta</th><th>Resultado</th></tr>

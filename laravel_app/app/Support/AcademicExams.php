@@ -18,6 +18,9 @@ class AcademicExams
     /** Puntos por pregunta; el examen suma 20: 5 marcar x 1 + 5 selección con listas desplegables x 0,5 + 5 abiertas x 2,5. */
     public const POINTS = ['mc' => 1.0, 'tf' => 0.0, 'cloze' => 0.5];
 
+    /** Descuento por cada pregunta respondida de forma incorrecta (marcar y listas desplegables). Las no respondidas no descuentan. */
+    public const PENALTY = 0.25;
+
     /** Horario (hora de Lima) en que se puede iniciar el examen de cada curso. Con EXAM_DATE (Y-m-d) solo ese día; sin fecha, todos los días en ese horario. */
     public const SCHEDULE = [
         'derecho-mercantil-ii' => ['start' => '07:30', 'end' => '09:00'],
@@ -169,11 +172,14 @@ class AcademicExams
     {
         $score = 0.0;
         $max = 0.0;
+        $wrong = 0;
         foreach ($bank['mc'] as $i => $q) {
             $max += self::POINTS['mc'];
             $pos = $answers['mc'.$i] ?? null;
             if (is_numeric($pos) && isset($layout['perm']['mc'.$i][(int) $pos]) && $layout['perm']['mc'.$i][(int) $pos] === $q['c']) {
                 $score += self::POINTS['mc'];
+            } elseif (is_numeric($pos)) {
+                $wrong++;
             }
         }
         foreach ($bank['tf'] as $i => $q) {
@@ -187,16 +193,20 @@ class AcademicExams
             $max += self::POINTS['cloze'];
             $given = $answers['cl'.$i] ?? [];
             $ok = 0;
+            $bad = false;
             foreach ($q['b'] as $b => $blank) {
                 $pos = is_array($given) ? ($given[$b] ?? null) : null;
                 if (is_numeric($pos) && isset($layout['perm']['cl'.$i.'_'.$b][(int) $pos]) && $layout['perm']['cl'.$i.'_'.$b][(int) $pos] === $blank['c']) {
                     $ok++;
+                } elseif (is_numeric($pos)) {
+                    $bad = true;
                 }
             }
+            $wrong += $bad ? 1 : 0;
             $score += self::POINTS['cloze'] * $ok / count($q['b']);
         }
 
-        return [round($score, 2), $max];
+        return [round($score - $wrong * self::PENALTY, 2), $max];
     }
 
     /** Sugerencia automática (0 a OPEN_MAX) para una respuesta abierta, según cuánto cubre los conceptos clave del criterio. Es solo una ayuda: el docente decide. */

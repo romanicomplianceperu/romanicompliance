@@ -68,6 +68,8 @@ class PublicExamResultsController extends AcademicExamAdminController
         }
         $clozeSpaces = array_sum(array_map(fn ($q) => count($q['parts']), $cloze));
         $clozeOk = array_sum(array_map(fn ($q) => count(array_filter($q['parts'], fn ($p) => $p['ok'])), $cloze));
+        $wrong = count(array_filter($r['mc'], fn ($m) => $m['given'] !== null && ! $m['ok']))
+            + count(array_filter($cloze, fn ($q) => count(array_filter($q['parts'], fn ($p) => $p['given'] !== null && ! $p['ok'])) > 0));
         $grade = $a->finalGrade(AcademicExams::openMax($bank));
         $num = fn ($v) => $v === null ? '—' : rtrim(rtrim(number_format((float) $v, 2), '0'), '.');
         $open = [];
@@ -83,7 +85,7 @@ class PublicExamResultsController extends AcademicExamAdminController
         return [
             'a' => $a, 'course' => $a->course, 'status' => $a->status, 'start' => $lima($a->started_at), 'end' => $lima($a->submitted_at),
             'mc' => $r['mc'], 'cloze' => $cloze, 'open' => $open, 'mcOk' => count(array_filter($r['mc'], fn ($m) => $m['ok'])), 'mcN' => count($r['mc']),
-            'clOk' => $clozeOk, 'clN' => $clozeSpaces, 'auto' => $num($a->auto_score), 'autoMax' => $num($a->auto_max), 'grade' => $grade === null ? null : $num($grade),
+            'wrong' => $wrong, 'penalty' => AcademicExams::PENALTY, 'clOk' => $clozeOk, 'clN' => $clozeSpaces, 'auto' => $num($a->auto_score), 'autoMax' => $num($a->auto_max), 'grade' => $grade === null ? null : $num($grade),
             'duration' => $a->durationLabel(), 'inc' => (int) $a->infractions, 'num' => $num,
         ];
     }

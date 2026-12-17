@@ -48,7 +48,7 @@
           <div><b>{{ $counts['open'] }}</b><span>preguntas abiertas (las de mayor puntaje)</span></div>
           <div><b>{{ $window['start']->format('H:i') }}–{{ $window['end']->format('H:i') }}</b><span>horario del examen (hora de Lima){{ $window['open'] ? ' · abierto ahora' : ' · bloqueado ahora' }}</span></div>
         </div>
-        <div class="ex-warn">Antes de empezar verá las reglas del examen, una por una. Debe aceptarlas todas. La plataforma detecta y registra salir de la página, copiar y pegar, capturas de pantalla y la inactividad.</div>
+        <div class="ex-warn">Cada respuesta incorrecta resta 0,25 puntos del total; las no respondidas no restan. Antes de empezar verá las reglas del examen, una por una. Debe aceptarlas todas. La plataforma detecta y registra salir de la página, copiar y pegar, capturas de pantalla y la inactividad.</div>
       </div>
       <div class="ex-card">
         @if($notice)<div class="ex-notice">{{ $notice }}</div>@endif

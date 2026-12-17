@@ -61,7 +61,7 @@
     let sum = 0, done = 0;
     f.querySelectorAll('.gr-chips').forEach((c) => { const r = c.querySelector('input:checked'); if (r) { sum += parseFloat(r.value); done++; } });
     f.querySelector('[data-done]').textContent = done;
-    f.querySelector('[data-total]').textContent = done === n ? (Math.round((auto + sum) * 100) / 100) : (Math.round((auto + sum) * 100) / 100) + '*';
+    f.querySelector('[data-total]').textContent = (Math.max(0, Math.round((auto + sum) * 100) / 100)) + (done === n ? '' : '*');
   }
   f.addEventListener('change', calc);
   f.querySelector('[data-apply]').addEventListener('click', () => { f.querySelectorAll('.gr-chips').forEach((c) => { const s = c.querySelector('.sug input'); if (s) s.checked = true; }); calc(); });

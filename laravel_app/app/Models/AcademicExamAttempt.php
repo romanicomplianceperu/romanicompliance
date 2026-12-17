@@ -80,7 +80,7 @@ class AcademicExamAttempt extends Model
         $open = array_sum(array_map('floatval', $this->open_scores ?? []));
         $max = (float) $this->auto_max + $openMax;
 
-        return $max > 0 ? round((((float) $this->auto_score) + $open) / $max * 20, 2) : null;
+        return $max > 0 ? round(max(0, min(20, (((float) $this->auto_score) + $open) / $max * 20)), 2) : null;
     }
 
     public function durationLabel(): string

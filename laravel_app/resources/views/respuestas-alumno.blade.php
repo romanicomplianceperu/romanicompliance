@@ -41,7 +41,8 @@
     <div class="ra-st">
       <div><b>{{ $rep['mcOk'] }} / {{ $rep['mcN'] }}</b><span>Opción múltiple correctas</span></div>
       <div><b>{{ $rep['clOk'] }} / {{ $rep['clN'] }}</b><span>Espacios desplegables correctos</span></div>
-      <div><b>{{ $rep['auto'] }} / {{ $rep['autoMax'] }}</b><span>Puntaje automático</span></div>
+      <div class="{{ $rep['wrong'] ? 'bad' : '' }}"><b>{{ $rep['wrong'] }} → −{{ str_replace('.', ',', $rep['wrong'] * $rep['penalty']) }}</b><span>Incorrectas y descuento</span></div>
+      <div><b>{{ $rep['auto'] }} / {{ $rep['autoMax'] }}</b><span>Puntaje automático (con descuento)</span></div>
     </div>
     <h3>Opción múltiple</h3>
     @foreach($readable['mc'] as $i => $m)<div class="ra-q"><b>{{ $i + 1 }}. {{ $m['q'] }}</b><div class="{{ $m['ok'] ? 'ra-ok' : 'ra-no' }}">{{ $m['ok'] ? '✓' : '✗' }} Alumno: {{ $m['given'] ?? '(sin responder)' }}</div>@unless($m['ok'])<div class="ra-ok">Correcta: {{ $m['correct'] }}</div>@endunless</div>@endforeach
