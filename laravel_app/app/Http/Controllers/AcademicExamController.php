@@ -39,7 +39,7 @@ class AcademicExamController extends Controller
         if (count($events) >= 800) {
             return;
         }
-        $events[] = ['at' => now()->format('H:i:s'), 'ts' => now()->toIso8601String(), 'type' => $type, 'd' => Str::limit($detail, 160, '')];
+        $events[] = ['at' => now('America/Lima')->format('H:i:s'), 'ts' => now()->toIso8601String(), 'type' => $type, 'd' => Str::limit($detail, 160, '')];
         $a->events = $events;
         if (! in_array($type, AcademicExamAttempt::INFRACTION_EXEMPT, true)) {
             $a->infractions = (int) $a->infractions + 1;
@@ -112,6 +112,8 @@ class AcademicExamController extends Controller
             'status' => 'pendiente',
             'user_agent' => Str::limit((string) $request->userAgent(), 250, ''),
         ]);
+        $this->log($attempt, 'ingreso', 'Se identificó e ingresó al examen · IP '.$request->ip());
+        $attempt->save();
 
         return redirect()->route('academico.exam.take', $attempt->token);
     }
@@ -159,7 +161,11 @@ class AcademicExamController extends Controller
             $a->started_at = now();
             $a->expires_at = now()->addMinutes(AcademicExams::MINUTES);
             $a->layout = AcademicExams::makeLayout($bank);
-            $this->log($a, 'inicio', 'Aceptó las reglas y comenzó');
+            $late = max(0, (int) floor(AcademicExams::window($course->slug)['start']->diffInSeconds(now(), false) / 60));
+            $this->log($a, 'inicio', 'Aceptó las reglas y comenzó'.($late > 0 ? ' · con '.$late.' min de retraso' : ''));
+            if ($late > 0) {
+                $this->log($a, 'retraso', 'Ingresó con '.$late.' min de retraso respecto al inicio del horario');
+            }
         } else {
             $this->log($a, 'reingreso', 'Recargó o reabrió el examen en curso');
         }
@@ -169,6 +175,8 @@ class AcademicExamController extends Controller
             'ok' => true,
             'now' => now()->getTimestampMs(),
             'expires' => $a->expires_at->getTimestampMs(),
+            'late' => max(0, (int) floor(AcademicExams::window($course->slug)['start']->diffInSeconds($a->started_at, false) / 60)),
+            'deadline' => $a->expires_at->copy()->setTimezone('America/Lima')->format('H:i:s'),
             'questions' => AcademicExams::clientPayload($bank, $a->layout),
             'answers' => (object) ($a->answers ?? []),
         ])->header('Cache-Control', 'no-store');
@@ -177,7 +185,7 @@ class AcademicExamController extends Controller
     public function event(Request $request, string $token)
     {
         $a = $this->attempt($token);
-        if ($a->status !== 'en_curso') {
+        if ($a->status === 'enviado') {
             return response()->json(['ok' => false]);
         }
         $list = $request->input('events', []);
@@ -195,11 +203,14 @@ class AcademicExamController extends Controller
     public function save(Request $request, string $token)
     {
         $a = $this->attempt($token);
-        if ($a->status !== 'en_curso' || $a->isExpired()) {
+        if ($a->status !== 'en_curso' && ! ($a->status === 'expirado' && $a->layout)) {
             return response()->json(['ok' => false, 'state' => $a->status], 409);
         }
         $a->answers = $this->cleanAnswers($request->input('answers', []));
         $a->save();
+        if ($a->status === 'expirado' || $a->isExpired()) {
+            return response()->json(['ok' => false, 'state' => 'expirado'], 409);
+        }
 
         return response()->json(['ok' => true]);
     }
@@ -210,12 +221,22 @@ class AcademicExamController extends Controller
         if ($a->status === 'enviado') {
             return response()->json(['ok' => true, 'state' => 'enviado']);
         }
+        if ($a->status === 'expirado' && $a->layout && ! $a->submitted_at) {
+            $a->answers = $this->cleanAnswers($request->input('answers', []));
+            $a->submitted_at = now();
+            $this->log($a, 'envio_tardio', 'Intentó enviar '.(int) $a->expires_at->diffInMinutes(now()).' min después de vencido el tiempo (queda registrado, no cuenta)');
+            $a->save();
+
+            return response()->json(['ok' => false, 'state' => 'expirado'], 409);
+        }
         if ($a->status !== 'en_curso') {
             return response()->json(['ok' => false, 'state' => $a->status], 409);
         }
         if (now()->greaterThan($a->expires_at->copy()->addSeconds(self::GRACE))) {
             $a->status = 'expirado';
-            $this->log($a, 'tiempo_agotado', 'Intentó enviar fuera de tiempo');
+            $a->answers = $this->cleanAnswers($request->input('answers', []));
+            $a->submitted_at = now();
+            $this->log($a, 'envio_tardio', 'Intentó enviar '.(int) $a->expires_at->diffInMinutes(now()).' min después de vencido el tiempo (queda registrado, no cuenta)');
             $a->save();
 
             return response()->json(['ok' => false, 'state' => 'expirado'], 409);

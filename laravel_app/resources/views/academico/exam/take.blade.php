@@ -124,6 +124,7 @@ textarea.op:focus { outline: none; border-color: var(--blue); }
 <div class="ov solid" id="rules" hidden></div>
 <div class="ov" id="intro" hidden><div><p>Tiene para resolver el examen</p><div class="big" id="bigTimer">45:00</div><p>El cronómetro ya está corriendo. Las preguntas aparecerán en unos segundos.</p></div></div>
 <div class="ov" id="away" hidden style="z-index:150"><div class="box"><h2 style="color:#9A2B2B">Atención</h2><p style="color:#0B1730;font-weight:700;font-size:1.1rem">Estimado alumno, se ha detectado que está saliendo de la página y se va a registrar tu intento.</p><p id="awayInfo"></p><button class="btn red" id="awayBtn" type="button">Volver al examen</button></div></div>
+<div class="ov" id="tw" hidden style="z-index:145"><div class="box"><h2 id="twT" style="color:#9A2B2B">Atención</h2><p id="twM" style="color:#0B1730;font-weight:700;font-size:1.08rem;line-height:1.55"></p><button class="btn" id="twOk" type="button">Entendido, continuar</button></div></div>
 <div class="ov" id="confirm" hidden style="z-index:140"><div class="box"><h2>¿Enviar el examen?</h2><p id="confirmInfo"></p><button class="btn" id="confirmYes" type="button">Sí, enviar definitivamente</button><button class="btn alt" id="confirmNo" type="button">Volver al examen</button></div></div>
 <div class="ov solid" id="final" hidden style="z-index:160"><div class="box final" id="finalBox"></div></div>
 <div class="toast" id="toast" hidden></div>
@@ -144,7 +145,7 @@ $cfg = [
 (function () {
   'use strict';
   const C = window.CFG, $ = (id) => document.getElementById(id);
-  const S = { started: false, finished: false, away: false, expires: 0, skew: 0, ans: {}, dirty: false, lastActive: Date.now(), inf: 0, q: null, alertAt: 0, idleLogged: 0, devOpen: false };
+  const S = { started: false, finished: false, away: false, expires: 0, skew: 0, ans: {}, dirty: false, lastActive: Date.now(), inf: 0, warned: {}, q: null, alertAt: 0, idleLogged: 0, devOpen: false };
   const post = (url, body, opts) => fetch(url, Object.assign({ method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body || {}), credentials: 'same-origin' }, opts || {}));
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const protect = (text) => String(text).split(/\s+/).map((w) => '<span class="w" data-t="' + esc(w) + '"></span>').join(' ');
@@ -296,33 +297,41 @@ $cfg = [
     r.innerHTML = html + '</div>';
     const box = $('ackBox');
     box.addEventListener('change', () => { const b = $('nextRule') || $('startBtn'); b.disabled = !box.checked; });
-    if ($('nextRule')) $('nextRule').addEventListener('click', () => { step++; rulesView(); });
+    if ($('nextRule')) $('nextRule').addEventListener('click', () => { note('regla', 'Aceptó la regla ' + (step + 1) + ' de ' + RULES.length + ': ' + RULES[step][0], false); step++; rulesView(); });
     if ($('startBtn')) $('startBtn').addEventListener('click', begin);
   }
 
   /* ---------- Inicio ---------- */
   async function begin() {
+    note('reglas_aceptadas', 'Aceptó todas las reglas y la declaración de autoría; pulsó comenzar', false);
     $('startBtn').disabled = true; $('startBtn').textContent = 'Preparando el examen…';
     enterFs(); // debe ocurrir dentro del clic del alumno
     let r, d;
     try { r = await post(C.urls.start, {}); d = await r.json(); if (d && d.state === 'cerrado') { alert('El examen está bloqueado fuera de su horario: ' + d.label); location.reload(); return; } } catch (e) { $('startBtn').disabled = false; $('startBtn').textContent = 'Reintentar'; return; }
     if (!d.ok) return showFinal(d.state === 'enviado' ? 'enviado' : 'expirado');
     S.skew = d.now - Date.now(); S.expires = d.expires; S.q = d.questions; S.ans = d.answers && !Array.isArray(d.answers) ? d.answers : {};
-    $('rules').hidden = true; S.started = true; S.lastActive = Date.now();
+    $('rules').hidden = true; S.started = true; S.lastActive = Date.now(); S.deadline = d.deadline; S.late = d.late || 0;
     $('who').textContent = C.name + ' · ' + C.ref;
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) toast('No se puede tomar captura de pantalla. Cada captura o foto lleva su nombre en rojo.');
     renderExam(); tick(); setInterval(tick, 250); setInterval(autosave, 15000);
     $('intro').hidden = false; $('bigTimer').textContent = fmt(S.expires - (Date.now() + S.skew));
-    setTimeout(() => { $('intro').classList.add('out'); $('bar').hidden = false; $('exam').hidden = false; setTimeout(() => { $('intro').hidden = true; }, 900); }, 5200);
+    setTimeout(() => { $('intro').classList.add('out'); $('bar').hidden = false; $('exam').hidden = false; setTimeout(() => { $('intro').hidden = true; if (S.late > 0) twShow('Ingresó con ' + S.late + ' minuto' + (S.late === 1 ? '' : 's') + ' de retraso', 'Ingresó al examen con ' + S.late + ' minuto' + (S.late === 1 ? '' : 's') + ' de retraso. Debe enviar su examen antes de las ' + S.deadline + ' (hora de Lima), dentro de ' + mins(S.expires - (Date.now() + S.skew)) + '. Pasada esa hora no podrá enviar nada y su examen NO se registrará. Recuerde: si no lo envía a tiempo, no se cuenta su intento.', 'retraso'); }, 900); }, 5200);
   }
   const fmt = (ms) => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
   function tick() {
     if (!S.started || S.finished) return;
     const left = S.expires - (Date.now() + S.skew);
     $('timer').textContent = fmt(left); $('bigTimer').textContent = fmt(left); $('timer').classList.toggle('low', left < 600000);
+    [[600000, '10 minutos'], [300000, '5 minutos'], [120000, '2 minutos'], [60000, '1 minuto']].forEach((w) => { if (left <= w[0] && left > 0 && !S.warned[w[0]]) { S.warned[w[0]] = true; if (left > w[0] - 20000 || w[0] === 600000 || w[0] === 300000) twShow('Le quedan ' + mins(left), 'Le quedan ' + mins(left) + ' para terminar el examen (hasta las ' + S.deadline + ', hora de Lima). Si no lo envía antes de que el cronómetro llegue a cero, NO se contará su intento y no podrá enviar nada. Revise sus respuestas y pulse «Enviar examen» ahora.', 'aviso_tiempo'); } });
     if (left <= 0) timeUp();
   }
-  function timeUp() { if (S.finished) return; S.finished = true; document.querySelectorAll('input,select,textarea,button.tfb').forEach((e) => { e.disabled = true; }); showFinal('tiempo'); }
+  const mins = (ms) => { const s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60); return m >= 1 ? m + ' minuto' + (m === 1 ? '' : 's') + (s % 60 > 29 && m < 10 ? ' y ' + (s % 60) + ' segundos' : '') : s + ' segundos'; };
+  function twShow(title, msg, type) {
+    if (S.finished) return;
+    $('twT').textContent = title; $('twM').textContent = msg; $('tw').hidden = false; note(type, title, false);
+  }
+  $('twOk').addEventListener('click', () => { $('tw').hidden = true; });
+  function timeUp() { if (S.finished) return; note('tiempo_agotado', 'Se acabó el tiempo sin enviar el examen', false); post(C.urls.save, { answers: S.ans }, { keepalive: true }).catch(() => {}); $('tw').hidden = true; S.finished = true; document.querySelectorAll('input,select,textarea,button.tfb').forEach((e) => { e.disabled = true; }); showFinal('tiempo'); }
 
   /* ---------- Preguntas ---------- */
   function renderExam() {
@@ -394,7 +403,7 @@ $cfg = [
   });
 
   function showFinal(kind) {
-    S.finished = true; document.body.classList.remove('veil'); ['rules', 'intro', 'away', 'confirm'].forEach((i) => { $(i).hidden = true; });
+    S.finished = true; document.body.classList.remove('veil'); ['rules', 'intro', 'away', 'confirm', 'tw'].forEach((i) => { $(i).hidden = true; });
     $('bar').hidden = true; $('exam').hidden = true; $('idleBanner').hidden = true;
     const f = $('final'), b = $('finalBox'); f.hidden = false;
     if (kind === 'enviado') { b.className = 'box final'; b.innerHTML = '<div class="ic">✓</div><h2>Examen enviado</h2><p>Su examen fue recibido y registrado correctamente. No es necesario hacer nada más. Los resultados serán publicados por el docente.</p><a class="btn alt" style="text-decoration:none;text-align:center" href="' + C.urls.back + '">Volver al curso</a>'; }

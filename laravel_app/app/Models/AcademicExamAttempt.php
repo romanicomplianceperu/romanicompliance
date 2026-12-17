@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 /** Intento de examen final supervisado de un curso del Espacio Académico. */
 class AcademicExamAttempt extends Model
 {
-    public const INFRACTION_EXEMPT = ['inicio', 'reingreso', 'visible', 'foco', 'pantalla_completa', 'guardado'];
+    public const INFRACTION_EXEMPT = ['ingreso', 'regla', 'reglas_aceptadas', 'retraso', 'aviso_tiempo', 'envio', 'envio_tardio', 'tiempo_agotado', 'guardado_tardio', 'inicio', 'reingreso', 'visible', 'foco', 'pantalla_completa', 'guardado'];
 
     protected $fillable = [
         'academic_course_id', 'token', 'student_name', 'student_ref', 'ref_type', 'ref_key', 'status',
