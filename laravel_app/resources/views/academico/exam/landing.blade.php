@@ -98,6 +98,7 @@
           <button class="ex-go" type="submit"@if(! $window['open']) disabled style="opacity:.5;cursor:not-allowed"@endif>Continuar a las reglas del examen</button>
         </form>
       </div>
+      <div class="ex-res" style="grid-column:1/-1">@include('academico._results-card')</div>
     </div>
   </div>
 </section>

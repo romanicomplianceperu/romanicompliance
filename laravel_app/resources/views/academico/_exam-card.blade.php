@@ -25,5 +25,6 @@
     <span>{{ $exW['open'] ? 'Abierto ahora' : 'Bloqueado fuera de horario' }}</span>
   </div>
   <a class="xc-go" href="{{ route('academico.exam.landing', [$university->slug, $course->slug]) }}">Rendir el examen final &rarr;</a>
+  <a class="xc-go" style="margin-top:10px;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);box-shadow:none" href="#resultados">Verificar mis resultados</a>
   <div class="xc-note">Necesita su nombre completo y su correo o código de estudiante.</div>
 </section>
