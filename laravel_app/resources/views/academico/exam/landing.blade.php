@@ -42,15 +42,17 @@
         <h1>{{ $course->name }}</h1>
         <p class="ex-lead">{{ $university->name }} · {{ $course->faculty }}. Este examen se rinde una sola vez, con identificación y bajo supervisión automática de la plataforma.</p>
         <div class="ex-facts">
-          <div><b>{{ $counts['mc'] + $counts['tf'] + $counts['cloze'] + $counts['open'] }}</b><span>preguntas en total</span></div>
+          <div><b>{{ $counts['mc'] + $counts['tf'] + $counts['open'] }}</b><span>preguntas en total</span></div>
           <div><b>{{ $minutes }} min</b><span>de tiempo para resolverlo</span></div>
           <div><b>{{ $counts['mc'] }} + {{ $counts['tf'] }}</b><span>opción múltiple y verdadero o falso</span></div>
-          <div><b>{{ $counts['cloze'] }} + {{ $counts['open'] }}</b><span>completar con selectores y preguntas abiertas</span></div>
+          <div><b>{{ $counts['open'] }}</b><span>preguntas abiertas (las de mayor puntaje)</span></div>
+          <div><b>{{ $window['start']->format('H:i') }}–{{ $window['end']->format('H:i') }}</b><span>horario del examen (hora de Lima){{ $window['open'] ? ' · abierto ahora' : ' · bloqueado ahora' }}</span></div>
         </div>
         <div class="ex-warn">Antes de empezar verá las reglas del examen, una por una. Debe aceptarlas todas. La plataforma detecta y registra salir de la página, copiar y pegar, capturas de pantalla y la inactividad.</div>
       </div>
       <div class="ex-card">
         @if($notice)<div class="ex-notice">{{ $notice }}</div>@endif
+        @if(! $window['open'])<div class="ex-notice">Examen bloqueado. Solo se puede iniciar de {{ $window['label'] }}.</div>@endif
         <h2>Identifíquese para ingresar</h2>
         <p>Necesitamos su nombre completo y su correo de estudiante o su código de estudiante.</p>
         <form method="POST" action="{{ route('academico.exam.enter', [$university->slug, $course->slug]) }}">
@@ -62,7 +64,7 @@
           <label for="exRef">Correo de estudiante o código de estudiante</label>
           <input type="text" id="exRef" name="student_ref" value="{{ old('student_ref') }}" placeholder="correo@unp.edu.pe o código" autocomplete="off" required>
           <div class="ex-hint">Con este dato se controla que el examen se rinda una sola vez.</div>
-          <button class="ex-go" type="submit">Continuar a las reglas del examen</button>
+          <button class="ex-go" type="submit"@if(! $window['open']) disabled style="opacity:.5;cursor:not-allowed"@endif>Continuar a las reglas del examen</button>
         </form>
       </div>
     </div>

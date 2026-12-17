@@ -53,7 +53,7 @@ class AcademicExamController extends Controller
 
         return view('academico.exam.landing', [
             'university' => $university, 'course' => $course, 'counts' => AcademicExams::counts($bank),
-            'minutes' => AcademicExams::MINUTES, 'title' => $bank['title'], 'notice' => null,
+            'minutes' => AcademicExams::MINUTES, 'title' => $bank['title'], 'notice' => null, 'window' => AcademicExams::window($courseSlug),
         ]);
     }
 
@@ -98,6 +98,10 @@ class AcademicExamController extends Controller
             return redirect()->route('academico.exam.take', $existing->token);
         }
 
+        if (! AcademicExams::window($courseSlug)['open']) {
+            return $this->notice($university, $course, 'El examen está bloqueado fuera de su horario: '.AcademicExams::window($courseSlug)['label'].'.');
+        }
+
         $attempt = AcademicExamAttempt::create([
             'academic_course_id' => $course->id,
             'token' => Str::random(40),
@@ -118,7 +122,7 @@ class AcademicExamController extends Controller
 
         return view('academico.exam.landing', [
             'university' => $university, 'course' => $course, 'counts' => AcademicExams::counts($bank),
-            'minutes' => AcademicExams::MINUTES, 'title' => $bank['title'], 'notice' => $message,
+            'minutes' => AcademicExams::MINUTES, 'title' => $bank['title'], 'notice' => $message, 'window' => AcademicExams::window($course->slug),
         ]);
     }
 
@@ -134,6 +138,7 @@ class AcademicExamController extends Controller
         return response()->view('academico.exam.take', [
             'a' => $a, 'course' => $course, 'university' => $course->university,
             'title' => AcademicExams::bank($course->slug)['title'], 'minutes' => AcademicExams::MINUTES,
+            'window' => AcademicExams::window($course->slug),
         ])->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex');
     }
 
@@ -147,6 +152,9 @@ class AcademicExamController extends Controller
             return response()->json(['ok' => false, 'state' => $a->status === 'enviado' ? 'enviado' : 'expirado'], 409);
         }
         if ($a->status === 'pendiente') {
+            if (! AcademicExams::window($course->slug)['open']) {
+                return response()->json(['ok' => false, 'state' => 'cerrado', 'label' => AcademicExams::window($course->slug)['label']], 403);
+            }
             $a->status = 'en_curso';
             $a->started_at = now();
             $a->expires_at = now()->addMinutes(AcademicExams::MINUTES);

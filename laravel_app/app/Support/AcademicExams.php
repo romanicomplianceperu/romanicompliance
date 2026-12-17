@@ -10,13 +10,25 @@ use App\Models\AcademicExamAttempt;
  */
 class AcademicExams
 {
-    public const MINUTES = 90;
+    public const MINUTES = 45;
 
-    /** Puntaje máximo de cada pregunta abierta (5 abiertas = 10 puntos). */
-    public const OPEN_MAX = 2.0;
+    /** Puntaje máximo de cada pregunta abierta (5 abiertas = 12,5 puntos). */
+    public const OPEN_MAX = 2.5;
 
-    /** Puntos por pregunta de cada parte; el examen suma 20: 5 + 2,5 + 2,5 automáticos y 10 por las abiertas. */
-    public const POINTS = ['mc' => 0.5, 'tf' => 0.25, 'cloze' => 0.5];
+    /** Puntos por pregunta; el examen suma 20: 5 marcar x 1 + 5 V/F x 0,5 + 5 abiertas x 2,5. */
+    public const POINTS = ['mc' => 1.0, 'tf' => 0.5, 'cloze' => 0.0];
+
+    /** Horario (hora de Lima) en que se puede iniciar el examen de cada curso. Con EXAM_DATE (Y-m-d) solo ese día; sin fecha, todos los días en ese horario. */
+    public const SCHEDULE = [
+        'derecho-mercantil-ii' => ['start' => '07:30', 'end' => '09:00'],
+        'derecho-informatico' => ['start' => '10:30', 'end' => '12:00'],
+    ];
+
+    /** Preguntas del banco que se usan (5 de marcar y 5 de V/F por curso). */
+    private const PICK = [
+        'derecho-mercantil-ii' => ['mc' => [0, 1, 3, 5, 7], 'tf' => [1, 4, 6, 7, 8]],
+        'derecho-informatico' => ['mc' => [0, 1, 3, 5, 8], 'tf' => [0, 1, 3, 5, 8]],
+    ];
 
     /** Slugs de curso con examen final -> archivo del banco. */
     public const COURSES = [
@@ -36,7 +48,34 @@ class AcademicExams
     {
         $file = database_path('content/examenes/'.self::COURSES[$courseSlug].'.php');
 
-        return require $file;
+        $bank = require $file;
+        $pick = self::PICK[$courseSlug] ?? null;
+        if ($pick) {
+            foreach (['mc', 'tf'] as $sec) {
+                $bank[$sec] = array_intersect_key($bank[$sec], array_flip($pick[$sec]));
+            }
+        }
+        $bank['cloze'] = [];
+
+        return $bank;
+    }
+
+    /** Estado de la ventana horaria: open / before / after, con horas de inicio y fin. */
+    public static function window(string $courseSlug): array
+    {
+        $tz = 'America/Lima';
+        $sch = self::SCHEDULE[$courseSlug];
+        $now = now($tz);
+        $date = env('EXAM_DATE') ?: $now->format('Y-m-d');
+        $start = \Illuminate\Support\Carbon::parse($date.' '.$sch['start'], $tz);
+        $end = \Illuminate\Support\Carbon::parse($date.' '.$sch['end'], $tz);
+        $state = $now->lt($start) ? 'before' : ($now->gte($end) ? 'after' : 'open');
+        if ($state === 'after' && ! env('EXAM_DATE')) {
+            $state = 'after';
+        }
+
+        return ['state' => $state, 'open' => $state === 'open', 'start' => $start, 'end' => $end,
+            'label' => $start->format('H:i').' a '.$end->format('H:i').' (hora de Lima)'.(env('EXAM_DATE') ? ', '.$start->format('d/m/Y') : '')];
     }
 
     public static function counts(array $bank): array
@@ -49,7 +88,7 @@ class AcademicExams
     {
         $layout = ['order' => [], 'perm' => []];
         foreach (['mc', 'tf', 'cloze', 'open'] as $sec) {
-            $idx = range(0, count($bank[$sec]) - 1);
+            $idx = array_keys($bank[$sec]);
             shuffle($idx);
             $layout['order'][$sec] = $idx;
         }

@@ -122,7 +122,7 @@ textarea.op:focus { outline: none; border-color: var(--blue); }
 <main id="exam" hidden></main>
 
 <div class="ov solid" id="rules" hidden></div>
-<div class="ov" id="intro" hidden><div><p>Tiene para resolver el examen</p><div class="big" id="bigTimer">1:30:00</div><p>El cronómetro ya está corriendo. Las preguntas aparecerán en unos segundos.</p></div></div>
+<div class="ov" id="intro" hidden><div><p>Tiene para resolver el examen</p><div class="big" id="bigTimer">45:00</div><p>El cronómetro ya está corriendo. Las preguntas aparecerán en unos segundos.</p></div></div>
 <div class="ov" id="away" hidden style="z-index:150"><div class="box"><h2 style="color:#9A2B2B">Atención</h2><p style="color:#0B1730;font-weight:700;font-size:1.1rem">Estimado alumno, se ha detectado que está saliendo de la página y se va a registrar tu intento.</p><p id="awayInfo"></p><button class="btn red" id="awayBtn" type="button">Volver al examen</button></div></div>
 <div class="ov" id="confirm" hidden style="z-index:140"><div class="box"><h2>¿Enviar el examen?</h2><p id="confirmInfo"></p><button class="btn" id="confirmYes" type="button">Sí, enviar definitivamente</button><button class="btn alt" id="confirmNo" type="button">Volver al examen</button></div></div>
 <div class="ov solid" id="final" hidden style="z-index:160"><div class="box final" id="finalBox"></div></div>
@@ -277,7 +277,7 @@ $cfg = [
     ['Prohibido usar inteligencia artificial', 'Está terminantemente prohibido copiar las preguntas o utilizar inteligencia artificial. Las respuestas deben ser orgánicas: no se aceptarán respuestas generadas por IA, ya que además se pasarán por detectores de texto generado por IA.', 'Las preguntas están diseñadas para no poder copiarse como texto.', 'Entiendo que no puedo usar inteligencia artificial y que mis respuestas serán revisadas con detectores.'],
     ['Pantalla completa obligatoria', 'El examen se rinde en pantalla completa y la página debe permanecer abierta durante todo el tiempo. Si sale de la pantalla completa, la plataforma lo detecta, oculta las preguntas y registra el intento.', 'En algunos celulares la pantalla completa no está disponible: aun así rige la regla de no abandonar la página.', 'Entiendo que debo mantener la pantalla completa y la página abierta.'],
     ['Inactividad y fotografías con otro dispositivo', 'También está prohibido tomar fotos de la pantalla con otro celular o cámara. La página mide en tiempo real los segundos de inactividad y registra los periodos en que no hay actividad, por ejemplo cuando se deja de hacer clic para fotografiar o responder un mensaje.', 'Verá el contador de inactividad en la parte superior del examen.', 'Entiendo que la inactividad se mide y se registra.'],
-    ['Tiempo: ' + C.minutes + ' minutos', 'Dispone de ' + C.minutes + ' minutos (1 hora y 30 minutos) desde que comience. Cuando se termine el tiempo, si usted no envió el examen, NO quedará registrado su envío. Envíelo antes de que el cronómetro llegue a cero. El examen se rinde una sola vez.', 'Los examenes no enviados a tiempo no se registran.', 'Entiendo el tiempo disponible y que, si no envío el examen antes de que termine, no quedará registrado.'],
+    ['Tiempo: ' + C.minutes + ' minutos', 'Dispone de ' + C.minutes + ' minutos desde que comience. Cuando se termine el tiempo, si usted no envió el examen, NO quedará registrado su envío. Envíelo antes de que el cronómetro llegue a cero. El examen se rinde una sola vez.', 'Los examenes no enviados a tiempo no se registran.', 'Entiendo el tiempo disponible y que, si no envío el examen antes de que termine, no quedará registrado.'],
   ];
   let step = 0;
   function rulesView() {
@@ -305,7 +305,7 @@ $cfg = [
     $('startBtn').disabled = true; $('startBtn').textContent = 'Preparando el examen…';
     enterFs(); // debe ocurrir dentro del clic del alumno
     let r, d;
-    try { r = await post(C.urls.start, {}); d = await r.json(); } catch (e) { $('startBtn').disabled = false; $('startBtn').textContent = 'Reintentar'; return; }
+    try { r = await post(C.urls.start, {}); d = await r.json(); if (d && d.state === 'cerrado') { alert('El examen está bloqueado fuera de su horario: ' + d.label); location.reload(); return; } } catch (e) { $('startBtn').disabled = false; $('startBtn').textContent = 'Reintentar'; return; }
     if (!d.ok) return showFinal(d.state === 'enviado' ? 'enviado' : 'expirado');
     S.skew = d.now - Date.now(); S.expires = d.expires; S.q = d.questions; S.ans = d.answers && !Array.isArray(d.answers) ? d.answers : {};
     $('rules').hidden = true; S.started = true; S.lastActive = Date.now();
@@ -331,14 +331,7 @@ $cfg = [
     q.mc.forEach((x) => { n++; html += '<div class="q" data-id="' + x.id + '"><div class="n">Pregunta ' + n + '</div>' + DECOY + '<div class="st">' + protect(x.q) + '</div><div class="opts">' + x.o.map((o, i) => '<label class="opt"><input type="radio" name="' + x.id + '" value="' + i + '"><span>' + protect(o) + '</span></label>').join('') + '</div></div>'; });
     html += '</section><section class="sec"><h2>Parte II · Verdadero o falso</h2><p>Decida si cada afirmación es verdadera o falsa.</p>';
     q.tf.forEach((x) => { n++; html += '<div class="q" data-id="' + x.id + '"><div class="n">Pregunta ' + n + '</div>' + DECOY + '<div class="st">' + protect(x.q) + '</div><div class="tfs"><button type="button" class="tfb" data-v="1">Verdadero</button><button type="button" class="tfb" data-v="0">Falso</button></div></div>'; });
-    html += '</section><section class="sec"><h2>Parte III · Seleccione la opción correcta en cada espacio</h2><p>Cada oración tiene tres espacios. Elija la palabra o expresión adecuada en cada uno.</p>';
-    q.cloze.forEach((x) => {
-      n++; const parts = x.t.split(/\{(\d)\}/);
-      let body = '';
-      parts.forEach((p, i) => { if (i % 2 === 0) body += protect(p) + ' '; else { const b = x.b[+p - 1]; body += '<select data-id="' + x.id + '" data-b="' + (+p - 1) + '"><option value="">Elija…</option>' + b.map((o, k) => '<option value="' + k + '">' + esc(o) + '</option>').join('') + '</select> '; } });
-      html += '<div class="q" data-id="' + x.id + '"><div class="n">Pregunta ' + n + '</div>' + DECOY + '<div class="cz">' + body + '</div></div>';
-    });
-    html += '</section><section class="sec"><h2>Parte IV · Preguntas abiertas</h2><p>Responda con sus propias palabras, con fundamento legal. Pegar texto está desactivado.</p>';
+    html += '</section><section class="sec"><h2>Parte III · Preguntas abiertas</h2><p>Responda con sus propias palabras, con fundamento legal. Pegar texto está desactivado.</p>';
     q.open.forEach((x) => { n++; html += '<div class="q" data-id="' + x.id + '"><div class="n">Pregunta ' + n + '</div>' + DECOY + '<div class="st">' + protect(x.q) + '</div><textarea class="op" data-id="' + x.id + '" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Escriba su respuesta aquí"></textarea><div class="cnt" data-cnt="' + x.id + '">0 caracteres</div></div>'; });
     html += '</section><div style="margin-top:28px"><button class="btn" id="sendBottom" type="button">Enviar examen</button></div>';
     $('exam').innerHTML = html;
@@ -377,10 +370,9 @@ $cfg = [
   }
   function mark() { S.dirty = true; progress(); clearTimeout(mark.t); mark.t = setTimeout(autosave, 3000); }
   function progress() {
-    const q = S.q; let done = 0, total = q.mc.length + q.tf.length + q.cloze.length + q.open.length;
+    const q = S.q; let done = 0, total = q.mc.length + q.tf.length + q.open.length;
     q.mc.forEach((x) => { if (S.ans[x.id] !== undefined) done++; });
     q.tf.forEach((x) => { if (S.ans[x.id] !== undefined) done++; });
-    q.cloze.forEach((x) => { const a = S.ans[x.id]; if (Array.isArray(a) && a.length >= 3 && a.every((v) => v !== null && v !== undefined)) done++; });
     q.open.forEach((x) => { if ((S.ans[x.id] || '').trim().length > 0) done++; });
     S.done = done; S.total = total; $('prog').textContent = done + ' de ' + total + ' respondidas';
   }
