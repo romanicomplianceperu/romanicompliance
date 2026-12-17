@@ -6,7 +6,10 @@ use App\Http\Controllers\Admin\AcademicExamAdminController;
 use App\Models\AcademicCourse;
 use App\Models\AcademicExamAttempt;
 use App\Support\AcademicExams;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use App\Support\SimpleXlsx;
 
 /**
  * Páginas abiertas (sin sesión) en /respuestas: resumen por curso con la relación de alumnos que rindieron el examen,
@@ -47,9 +50,76 @@ class PublicExamResultsController extends AcademicExamAdminController
         $readable = $attempt->layout ? AcademicExams::readable($bank, $attempt->layout, $attempt->answers ?? []) : null;
 
         return $this->noIndex(response()->view('respuestas-alumno', [
-            'a' => $attempt, 'readable' => $readable, 'openMax' => AcademicExams::OPEN_MAX,
+            'a' => $attempt, 'readable' => $readable, 'rep' => $this->report($attempt), 'openMax' => AcademicExams::OPEN_MAX,
             'grade' => $attempt->finalGrade(AcademicExams::openMax($bank)), 'nextUrl' => $this->nextPending($attempt) ? '1' : null,
         ]));
+    }
+
+    /** Datos del informe de un alumno: resumen autocalificado, claves y respuestas escritas. */
+    private function report(AcademicExamAttempt $a): array
+    {
+        $a->loadMissing('course.university');
+        $bank = AcademicExams::bank($a->course->slug);
+        $lima = fn ($d) => $d ? $d->copy()->setTimezone('America/Lima')->format('d/m/Y H:i:s') : '—';
+        $r = $a->layout ? AcademicExams::readable($bank, $a->layout, $a->answers ?? []) : ['mc' => [], 'cloze' => [], 'open' => []];
+        $cloze = [];
+        foreach ($r['cloze'] as $q) {
+            $cloze[] = ['t' => preg_replace('/\{(\d)\}/', '[$1]', $q['t']), 'parts' => $q['parts']];
+        }
+        $clozeSpaces = array_sum(array_map(fn ($q) => count($q['parts']), $cloze));
+        $clozeOk = array_sum(array_map(fn ($q) => count(array_filter($q['parts'], fn ($p) => $p['ok'])), $cloze));
+        $grade = $a->finalGrade(AcademicExams::openMax($bank));
+        $num = fn ($v) => $v === null ? '—' : rtrim(rtrim(number_format((float) $v, 2), '0'), '.');
+        $open = [];
+        foreach ($r['open'] as $i => $q) {
+            $open[] = ['q' => $q['q'], 'given' => $q['given'], 'score' => $a->open_scores['op'.$i] ?? null];
+        }
+        // Las claves de las abiertas usan el índice del banco; readable() las entrega en el mismo orden del banco.
+        $idx = array_keys($bank['open']);
+        foreach ($open as $k => $o) {
+            $open[$k]['score'] = $a->open_scores['op'.$idx[$k]] ?? null;
+        }
+
+        return [
+            'a' => $a, 'course' => $a->course, 'status' => $a->status, 'start' => $lima($a->started_at), 'end' => $lima($a->submitted_at),
+            'mc' => $r['mc'], 'cloze' => $cloze, 'open' => $open, 'mcOk' => count(array_filter($r['mc'], fn ($m) => $m['ok'])), 'mcN' => count($r['mc']),
+            'clOk' => $clozeOk, 'clN' => $clozeSpaces, 'auto' => $num($a->auto_score), 'autoMax' => $num($a->auto_max), 'grade' => $grade === null ? null : $num($grade),
+            'duration' => $a->durationLabel(), 'inc' => (int) $a->infractions, 'num' => $num,
+        ];
+    }
+
+    public function download(AcademicExamAttempt $attempt, string $format)
+    {
+        abort_unless(in_array($format, ['word', 'pdf', 'excel'], true), 404);
+        $d = $this->report($attempt);
+        $name = 'RESPUESTAS_'.Str::upper(Str::slug($attempt->student_name, '_')).'_'.Str::upper(Str::slug($attempt->course->name, '_'));
+
+        if ($format === 'pdf') {
+            return Pdf::loadView('respuestas-export', $d + ['mode' => 'pdf'])->setPaper('a4', 'portrait')->download($name.'.pdf');
+        }
+        if ($format === 'word') {
+            $html = view('respuestas-export', $d + ['mode' => 'word'])->render();
+
+            return response($html, 200, ['Content-Type' => 'application/msword; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="'.$name.'.doc"']);
+        }
+        $rows = [['Sección', 'N.º', 'Pregunta', 'Respuesta del alumno', 'Respuesta correcta', 'Resultado / puntaje']];
+        foreach ($d['mc'] as $i => $m) {
+            $rows[] = ['Opción múltiple', $i + 1, $m['q'], $m['given'] ?? '(sin responder)', $m['correct'], $m['ok'] ? 'Correcta' : 'Incorrecta'];
+        }
+        foreach ($d['cloze'] as $i => $q) {
+            foreach ($q['parts'] as $k => $p) {
+                $rows[] = ['Listas desplegables', ($i + 1).'.'.($k + 1), $q['t'], $p['given'] ?? '(sin responder)', $p['correct'], $p['ok'] ? 'Correcta' : 'Incorrecta'];
+            }
+        }
+        foreach ($d['open'] as $i => $o) {
+            $rows[] = ['Pregunta abierta', $i + 1, $o['q'], $o['given'] !== '' ? $o['given'] : '(sin responder)', '', $o['score'] === null ? 'Sin calificar' : $o['score']];
+        }
+        $rows[] = [];
+        $rows[] = ['Alumno', '', $attempt->student_name.' · '.$attempt->student_ref];
+        $rows[] = ['Resumen', '', 'Opción múltiple: '.$d['mcOk'].'/'.$d['mcN'].' · Espacios desplegables: '.$d['clOk'].'/'.$d['clN'].' · Automático: '.$d['auto'].'/'.$d['autoMax'].' · Nota final: '.($d['grade'] ?? 'pendiente').'/20'];
+        $bin = SimpleXlsx::build('Respuestas', $rows, [18, 8, 60, 50, 50, 18]);
+
+        return response($bin, 200, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition' => 'attachment; filename="'.$name.'.xlsx"']);
     }
 
     protected function detailUrl(AcademicExamAttempt $a): string

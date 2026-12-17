@@ -213,6 +213,7 @@ Route::prefix('examen')->name('academico.exam.')->group(function () {
 // Respuestas del examen final: página abierta (sin sesión), para revisar intentos enviados y calificar las abiertas.
 Route::get('/respuestas', [\App\Http\Controllers\PublicExamResultsController::class, 'index'])->name('respuestas');
 Route::get('/respuestas/alumno/{attempt}', [\App\Http\Controllers\PublicExamResultsController::class, 'alumno'])->name('respuestas.alumno');
+Route::get('/respuestas/alumno/{attempt}/descargar/{format}', [\App\Http\Controllers\PublicExamResultsController::class, 'download'])->middleware('throttle:60,1')->name('respuestas.descargar');
 Route::get('/respuestas/exportar/excel', [\App\Http\Controllers\PublicExamResultsController::class, 'excelPublic'])->name('respuestas.excel');
 Route::patch('/respuestas/{attempt}', [\App\Http\Controllers\PublicExamResultsController::class, 'gradePublic'])->middleware('throttle:120,1')->name('respuestas.calificar');
 

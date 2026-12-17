@@ -32,16 +32,24 @@
     <div class="{{ $a->infractions ? 'bad' : '' }}"><b>{{ $a->infractions }}</b><span>Incidencias</span></div>
     <div><b>{{ $a->durationLabel() }}</b><span>Duración</span></div>
   </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px">
+    <span class="ra-sub" style="align-self:center;margin:0">Descargar respuestas correctas y escritas:</span>
+    @foreach(['word' => 'Word', 'pdf' => 'PDF', 'excel' => 'Excel'] as $f => $l)<a class="btn" data-no-loader href="{{ route('respuestas.descargar', [$a, $f]) }}" style="padding:8px 16px;border-radius:12px;background:#0B1730;color:#fff;font-weight:800;font-size:.9rem">{{ $l }}</a>@endforeach
+  </div>
   @if($readable)
-    <h3>Preguntas abiertas: califique aquí</h3>
+    <h3>Resumen autocalificado</h3>
+    <div class="ra-st">
+      <div><b>{{ $rep['mcOk'] }} / {{ $rep['mcN'] }}</b><span>Opción múltiple correctas</span></div>
+      <div><b>{{ $rep['clOk'] }} / {{ $rep['clN'] }}</b><span>Espacios desplegables correctos</span></div>
+      <div><b>{{ $rep['auto'] }} / {{ $rep['autoMax'] }}</b><span>Puntaje automático</span></div>
+    </div>
+    <h3>Opción múltiple</h3>
+    @foreach($readable['mc'] as $i => $m)<div class="ra-q"><b>{{ $i + 1 }}. {{ $m['q'] }}</b><div class="{{ $m['ok'] ? 'ra-ok' : 'ra-no' }}">{{ $m['ok'] ? '✓' : '✗' }} Alumno: {{ $m['given'] ?? '(sin responder)' }}</div>@unless($m['ok'])<div class="ra-ok">Correcta: {{ $m['correct'] }}</div>@endunless</div>@endforeach
+    <h3>Listas desplegables</h3>
+    @foreach($rep['cloze'] as $i => $m)<div class="ra-q"><b>{{ $i + 1 }}. {{ $m['t'] }}</b>@foreach($m['parts'] as $k => $p)<div class="{{ $p['ok'] ? 'ra-ok' : 'ra-no' }}">Espacio {{ $k + 1 }}: {{ $p['ok'] ? '✓' : '✗' }} {{ $p['given'] ?? '(sin responder)' }}@unless($p['ok']) · <span class="ra-ok">correcta: {{ $p['correct'] }}</span>@endunless</div>@endforeach</div>@endforeach
+    <h3>Preguntas abiertas: lo que escribió el alumno y calificación</h3>
     <p class="ra-sub" style="margin:0">Toque el puntaje de cada respuesta. La nota total se actualiza sola y no se muestra al alumno.</p>
     @include('academico.exam._grading', ['a' => $a, 'open' => $readable['open'], 'action' => route('respuestas.calificar', $a), 'openMax' => $openMax, 'showHint' => false, 'nextUrl' => $nextUrl])
-    <h3>Opción múltiple</h3>
-    @foreach($readable['mc'] as $i => $m)<div class="ra-q"><b>{{ $i + 1 }}. {{ $m['q'] }}</b><div class="{{ $m['ok'] ? 'ra-ok' : 'ra-no' }}">{{ $m['ok'] ? '✓' : '✗' }} {{ $m['given'] ?? '(sin responder)' }}</div></div>@endforeach
-    <h3>Verdadero o falso</h3>
-    @foreach($readable['tf'] as $i => $m)<div class="ra-q"><b>{{ $i + 1 }}. {{ $m['q'] }}</b><div class="{{ $m['ok'] ? 'ra-ok' : 'ra-no' }}">{{ $m['ok'] ? '✓' : '✗' }} {{ $m['given'] ?? '(sin responder)' }}</div></div>@endforeach
-    <h3>Completar con selectores</h3>
-    @foreach($readable['cloze'] as $i => $m)<div class="ra-q"><b>{{ $i + 1 }}. {{ $m['t'] }}</b>@foreach($m['parts'] as $k => $p)<div class="{{ $p['ok'] ? 'ra-ok' : 'ra-no' }}">Espacio {{ $k + 1 }}: {{ $p['ok'] ? '✓' : '✗' }} {{ $p['given'] ?? '(sin responder)' }}</div>@endforeach</div>@endforeach
   @else
     <p>Este alumno todavía no comenzó el examen.</p>
   @endif
