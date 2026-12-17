@@ -134,8 +134,8 @@ if (env('VERCEL')) {
 }
 
 // Preparación única de la base en Vercel: corre las migraciones, los seeders y crea el administrador desde el propio sitio.
-// Solo existe mientras la variable PROVISION_TOKEN esté definida; se quita al terminar.
-if (env('VERCEL') && env('PROVISION_TOKEN')) {
+// Solo existe si están definidas PROVISION_TOKEN y PROVISION_ENABLED=yes; se quitan al terminar.
+if (env('VERCEL') && env('PROVISION_TOKEN') && env('PROVISION_ENABLED') === 'yes') {
     Route::get('/_setup/{token}/{step}', function (string $token, string $step) {
         abort_unless(hash_equals((string) env('PROVISION_TOKEN'), $token), 404);
         $seeders = ['TeamSeeder', 'AcademicoSeeder', 'AcademicoDerechoInformaticoSeeder', 'AcademicoDerechoProcesalAdministrativoSeeder', 'AcademicoSemana2Seeder', 'AcademicoInformaticoSemana3Seeder', 'AcademicoMercantilSemana3Seeder', 'AcademicoInformaticoSemana6Seeder', 'AcademicoSemana7Seeder', 'AcademicoProcesalSemana8Seeder', 'SplaftDemoCourseSeeder', 'AdditionalDemoCoursesSeeder', 'EmbajadaLavadoActivosCourseSeeder', 'ArticlesDemoSeeder', 'MatrizRiesgosLaftFintechSeeder', 'ListasInternacionalesFtFpadmSeeder', 'RedDigitalProjectSeeder'];
