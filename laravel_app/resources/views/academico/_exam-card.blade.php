@@ -1,7 +1,7 @@
 {{-- Tarjeta grande del examen final (reemplaza a la casilla de entregas en Derecho Informático y Mercantil II). --}}
 @php($exBank = \App\Support\AcademicExams::bank($course->slug))
 @php($exW = \App\Support\AcademicExams::window($course->slug))
-@php($exN = count($exBank['mc']) + count($exBank['tf']) + count($exBank['open']))
+@php($exN = count($exBank['mc']) + count($exBank['tf']) + count($exBank['cloze']) + count($exBank['open']))
 <style>
 .xc { position: relative; margin: 0 0 2rem; padding: clamp(24px, 4.5vw, 40px); border-radius: 28px; color: #fff; overflow: hidden; background: linear-gradient(150deg, #2a5ce8 0%, #1F4FD8 45%, #0f2f8f 100%); box-shadow: 0 30px 60px -30px rgba(31,79,216,.85); font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; }
 .xc::after { content: ''; position: absolute; right: -90px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: rgba(255,255,255,.08); pointer-events: none; }

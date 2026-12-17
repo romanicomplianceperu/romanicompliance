@@ -42,9 +42,9 @@
         <h1>{{ $course->name }}</h1>
         <p class="ex-lead">{{ $university->name }} · {{ $course->faculty }}. Este examen se rinde una sola vez, con identificación y bajo supervisión automática de la plataforma.</p>
         <div class="ex-facts">
-          <div><b>{{ $counts['mc'] + $counts['tf'] + $counts['open'] }}</b><span>preguntas en total</span></div>
+          <div><b>{{ $counts['mc'] + $counts['tf'] + $counts['cloze'] + $counts['open'] }}</b><span>preguntas en total</span></div>
           <div><b>{{ $minutes }} min</b><span>de tiempo para resolverlo</span></div>
-          <div><b>{{ $counts['mc'] }} + {{ $counts['tf'] }}</b><span>opción múltiple y verdadero o falso</span></div>
+          <div><b>{{ $counts['mc'] }} + {{ $counts['cloze'] }}</b><span>opción múltiple y de seleccionar con listas desplegables</span></div>
           <div><b>{{ $counts['open'] }}</b><span>preguntas abiertas (las de mayor puntaje)</span></div>
           <div><b>{{ $window['start']->format('H:i') }}–{{ $window['end']->format('H:i') }}</b><span>horario del examen (hora de Lima){{ $window['open'] ? ' · abierto ahora' : ' · bloqueado ahora' }}</span></div>
         </div>

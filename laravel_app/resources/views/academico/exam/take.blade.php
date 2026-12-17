@@ -341,8 +341,13 @@ $cfg = [
     const q = S.q; let n = 0, html = '';
     html += '<section class="sec"><h2>Parte I · Opción múltiple</h2><p>Marque la alternativa correcta. Lea con atención: las opciones son parecidas.</p>';
     q.mc.forEach((x) => { n++; html += '<div class="q" data-id="' + x.id + '"><div class="n">Pregunta ' + n + '</div>' + DECOY + '<div class="st">' + protect(x.q) + '</div><div class="opts">' + x.o.map((o, i) => '<label class="opt"><input type="radio" name="' + x.id + '" value="' + i + '"><span>' + protect(o) + '</span></label>').join('') + '</div></div>'; });
-    html += '</section><section class="sec"><h2>Parte II · Verdadero o falso</h2><p>Decida si cada afirmación es verdadera o falsa.</p>';
-    q.tf.forEach((x) => { n++; html += '<div class="q" data-id="' + x.id + '"><div class="n">Pregunta ' + n + '</div>' + DECOY + '<div class="st">' + protect(x.q) + '</div><div class="tfs"><button type="button" class="tfb" data-v="1">Verdadero</button><button type="button" class="tfb" data-v="0">Falso</button></div></div>'; });
+    html += '</section><section class="sec"><h2>Parte II · Seleccione la opción correcta en cada espacio</h2><p>Cada oración tiene tres espacios. Elija la palabra o expresión adecuada en cada uno, en la lista desplegable.</p>';
+    q.cloze.forEach((x) => {
+      n++; const parts = x.t.split(/\{(\d)\}/);
+      let body = '';
+      parts.forEach((p, i) => { if (i % 2 === 0) body += protect(p) + ' '; else { const b = x.b[+p - 1]; body += '<select data-id="' + x.id + '" data-b="' + (+p - 1) + '"><option value="">Elija…</option>' + b.map((o, k) => '<option value="' + k + '">' + esc(o) + '</option>').join('') + '</select> '; } });
+      html += '<div class="q" data-id="' + x.id + '"><div class="n">Pregunta ' + n + '</div>' + DECOY + '<div class="cz">' + body + '</div></div>';
+    });
     html += '</section><section class="sec"><h2>Parte III · Preguntas abiertas</h2><p>Responda con sus propias palabras, con fundamento legal. Pegar texto está desactivado.</p>';
     q.open.forEach((x) => { n++; html += '<div class="q" data-id="' + x.id + '"><div class="n">Pregunta ' + n + '</div>' + DECOY + '<div class="st">' + protect(x.q) + '</div><textarea class="op" data-id="' + x.id + '" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Escriba su respuesta aquí"></textarea><div class="cnt" data-cnt="' + x.id + '">0 caracteres</div></div>'; });
     html += '</section><div style="margin-top:28px"><button class="btn" id="sendBottom" type="button">Enviar examen</button></div>';
@@ -382,9 +387,10 @@ $cfg = [
   }
   function mark() { S.dirty = true; progress(); clearTimeout(mark.t); mark.t = setTimeout(autosave, 3000); }
   function progress() {
-    const q = S.q; let done = 0, total = q.mc.length + q.tf.length + q.open.length;
+    const q = S.q; let done = 0, total = q.mc.length + q.tf.length + q.cloze.length + q.open.length;
     q.mc.forEach((x) => { if (S.ans[x.id] !== undefined) done++; });
     q.tf.forEach((x) => { if (S.ans[x.id] !== undefined) done++; });
+    q.cloze.forEach((x) => { const a = S.ans[x.id]; if (Array.isArray(a) && a.length >= 3 && a.every((v) => v !== null && v !== undefined)) done++; });
     q.open.forEach((x) => { if ((S.ans[x.id] || '').trim().length > 0) done++; });
     S.done = done; S.total = total; $('prog').textContent = done + ' de ' + total + ' respondidas';
   }

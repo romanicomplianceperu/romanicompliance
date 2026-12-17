@@ -15,8 +15,8 @@ class AcademicExams
     /** Puntaje máximo de cada pregunta abierta (5 abiertas = 12,5 puntos). */
     public const OPEN_MAX = 2.5;
 
-    /** Puntos por pregunta; el examen suma 20: 5 marcar x 1 + 5 V/F x 0,5 + 5 abiertas x 2,5. */
-    public const POINTS = ['mc' => 1.0, 'tf' => 0.5, 'cloze' => 0.0];
+    /** Puntos por pregunta; el examen suma 20: 5 marcar x 1 + 5 selección con listas desplegables x 0,5 + 5 abiertas x 2,5. */
+    public const POINTS = ['mc' => 1.0, 'tf' => 0.0, 'cloze' => 0.5];
 
     /** Horario (hora de Lima) en que se puede iniciar el examen de cada curso. Con EXAM_DATE (Y-m-d) solo ese día; sin fecha, todos los días en ese horario. */
     public const SCHEDULE = [
@@ -24,10 +24,10 @@ class AcademicExams
         'derecho-informatico' => ['start' => '10:30', 'end' => '12:00'],
     ];
 
-    /** Preguntas del banco que se usan (5 de marcar y 5 de V/F por curso). */
+    /** Preguntas de marcar del banco que se usan (5 por curso; también 5 con listas desplegables y 5 abiertas). */
     private const PICK = [
-        'derecho-mercantil-ii' => ['mc' => [0, 1, 3, 5, 7], 'tf' => [1, 4, 6, 7, 8]],
-        'derecho-informatico' => ['mc' => [0, 1, 3, 5, 8], 'tf' => [0, 1, 3, 5, 8]],
+        'derecho-mercantil-ii' => ['mc' => [0, 1, 3, 5, 7]],
+        'derecho-informatico' => ['mc' => [0, 1, 3, 5, 8]],
     ];
 
     /** Slugs de curso con examen final -> archivo del banco. */
@@ -51,11 +51,10 @@ class AcademicExams
         $bank = require $file;
         $pick = self::PICK[$courseSlug] ?? null;
         if ($pick) {
-            foreach (['mc', 'tf'] as $sec) {
-                $bank[$sec] = array_intersect_key($bank[$sec], array_flip($pick[$sec]));
-            }
+            $bank['mc'] = array_intersect_key($bank['mc'], array_flip($pick['mc']));
         }
-        $bank['cloze'] = [];
+        $bank['tf'] = [];
+        $bank['cloze'] = array_slice($bank['cloze'], 0, 5, true);
 
         return $bank;
     }
