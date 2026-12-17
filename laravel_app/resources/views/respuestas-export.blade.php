@@ -30,4 +30,9 @@ th { background: #E8EDF7; } .ok { color: #0E7A55; font-weight: bold; } .no { col
 @foreach($open as $i => $o)<p style="margin:8pt 0 2pt"><b>{{ $i + 1 }}.</b> {{ $o['q'] }}</p>
 <div class="ans">{{ $o['given'] !== '' ? $o['given'] : '(sin responder)' }}</div>
 <p style="margin:0"><b>Puntaje:</b> {{ $o['score'] === null ? 'sin calificar' : $o['score'] }}</p>@endforeach
+
+@php($incs = array_values(array_filter($timeline, fn ($e) => $e['incident'])))
+<h2 style="color:#B3262E;border-color:#B3262E">Incidentes ({{ count($incs) }})</h2>
+@if($incs)<table><tr><th>Fecha y hora (Lima)</th><th>Incidente</th><th>Detalle</th></tr>@foreach($incs as $e)<tr><td class="no">{{ $e['at'] }}</td><td><b>{{ $e['label'] }}</b></td><td>{{ $e['detail'] }}</td></tr>@endforeach</table>
+@else<p>Sin incidentes registrados.</p>@endif
 </body></html>

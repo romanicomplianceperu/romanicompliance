@@ -50,13 +50,13 @@ class PublicExamResultsController extends AcademicExamAdminController
         $readable = $attempt->layout ? AcademicExams::readable($bank, $attempt->layout, $attempt->answers ?? []) : null;
 
         return $this->noIndex(response()->view('respuestas-alumno', [
-            'a' => $attempt, 'readable' => $readable, 'rep' => $this->report($attempt), 'openMax' => AcademicExams::OPEN_MAX,
+            'a' => $attempt, 'readable' => $readable, 'rep' => $this->reportData($attempt), 'openMax' => AcademicExams::OPEN_MAX,
             'grade' => $attempt->finalGrade(AcademicExams::openMax($bank)), 'nextUrl' => $this->nextPending($attempt) ? '1' : null,
         ]));
     }
 
     /** Datos del informe de un alumno: resumen autocalificado, claves y respuestas escritas. */
-    private function report(AcademicExamAttempt $a): array
+    public function reportData(AcademicExamAttempt $a): array
     {
         $a->loadMissing('course.university');
         $bank = AcademicExams::bank($a->course->slug);
@@ -83,17 +83,17 @@ class PublicExamResultsController extends AcademicExamAdminController
         }
 
         return [
-            'a' => $a, 'course' => $a->course, 'status' => $a->status, 'start' => $lima($a->started_at), 'end' => $lima($a->submitted_at),
+            'timeline' => $a->timeline(), 'a' => $a, 'course' => $a->course, 'status' => $a->status, 'start' => $lima($a->started_at), 'end' => $lima($a->submitted_at),
             'mc' => $r['mc'], 'cloze' => $cloze, 'open' => $open, 'mcOk' => count(array_filter($r['mc'], fn ($m) => $m['ok'])), 'mcN' => count($r['mc']),
             'wrong' => $wrong, 'penalty' => AcademicExams::PENALTY, 'clOk' => $clozeOk, 'clN' => $clozeSpaces, 'auto' => $num($a->auto_score), 'autoMax' => $num($a->auto_max), 'grade' => $grade === null ? null : $num($grade),
-            'duration' => $a->durationLabel(), 'inc' => (int) $a->infractions, 'num' => $num,
+            'duration' => $a->durationLabel(), 'inc' => count(array_filter($a->timeline(), fn ($e) => $e['incident'])), 'num' => $num,
         ];
     }
 
     public function download(AcademicExamAttempt $attempt, string $format)
     {
         abort_unless(in_array($format, ['word', 'pdf', 'excel'], true), 404);
-        $d = $this->report($attempt);
+        $d = $this->reportData($attempt);
         $name = 'RESPUESTAS_'.Str::upper(Str::slug($attempt->student_name, '_')).'_'.Str::upper(Str::slug($attempt->course->name, '_'));
 
         if ($format === 'pdf') {

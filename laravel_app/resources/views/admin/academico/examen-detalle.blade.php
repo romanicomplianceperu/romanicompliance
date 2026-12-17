@@ -33,10 +33,7 @@ $exits = collect($a->events ?? [])->filter(fn ($e) => in_array($e['type'] ?? '',
 <li>Envío: <b>@if($a->status === 'enviado'){{ $lima($a->submitted_at) }} (a tiempo)@elseif($a->submitted_at){{ $lima($a->submitted_at) }} — TARDÍO, no cuenta@elseif($a->status === 'en_curso')en curso@elseif($a->status === 'pendiente')no comenzó@else<span class="no">NO ENVIÓ a tiempo</span>@endif</b></li>
 </ul></div>
 
-<div class="card ed-sec"><h3 style="font-size:1rem;margin:0 0 8px;">Registro de incidencias ({{ count($a->events ?? []) }})</h3>
-<div class="table-wrap" style="max-height:340px;overflow:auto"><table class="table ev"><tbody>
-@forelse($a->events ?? [] as $e)<tr><td>{{ $e['at'] ?? '' }}</td><td><b>{{ $e['type'] ?? '' }}</b></td><td>{{ $e['d'] ?? '' }}</td></tr>@empty<tr><td class="form-hint">Sin incidencias registradas.</td></tr>@endforelse
-</tbody></table></div></div>
+<div class="card ed-sec">@include('academico.exam._events', ['timeline' => $a->timeline()])</div>
 
 @if($readable)
 <div class="card ed-sec"><h3 style="font-size:1rem;margin:0">Calificar preguntas abiertas</h3>

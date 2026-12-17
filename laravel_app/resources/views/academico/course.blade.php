@@ -24,6 +24,7 @@
 
     @if(\App\Support\AcademicExams::has($course->slug))
       @include('academico._exam-card')
+      @include('academico._results-card')
     @endif
     @unless(in_array($course->slug, \App\Support\AcademicExams::REPLACES_DELIVERY, true))
       @include('academico._delivery-card')

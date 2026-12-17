@@ -30,6 +30,37 @@
 @media (max-width: 820px) { .ex-grid { grid-template-columns: 1fr; } }
 @endsection
 
+@section('scripts')
+<style>
+.ex-md { position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(11,23,48,.72); }
+.ex-md.on { display: flex; }
+.ex-md > div { width: min(520px, 100%); padding: clamp(22px, 4vw, 32px); border-radius: 22px; background: #fff; color: #0B1730; box-shadow: 0 30px 80px -30px rgba(0,0,0,.6); }
+.ex-md h3 { margin: 0 0 8px; font-size: 1.3rem; font-weight: 800; } .ex-md p { margin: 0 0 12px; color: #44506B; line-height: 1.55; }
+.ex-md .em { padding: 12px 14px; border-radius: 12px; background: #EAF0FB; font-weight: 800; overflow-wrap: anywhere; margin-bottom: 16px; }
+.ex-md .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.ex-md button { flex: 1; min-width: 150px; padding: 14px 18px; border: 0; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer; }
+.ex-md .go { background: #1F4FD8; color: #fff; } .ex-md .back { background: #E8EDF7; color: #0B1730; }
+</style>
+<div class="ex-md" id="exMd" role="dialog" aria-modal="true"><div>
+  <h3>Verifique su correo antes de continuar</h3>
+  <p>Ingrese su correo con cuidado: con este mismo correo podrá consultar después sus incidentes, sus respuestas y su nota, y descargarla cuando esté calificada. Si lo escribe mal, no podrá ver sus resultados.</p>
+  <div class="em" id="exMdRef"></div>
+  <div class="btns"><button class="back" type="button" id="exMdBack">Corregir</button><button class="go" type="button" id="exMdGo">Es correcto, continuar</button></div>
+</div></div>
+<script>
+(function () {
+  var form = document.querySelector('form[action*="examen-final"]'), md = document.getElementById('exMd'); if (!form || !md) return;
+  var ok = false;
+  form.addEventListener('submit', function (e) {
+    if (ok || !form.checkValidity()) return;
+    e.preventDefault(); document.getElementById('exMdRef').textContent = form.querySelector('[name=student_ref]').value; md.classList.add('on');
+  });
+  document.getElementById('exMdBack').onclick = function () { md.classList.remove('on'); form.querySelector('[name=student_ref]').focus(); };
+  document.getElementById('exMdGo').onclick = function () { ok = true; form.submit(); };
+})();
+</script>
+@endsection
+
 @section('content')
 <section class="ex-hero">
   <div class="wrap">

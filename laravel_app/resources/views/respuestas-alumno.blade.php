@@ -29,7 +29,7 @@
   <div class="ra-st">
     <div><b>{{ $grade ?? '—' }}</b><span>Nota final sobre 20</span></div>
     <div><b>{{ $a->auto_score !== null ? rtrim(rtrim(number_format($a->auto_score, 2), '0'), '.') : '—' }}</b><span>Automático (de 10)</span></div>
-    <div class="{{ $a->infractions ? 'bad' : '' }}"><b>{{ $a->infractions }}</b><span>Incidencias</span></div>
+    <div class="{{ $a->infractions ? 'bad' : '' }}"><b>{{ $a->infractions }}</b><span>Incidentes</span></div>
     <div><b>{{ $a->durationLabel() }}</b><span>Duración</span></div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px">
@@ -54,7 +54,6 @@
   @else
     <p>Este alumno todavía no comenzó el examen.</p>
   @endif
-  <h3>Registro de incidencias ({{ count($a->events ?? []) }})</h3>
-  <div class="ra-ev"><table>@forelse($a->events ?? [] as $e)<tr><td>{{ $e['at'] ?? '' }}</td><td><b>{{ $e['type'] ?? '' }}</b></td><td>{{ $e['d'] ?? '' }}</td></tr>@empty<tr><td>Sin incidencias registradas.</td></tr>@endforelse</table></div>
+  @include('academico.exam._events', ['timeline' => $rep['timeline']])
 </div></section>
 @endsection

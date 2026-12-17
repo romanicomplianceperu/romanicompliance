@@ -9,7 +9,53 @@ use Illuminate\Support\Facades\Schema;
 /** Intento de examen final supervisado de un curso del Espacio Académico. */
 class AcademicExamAttempt extends Model
 {
-    public const INFRACTION_EXEMPT = ['ingreso', 'regla', 'reglas_aceptadas', 'retraso', 'aviso_tiempo', 'envio', 'envio_tardio', 'tiempo_agotado', 'guardado_tardio', 'inicio', 'reingreso', 'visible', 'foco', 'pantalla_completa', 'guardado'];
+    public const INFRACTION_EXEMPT = ['inactividad_antifoto', 'ingreso', 'regla', 'reglas_aceptadas', 'retraso', 'aviso_tiempo', 'envio', 'envio_tardio', 'tiempo_agotado', 'guardado_tardio', 'inicio', 'reingreso', 'visible', 'foco', 'pantalla_completa', 'guardado'];
+
+    /** Descripción en español de cada tipo de evento. */
+    public const LABELS = [
+        'ingreso' => 'Se identificó e ingresó al examen', 'regla' => 'Aceptó una regla', 'reglas_aceptadas' => 'Aceptó todas las reglas',
+        'inicio' => 'Comenzó el examen', 'retraso' => 'Ingresó con retraso', 'reingreso' => 'Volvió a abrir el examen', 'aviso_tiempo' => 'Se le mostró un aviso de poco tiempo',
+        'envio' => 'Envió el examen', 'envio_tardio' => 'Intentó enviar fuera de tiempo', 'tiempo_agotado' => 'Se acabó el tiempo sin enviar el examen',
+        'guardado' => 'Se guardaron sus respuestas', 'visible' => 'Volvió a la página', 'foco' => 'Recuperó el foco', 'pantalla_completa' => 'Entró en pantalla completa',
+        'inactividad_antifoto' => 'Se mostró el aviso por inactividad',
+        'pagina_oculta' => 'Salió de la página o cambió de pestaña', 'ventana_inactiva' => 'Perdió el foco de la ventana', 'salio_pantalla_completa' => 'Salió de la pantalla completa',
+        'cierre' => 'Cerró o recargó la página', 'sin_conexion' => 'Se perdió la conexión', 'inactividad' => 'Inactividad sospechosa',
+        'portapapeles_copy' => 'Intentó copiar texto', 'portapapeles_cut' => 'Intentó cortar texto', 'portapapeles_paste' => 'Intentó pegar texto', 'portapapeles_' => 'Intentó copiar o pegar texto',
+        'insercion_masiva' => 'Se insertó texto de golpe en una respuesta (posible pegado)', 'menu_contextual' => 'Intentó abrir el menú del clic derecho',
+        'captura_atajo' => 'Intentó tomar una captura de pantalla (atajo)', 'captura_tecla' => 'Intentó tomar una captura de pantalla (tecla)', 'impresion' => 'Intentó imprimir',
+        'herramientas_desarrollador' => 'Intentó abrir las herramientas del navegador', 'atajo_bloqueado' => 'Usó un atajo de teclado bloqueado',
+    ];
+
+    public static function eventLabel(string $type): string
+    {
+        if (isset(self::LABELS[$type])) {
+            return self::LABELS[$type];
+        }
+
+        return str_starts_with($type, 'portapapeles_') ? 'Intentó copiar o pegar texto' : ucfirst(str_replace('_', ' ', $type));
+    }
+
+    public static function isIncident(string $type): bool
+    {
+        return ! in_array($type, self::INFRACTION_EXEMPT, true);
+    }
+
+    /** Eventos con fecha completa (hora de Lima): ['at' => 'd/m/Y H:i:s', 'type', 'label', 'detail', 'incident' => bool]. */
+    public function timeline(): array
+    {
+        $out = [];
+        foreach ($this->events ?? [] as $e) {
+            $type = (string) ($e['type'] ?? '');
+            try {
+                $at = isset($e['ts']) ? \Illuminate\Support\Carbon::parse($e['ts'])->setTimezone('America/Lima')->format('d/m/Y H:i:s') : (string) ($e['at'] ?? '');
+            } catch (\Throwable $x) {
+                $at = (string) ($e['at'] ?? '');
+            }
+            $out[] = ['at' => $at, 'type' => $type, 'label' => self::eventLabel($type), 'detail' => (string) ($e['d'] ?? ''), 'incident' => self::isIncident($type)];
+        }
+
+        return $out;
+    }
 
     protected $fillable = [
         'academic_course_id', 'token', 'student_name', 'student_ref', 'ref_type', 'ref_key', 'status',

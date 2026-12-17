@@ -241,11 +241,14 @@ Route::prefix('academico')->name('academico.')->group(function () {
         Route::get('/gracias', [InternshipApplicationController::class, 'thanks'])->name('thanks');
     });
 
+    Route::get('/resultados/{token}', [\App\Http\Controllers\AcademicExamResultsController::class, 'show'])->name('results.show');
+    Route::get('/resultados/{token}/descargar', [\App\Http\Controllers\AcademicExamResultsController::class, 'download'])->middleware('throttle:30,1')->name('results.download');
     Route::get('/{university}', [AcademicoController::class, 'university'])->name('university');
     Route::get('/{university}/{course}', [AcademicoController::class, 'course'])->name('course');
     Route::post('/{university}/{course}/acceso', [AcademicoController::class, 'unlockCourse'])->name('course.unlock');
     Route::get('/{university}/{course}/examen-final', [\App\Http\Controllers\AcademicExamController::class, 'landing'])->name('exam.landing');
     Route::post('/{university}/{course}/examen-final', [\App\Http\Controllers\AcademicExamController::class, 'enter'])->middleware('throttle:90,1')->name('exam.enter');
+    Route::post('/{university}/{course}/resultados', [\App\Http\Controllers\AcademicExamResultsController::class, 'lookup'])->middleware('throttle:30,1')->name('results.lookup');
     Route::post('/{university}/{course}/entrega', [AcademicoController::class, 'deliveryStore'])->middleware('throttle:60,1')->name('delivery.store');
     Route::get('/{university}/{course}/participacion', [AcademicoController::class, 'participacion'])->name('participacion.index');
     Route::get('/{university}/{course}/participacion/{activity}', [AcademicoController::class, 'activity'])->name('activity.show');
