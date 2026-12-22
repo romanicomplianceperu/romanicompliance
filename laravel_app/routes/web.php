@@ -103,6 +103,9 @@ Route::prefix('soyflojo')->name('soyflojo.')->group(function () {
 Route::get('/admin/login', [AdminAuthController::class, 'show'])->name('admin.login')->middleware('guest');
 Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.attempt')->middleware('guest');
 
+Route::get('/pasantescertificados', [\App\Http\Controllers\PasantesCertificadosController::class, 'index'])->name('pasantes.index');
+Route::post('/pasantescertificados', [\App\Http\Controllers\PasantesCertificadosController::class, 'lookup'])->middleware('throttle:30,1')->name('pasantes.lookup');
+Route::get('/pasantescertificados/{code}', [\App\Http\Controllers\PasantesCertificadosController::class, 'show'])->name('pasantes.show');
 Route::get('/verificar', [CertificateVerificationController::class, 'index'])->name('certificates.verify.form');
 Route::get('/verificar/{code}', [CertificateVerificationController::class, 'show'])->name('certificates.verify');
 
