@@ -24,7 +24,7 @@
 @php($fmt = fn ($d) => $d->locale('es')->translatedFormat('j \d\e F \d\e Y'))
 <section class="ps"><div class="wrap">
   <div class="ps-card">
-    <span class="ps-ok">✓ Certificado válido · Romani Compliance E.I.R.L.</span>
+    <span class="ps-ok">✓ Certificado válido · Romani Compliance</span>
     <h1>{{ $p['name'] }}</h1>
     <div class="ps-sub">DNI {{ $p['dni'] }} · {{ $p['area'] }}</div>
 
@@ -38,7 +38,7 @@
       <div><b>{{ $fmt($p['to_c']) }}</b><span>Fin de la pasantía</span></div>
       <div><b>{{ ['pendiente' => 'Aún no inicia', 'en_curso' => 'En curso', 'concluida' => 'Concluida'][$p['state']] }}</b><span>Estado{{ $p['since_end'] !== null && $p['since_end'] > 0 ? ' · hace '.$p['since_end'].' día(s)' : '' }}</span></div>
     </div>
-    <p class="ps-note">El tiempo transcurrido se calcula con la fecha de hoy, en hora de Lima, y cuenta ambas fechas del periodo como incluidas. Documento emitido por Romani Compliance E.I.R.L., RUC 20424662572.</p>
+    <p class="ps-note">El tiempo transcurrido se calcula con la fecha de hoy, en hora de Lima, y cuenta ambas fechas del periodo como incluidas. Documento emitido por Romani Compliance, RUC 10424662572.</p>
   </div>
 </div></section>
 @endsection
